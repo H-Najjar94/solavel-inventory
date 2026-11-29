@@ -571,7 +571,7 @@ export default function AppShell() {
                         onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                     {!railCollapsed && (
                         <span className="side-title">
-                            <span className="side-name">Sola<b>Stock</b></span>
+                            <span className="side-name">Sola<b>Inv</b></span>
                             {tenant.organization_name && <small className="side-org" title={tenant.organization_name}>{tenant.organization_name}</small>}
                         </span>
                     )}
