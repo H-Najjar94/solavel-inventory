@@ -77,7 +77,7 @@ final class PurchasingReturnTransportTest extends TestCase
             $body=json_decode($request->body(),true,512,JSON_THROW_ON_ERROR);
             $h=fn(string $name):string=>$request->header($name)[0];
             $this->assertSame($body['external_source_key'],$h('Idempotency-Key'));
-            $this->assertSame($body['event_uuid'],$h('X-SolaInv-Event-UUID'));
+            $this->assertSame($body['event_uuid'],$h('X-SolaStock-Event-UUID'));
             $this->assertSame($body['event_type'],$h('X-Solavel-Event-Type'));
             $this->assertSame(hash('sha256',$request->body()),$h('X-Solavel-Content-SHA256'));
             $canonical=ExternalRequestSignature::canonicalString('POST','/api/v1/purchasing/receipts','',

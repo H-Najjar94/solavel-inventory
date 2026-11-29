@@ -166,7 +166,7 @@ class SolaBooksOutboxDeliveryService
                 'X-Client-Id' => $clientId,
                 'X-Organization-Id' => $orgId,
                 'Idempotency-Key' => $event->idempotency_key,
-                'X-SolaInv-Event-UUID' => $event->event_uuid,
+                'X-SolaStock-Event-UUID' => $event->event_uuid,
             ]);
     }
 
