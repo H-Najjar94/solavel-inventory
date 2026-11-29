@@ -38,7 +38,7 @@
         'pt'=>'Vamos ajudar a continuar', 'tr'=>'Devam etmenize yardımcı olalım', 'ru'=>'Поможем вам продолжить',
         'ur'=>'آئیے آگے بڑھنے میں آپ کی مدد کریں', 'zh'=>'让我们帮您继续',
     ][$locale] ?? 'Let’s help you continue';
-    $themeKey = $appKey ?? (['SolaStaff'=>'hr','SolaCount'=>'finance','SolaInv'=>'inventory','SolaProj'=>'projects'][$appSubtitle] ?? 'solavel');
+    $themeKey = $appKey ?? (['SolaStaff'=>'hr','SolaCount'=>'finance','SolaInv'=>'inventory','SolaProj'=>'projects','SolaHR'=>'hr','SolaStock'=>'inventory','SolaProjects'=>'projects'][$appSubtitle] ?? 'solavel');
 @endphp
 @extends('auth.status-layout', ['statusPage'=>true])
 @section('title', $title.' · '.$appName)
