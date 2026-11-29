@@ -16,13 +16,13 @@ use Tests\TestCase;
  * ── Why this file changed ────────────────────────────────────────────────────
  * It used to assert the OPPOSITE: `test_snapshot_timestamps_are_stored_in_app_time_not_utc`
  * pinned the behaviour introduced by d0ea747 ("store snapshot timestamps in app
- * time, not UTC"), whose stated goal was to stop SolaStock reading as permanently
+ * time, not UTC"), whose stated goal was to stop SolaInv reading as permanently
  * stale next to finance/hr/projects.
  *
  * That fix was wrong, and this test was locking the bug in. `pushed_at` /
  * `synced_at` / `evaluated_at` / `valid_until` are UTC DATETIME columns. Writing
  * Asia/Amman WALL CLOCK into them does not change the timezone of the column — it
- * just stores the wrong instant. Verified in production: SolaStock's live rows are
+ * just stores the wrong instant. Verified in production: SolaInv's live rows are
  * three hours in the FUTURE (stored 19:30 when real UTC was 16:30).
  *
  * That is an ordering hazard, not a cosmetic one. Snapshot ordering compares

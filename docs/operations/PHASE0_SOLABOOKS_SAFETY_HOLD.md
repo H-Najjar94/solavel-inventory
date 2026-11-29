@@ -5,7 +5,7 @@ cancel, reclassify, or repair an existing accounting event.
 
 ## Production flag
 
-Set `SOLABOOKS_DELIVERY_ENABLED=false`, then clear only the SolaStock config
+Set `SOLABOOKS_DELIVERY_ENABLED=false`, then clear only the SolaInv config
 cache. The guard is enforced at the start of both `deliver()` and `deliverDue()`
 and at the activation/retry controllers. A blocked request therefore occurs
 before an event lock or update, attempt increment, signing nonce generation, or
@@ -13,11 +13,11 @@ HTTP request.
 
 After Finance production verification proves
 `LEGACY_INVENTORY_WRITES_ENABLED_FOR_SOLASTOCK_ORGS=false` is enforced, set the
-SolaStock status mirror `SOLABOOKS_LEGACY_INVENTORY_WRITES_BLOCKED=true`. This
+SolaInv status mirror `SOLABOOKS_LEGACY_INVENTORY_WRITES_BLOCKED=true`. This
 mirror never enforces writes; it only prevents the cross-application status
 page from inferring the Finance state from the delivery flag.
 
-The flag is narrowly scoped to SolaStock → SolaBooks journal delivery. Keep it
+The flag is narrowly scoped to SolaInv → SolaBooks journal delivery. Keep it
 false until Phase 1 has written accounting approval. Re-enabling it is not part
 of Phase 0 and must include the approved Phase 1 currency contract and its
 production validation.

@@ -1,5 +1,5 @@
 [Unit]
-Description=SolaStock read-only integration reconciliation (installed disabled)
+Description=SolaInv read-only integration reconciliation (installed disabled)
 ConditionPathExists=/etc/solavel/enable-solastock-integration-reconciliation
 
 [Service]

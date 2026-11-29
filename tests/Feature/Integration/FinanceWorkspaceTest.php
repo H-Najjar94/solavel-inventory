@@ -29,8 +29,8 @@ use App\Services\Entitlements\EntitlementsCache;
 use App\Services\Integration\FinanceBaseValuation;
 use App\Services\Integration\IntegrationStatusService;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContractBuilder;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContractBuilder;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\InventoryWorkspace\MigrationCatalogScope;
 use App\Services\InventoryWorkspace\WorkspaceSignature;
 use App\Services\Purchasing\PostedPurchaseSettlementService;
@@ -444,7 +444,7 @@ final class FinanceWorkspaceTest extends TestCase
         $this->assertSame('40.000000', $ledger[0]->total_cost);
         $events = IntegrationOutboxEvent::query()->where('event_type', 'opening_stock.posted')->get();
         $this->assertCount(1, $events);
-        $contract = app(SolaStockJournalContractBuilder::class)->build($events[0]);
+        $contract = app(SolaInvJournalContractBuilder::class)->build($events[0]);
         $this->assertSame(801, $contract['lines'][0]['account_id']);
         $this->assertSame('40.00', $contract['lines'][0]['base_debit']);
         $this->assertSame(802, $contract['lines'][1]['account_id']);
@@ -526,7 +526,7 @@ final class FinanceWorkspaceTest extends TestCase
             'status' => 'posted',
             'posted_at' => now(),
             'metadata' => json_encode(['contract' => [
-                'version' => \App\Services\Integration\SolaStockJournalContract::VERSION,
+                'version' => \App\Services\Integration\SolaInvJournalContract::VERSION,
                 'currency' => ['money_scale' => 2, 'rate_scale' => 8, 'rounding_mode' => 'HALF_UP', 'base_code' => 'JOD'],
             ]], JSON_THROW_ON_ERROR),
         ]);
@@ -550,8 +550,8 @@ final class FinanceWorkspaceTest extends TestCase
         $this->assertSame(1, StockLedger::query()->where('source_type', \App\Models\Tenant\InventoryReversal::class)
             ->where('source_id', $reversal->id)->where('direction', 'out')->count());
 
-        $original = app(SolaStockJournalContractBuilder::class)->build($posted);
-        $contract = app(SolaStockJournalContractBuilder::class)->build($reversed);
+        $original = app(SolaInvJournalContractBuilder::class)->build($posted);
+        $contract = app(SolaInvJournalContractBuilder::class)->build($reversed);
         $this->assertNull($original['source']['reversal']);
         $this->assertSame($posted->idempotency_key, $contract['source']['reversal']['original_source_key']);
         $this->assertSame([801, 802], array_column($contract['lines'], 'account_id'));
@@ -1111,7 +1111,7 @@ final class FinanceWorkspaceTest extends TestCase
         $this->assertSame(1, IntegrationDocumentLifecycleMapping::query()->where('source_document_type', 'landed_cost')
             ->where('source_document_id', (string) $doc->id)->where('accounting_source_key', $posted->idempotency_key)->count());
 
-        $original = app(SolaStockJournalContractBuilder::class)->build($posted);
+        $original = app(SolaInvJournalContractBuilder::class)->build($posted);
         $this->assertSame('landed_cost.posted', $original['event_type']);
         $this->assertSame([801, 803, 806], array_column($original['lines'], 'account_id'));
         $this->assertSame(['inventory_asset', 'cogs', 'landed_cost_clearing'], array_column($original['lines'], 'account_role'));
@@ -1132,7 +1132,7 @@ final class FinanceWorkspaceTest extends TestCase
             'status' => 'posted',
             'posted_at' => now(),
             'metadata' => json_encode(['contract' => [
-                'version' => SolaStockJournalContract::VERSION,
+                'version' => SolaInvJournalContract::VERSION,
                 'currency' => ['money_scale' => 2, 'rate_scale' => 8, 'rounding_mode' => 'HALF_UP', 'base_code' => 'JOD'],
             ]], JSON_THROW_ON_ERROR),
         ]);
@@ -1146,7 +1146,7 @@ final class FinanceWorkspaceTest extends TestCase
         $this->assertSame($posted->event_uuid, $reversed->payload['original_source']['event_uuid']);
         $this->assertSame($posted->event_uuid, $reversed->depends_on_event_uuid);
         $this->assertSame('-12.00', $reversed->payload['total_inventory_value_change']);
-        $contract = app(SolaStockJournalContractBuilder::class)->build($reversed);
+        $contract = app(SolaInvJournalContractBuilder::class)->build($reversed);
         $this->assertSame($posted->idempotency_key, $contract['source']['reversal']['original_source_key']);
         $this->assertSame([801, 803, 806], array_column($contract['lines'], 'account_id'));
         $this->assertSame(array_column($original['lines'], 'base_debit'), array_column($contract['lines'], 'base_credit'));

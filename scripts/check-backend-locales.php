@@ -11,7 +11,7 @@ $flatten = function (array $data, string $prefix = '') use (&$flatten): array {
     return $result;
 };
 $tokens = static function (string $text): array {
-    preg_match_all('/(?<!\w):[A-Za-z_][A-Za-z_0-9]*|\{[A-Za-z_][\w.]*\}|%(?:\d+\$)?[sdif]|SolaBooks|SolaProjects|SolaCount|SolaStock|SolaHR|SolaVel|Solavel/u', $text, $matches);
+    preg_match_all('/(?<!\w):[A-Za-z_][A-Za-z_0-9]*|\{[A-Za-z_][\w.]*\}|%(?:\d+\$)?[sdif]|SolaBooks|SolaProj|SolaCount|SolaInv|SolaStaff|SolaVel|Solavel/u', $text, $matches);
     sort($matches[0]);
     return $matches[0];
 };

@@ -14,7 +14,7 @@ use RuntimeException;
 class TenancySafetyGuard
 {
     /**
-     * Disposable SolaStock-only schemas. They cannot collide with the canonical
+     * Disposable SolaInv-only schemas. They cannot collide with the canonical
      * tenant_NNNNNN namespace and are created/dropped by scripts/run-tests.sh.
      */
     public const ALLOWED_TEST_DATABASES = [
@@ -24,7 +24,7 @@ class TenancySafetyGuard
     ];
 
     /**
-     * Reserved DBs owned by OTHER Solavel apps — SolaStock must never select them.
+     * Reserved DBs owned by OTHER Solavel apps — SolaInv must never select them.
      *   tenant_990001 = Finance, tenant_990002 = Projects.
      */
     public const FOREIGN_RESERVED_DATABASES = [
@@ -79,7 +79,7 @@ class TenancySafetyGuard
         if (in_array($name, self::FOREIGN_RESERVED_DATABASES, true)) {
             throw new RuntimeException(
                 "TenancySafetyGuard: '{$database}' is reserved by another Solavel app "
-                .'(tenant_990001=Finance, tenant_990002=Projects). SolaStock must never use it.'
+                .'(tenant_990001=Finance, tenant_990002=Projects). SolaInv must never use it.'
             );
         }
 
@@ -93,10 +93,10 @@ class TenancySafetyGuard
             }
         }
 
-        // Strict allow-list: only the three disposable SolaStock schemas.
+        // Strict allow-list: only the three disposable SolaInv schemas.
         if (! in_array($name, self::ALLOWED_TEST_DATABASES, true)) {
             throw new RuntimeException(
-                "TenancySafetyGuard: database '{$database}' is not an allowed SolaStock test database. "
+                "TenancySafetyGuard: database '{$database}' is not an allowed SolaInv test database. "
                 .'Allowed: '.implode(', ', self::ALLOWED_TEST_DATABASES).'. Refusing to proceed.'
             );
         }

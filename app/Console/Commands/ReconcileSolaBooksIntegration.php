@@ -12,9 +12,9 @@ final class ReconcileSolaBooksIntegration extends Command
 {
     protected $signature = 'integration:reconcile
         {--database= : Explicit tenant_XXXXXX database}
-        {--organization= : SolaStock organization ID}';
+        {--organization= : SolaInv organization ID}';
 
-    protected $description = 'Read-only SolaStock/Finance reconciliation without repair';
+    protected $description = 'Read-only SolaInv/Finance reconciliation without repair';
 
     public function handle(
         TenantManager $tenants,

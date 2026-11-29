@@ -14,7 +14,7 @@ final class ExportPhase0IntegrationEvidence extends Command
         {--database= : Explicit tenant_XXXXXX database}
         {--output= : Permanent evidence directory outside Git}';
 
-    protected $description = 'Export deterministic read-only SolaStock Phase 0 integration evidence';
+    protected $description = 'Export deterministic read-only SolaInv Phase 0 integration evidence';
 
     public function handle(TenantManager $tenants): int
     {

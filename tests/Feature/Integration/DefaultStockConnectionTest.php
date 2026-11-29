@@ -33,7 +33,7 @@ final class DefaultStockConnectionTest extends TestCase
         config()->set('integration_safety.solabooks_delivery_enabled', true);
         foreach (['activation_enabled','production_phase6b_enabled','receiver_confirmed_enabled'] as $gate) config()->set('integration_connection_wizard.'.$gate,true);
         config()->set('inventory_entitlements.feature_enforcement', true);
-        // App access is Central's decision over HTTP; this organization owner holds SolaStock.
+        // App access is Central's decision over HTTP; this organization owner holds SolaInv.
         config()->set('sso.shared_secret', str_repeat('c', 40));
         config()->set('sso.central_app_url', 'https://central.test');
         \Illuminate\Support\Facades\Http::fake(['https://central.test/api/sso/session-access' => fn ($request) => \Illuminate\Support\Facades\Http::response([
@@ -183,7 +183,7 @@ final class DefaultStockConnectionTest extends TestCase
             ->assertJsonPath('data.connection_summary.organization','Isolated workspace');
         $response=$this->send(['action'=>'workspace.initialize'])->assertOk();
         $this->assertContains($response->json('data.summary.state'),['connected','needs_attention']);
-        // SolaStock's own page reads the same summary.
+        // SolaInv's own page reads the same summary.
         $this->assertSame($response->json('data.summary.state'),
             app(\App\Services\Integration\ConnectionSummary::class)->forOrganization(TenantTestManager::ORG_A)['state']);
         $this->assertNotContains($response->json('data.summary.state'),['ready_to_connect','preparing','needs_input']);

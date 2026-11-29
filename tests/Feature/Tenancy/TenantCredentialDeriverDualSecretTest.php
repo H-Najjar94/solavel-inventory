@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 /**
  * PIC #35 — TenantCredentialDeriver dual-secret / key-version support
- * (mirrors the accepted SolaBooks #30 / SolaProjects #33 / SolaHR #34 implementation).
+ * (mirrors the accepted SolaBooks #30 / SolaProj #33 / SolaStaff #34 implementation).
  *
  * Proves the optional previous-secret + version support is backward compatible:
  * single-secret behavior, the derived username/db-name, and the primary-derived

@@ -16,7 +16,7 @@ use App\Models\Tenant\StockLedger;
 use App\Models\Tenant\Warehouse;
 use App\Models\Tenant\WarehouseBin;
 use App\Services\Integration\IntegrationOutboxService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Integration\WorkflowValidationService;
 use App\Services\Purchasing\PurchaseValuationHoldService;
 use App\Services\Stock\Historical\HistoricalFifoReviewService;
@@ -269,11 +269,11 @@ class StockLedgerService
             }
             $withoutHash = $plan;
             unset($withoutHash['plan_sha256']);
-            if (! hash_equals($review->plan_sha256, SolaStockJournalContract::payloadHash($withoutHash))) {
+            if (! hash_equals($review->plan_sha256, SolaInvJournalContract::payloadHash($withoutHash))) {
                 throw new RuntimeException('Historical FIFO reviewed plan changed');
             }
             $ledger = app(HistoricalFifoReviewService::class)->ledgerForPlan($org, $plan, true);
-            if (! hash_equals($review->ledger_sha256, SolaStockJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($org, $plan, true)))) {
+            if (! hash_equals($review->ledger_sha256, SolaInvJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($org, $plan, true)))) {
                 throw new RuntimeException('Historical FIFO ledger changed since review');
             }
             $native = $ledger->keyBy('id');

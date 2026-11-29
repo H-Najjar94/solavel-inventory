@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 /**
  * Pure logic checks of the safety guard — no database needed. Proves the guard
- * accepts only the three fixed SolaStock reserved DBs and rejects everything
+ * accepts only the three fixed SolaInv reserved DBs and rejects everything
  * else (Finance's DB, real tenants, production, central==tenant) BEFORE any DB
  * action could occur.
  */

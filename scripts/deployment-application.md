@@ -1,4 +1,4 @@
-# SolaStock application release
+# SolaInv application release
 
 `deploy-app-release.sh` deploys the application, not just release metadata. Install the reviewed script root-owned and non-writable at `/usr/local/sbin/solavel-stock-app-deploy`. Supply a clean, pushed source commit, its reviewed actual-live baseline, exact current directory and canonical `RELEASE_SHA`, a staged Finance candidate, and the signed schema descriptor.
 

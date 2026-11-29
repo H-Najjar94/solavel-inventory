@@ -29,7 +29,7 @@ return [
     // The heartbeat runs every 30 minutes, so 24h already tolerates ~48
     // consecutive missed pushes before we even report the tenant as unhealthy.
     //
-    // SolaStock's legacy key was ENTITLEMENT_SNAPSHOT_MAX_STALE_MINUTES (read via
+    // SolaInv's legacy key was ENTITLEMENT_SNAPSHOT_MAX_STALE_MINUTES (read via
     // `inventory_entitlements.max_stale_minutes`). It is still honoured as the
     // default here so an operator who sets it keeps a sane ALERTING boundary — but
     // its meaning is now purely diagnostic. It denies nobody.

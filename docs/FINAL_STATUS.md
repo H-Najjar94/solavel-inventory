@@ -1,4 +1,4 @@
-# SolaStock — Final Status
+# SolaInv — Final Status
 
 Verification cutoff: 2026-10-02. This is the canonical tracked application completion/status report.
 

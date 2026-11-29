@@ -5,7 +5,7 @@ namespace App\Services\Integration;
 /**
  * Registry of SolaBooks integration event types and the document aggregate each
  * maps to, plus the suggested accounting hints (debit/credit mapping types).
- * SolaStock only SUGGESTS the accounting treatment — SolaBooks decides the final
+ * SolaInv only SUGGESTS the accounting treatment — SolaBooks decides the final
  * journal entry. No GL logic here.
  */
 final class IntegrationEvents

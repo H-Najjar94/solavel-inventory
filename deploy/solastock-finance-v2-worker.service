@@ -1,5 +1,5 @@
 [Unit]
-Description=SolaStock to Finance journal-v2 allowlisted worker
+Description=SolaInv to Finance journal-v2 allowlisted worker
 After=network.target mariadb.service
 Wants=mariadb.service
 

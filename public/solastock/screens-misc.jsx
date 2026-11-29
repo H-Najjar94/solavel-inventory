@@ -1,4 +1,4 @@
-/* SolaStock — remaining nav pages */
+/* SolaInv — remaining nav pages */
 
 function SalesOrders({ go, toast }) {
   const DB = window.DB, fmt = window.fmt;
@@ -175,7 +175,7 @@ function SettingsPage({ theme, setTheme, toast }) {
   ];
   return (
     <Page>
-      <div className="page-head"><div><h1 className="page-title">Settings</h1><p className="page-sub">Configure SolaStock for your business</p></div></div>
+      <div className="page-head"><div><h1 className="page-title">Settings</h1><p className="page-sub">Configure SolaInv for your business</p></div></div>
       <div className="detail-grid" style={{ gridTemplateColumns: "1fr 320px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16, alignContent: "start" }}>
           {sections.map((s, i) => (

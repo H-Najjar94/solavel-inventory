@@ -13,7 +13,7 @@ class RunScheduledInventoryReports extends Command
         {--database= : Explicit tenant database override for QA/canary}
         {--limit=25 : Maximum due schedules to run for this org}';
 
-    protected $description = 'Run due SolaStock scheduled reports for one explicit tenant/org';
+    protected $description = 'Run due SolaInv scheduled reports for one explicit tenant/org';
 
     public function handle(TenantManager $tenants, ScheduledReportRunner $runner): int
     {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>SolaStock — Inventory Command</title>
+    <title>SolaInv — Inventory Command</title>
 
     <link rel="icon" href="{{ asset('imgs/favicon-solastock.svg') }}" type="image/svg+xml">
     <link rel="shortcut icon" href="{{ asset('imgs/favicon-solastock.svg') }}" type="image/svg+xml">

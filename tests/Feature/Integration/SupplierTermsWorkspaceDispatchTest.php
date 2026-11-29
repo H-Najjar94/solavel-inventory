@@ -18,7 +18,7 @@ use Tests\TestCase;
 use Tests\Traits\TenantAware;
 
 /**
- * SolaCount edits SolaStock-owned supplier terms only through signed workspace commands:
+ * SolaCount edits SolaInv-owned supplier terms only through signed workspace commands:
  * revisioned writes, idempotent replays, stale revisions refused, and deletes that publish
  * the remaining revision instead of failing after the commit.
  */

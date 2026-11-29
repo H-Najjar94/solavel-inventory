@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# setup-demo-tenant.sh — one-command setup for the SolaStock SAFE demo tenant.
+# setup-demo-tenant.sh — one-command setup for the SolaInv SAFE demo tenant.
 #
 # Creates (if missing) the demo tenant database, runs the inventory tenant
 # migrations against it, seeds realistic demo data through the domain services,
@@ -33,7 +33,7 @@ DB_PORT="${TENANT_DB_PORT:-3306}"
 DB_USER="${TENANT_DB_ADMIN_USER:-${DB_USERNAME:-root}}"
 DB_PASS="${TENANT_DB_ADMIN_PASS:-${DB_PASSWORD:-}}"
 
-echo "==> SolaStock demo tenant setup"
+echo "==> SolaInv demo tenant setup"
 echo "    Database : ${DEMO_DB}"
 echo "    Org id   : ${DEMO_ORG}"
 
@@ -91,7 +91,7 @@ Ask an admin / the 'mysql' OS user to run these commands:
   # 4. Clear caches
   php artisan config:clear && php artisan route:clear
 
-Then open:  /inventory/dashboard  and click "Use SolaStock Demo Tenant".
+Then open:  /inventory/dashboard  and click "Use SolaInv Demo Tenant".
 ────────────────────────────────────────────────────────────────────────────
 EOF
 }
@@ -111,7 +111,7 @@ TENANT_DB_DATABASE="${DEMO_DB}" php artisan migrate \
   --database=tenant --path=database/migrations/tenant --force
 
 # ── 3. Seed demo data ────────────────────────────────────────────────────────
-echo "==> Seeding SolaStock demo data…"
+echo "==> Seeding SolaInv demo data…"
 INVENTORY_DEMO_ORG="${DEMO_ORG}" INVENTORY_DEMO_DB="${DEMO_DB}" \
   php artisan db:seed --class="Database\\Seeders\\InventoryDemoSeeder" --force
 
@@ -123,10 +123,10 @@ php artisan route:clear >/dev/null 2>&1 || true
 # ── 5. Done ──────────────────────────────────────────────────────────────────
 cat <<EOF
 
-✓ SolaStock demo tenant is ready.
+✓ SolaInv demo tenant is ready.
 
   Open:   /inventory/dashboard
-  Then:   click "Use SolaStock Demo Tenant" in the top bar.
+  Then:   click "Use SolaInv Demo Tenant" in the top bar.
 
   Demo DB : ${DEMO_DB}   (org ${DEMO_ORG})   — safe, isolated, NOT Finance/Projects.
 EOF

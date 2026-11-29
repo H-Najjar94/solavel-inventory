@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────
-   SolaStock app shell — sidebar redesign (2026-10-18).
+   SolaInv app shell — sidebar redesign (2026-10-18).
    Loaded after solastock.css; every rule is scoped under `.app .sidebar`
    (or the top-bar toggle) so it wins over older shell rules without
    touching them. Top bar is intentionally left as-is (family look);

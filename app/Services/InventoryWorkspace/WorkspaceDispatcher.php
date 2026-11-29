@@ -15,7 +15,7 @@ use App\Services\Access\InventoryPermissionService;
 use App\Services\Access\WarehouseAccessService;
 use App\Services\Entitlements\InventoryCommercialEntitlementService;
 use App\Services\Integration\IntegrationSafetyHold;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -79,7 +79,7 @@ final class WorkspaceDispatcher
         $request->attributes->set('tenant_state', $outer->attributes->get('tenant_state'));
         $route->bind($request);
         $request->setRouteResolver(fn () => $route);
-        $requestHash = SolaStockJournalContract::payloadHash($input);
+        $requestHash = SolaInvJournalContract::payloadHash($input);
         $key = hash('sha256', (string) ($input['idempotency_key'] ?? ''));
         app()->instance('request', $request);
         try {

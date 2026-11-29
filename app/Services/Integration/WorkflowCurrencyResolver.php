@@ -27,7 +27,7 @@ final class WorkflowCurrencyResolver
         $mapping = IntegrationOrganizationMapping::query()
             ->where('solastock_organization_id', $orgId)
             ->where('tenant_database_identity', (string) DB::connection('tenant')->getDatabaseName())
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->whereIn('status', ['verified_hold', 'verified'])
             ->whereIn('activation_state', ['maintenance_hold', 'active'])
             ->first();

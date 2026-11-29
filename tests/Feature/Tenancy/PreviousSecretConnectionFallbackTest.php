@@ -11,9 +11,9 @@ use Tests\TestCase;
 
 /**
  * PIC #36 — connection-layer previous-secret fallback during a rotation window
- * (mirrors the accepted SolaBooks / SolaProjects / SolaHR reference implementation).
+ * (mirrors the accepted SolaBooks / SolaProj / SolaStaff reference implementation).
  *
- * In SolaStock the fallback lives in TenantManager::switchToDatabase() and is ONLY
+ * In SolaInv the fallback lives in TenantManager::switchToDatabase() and is ONLY
  * ever reached when the per-tenant derived DB user is in use
  * (INVENTORY_USE_DERIVED_TENANT_DB_USER / tenancy.use_derived_db_user = true). With
  * the derived user OFF (default) it is a strict no-op (database switch only), so the

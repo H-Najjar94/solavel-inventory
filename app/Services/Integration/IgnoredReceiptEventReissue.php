@@ -48,8 +48,8 @@ final class IgnoredReceiptEventReissue
 
             $event->forceFill([
                 'payload' => $payload,
-                'payload_hash' => hash('sha256', SolaStockJournalContract::canonicalJson($payload)),
-                'contract_version' => SolaStockJournalContract::VERSION,
+                'payload_hash' => hash('sha256', SolaInvJournalContract::canonicalJson($payload)),
+                'contract_version' => SolaInvJournalContract::VERSION,
                 'mapping_status' => 'complete', 'attempts' => 0, 'next_attempt_at' => null, 'last_error' => null,
                 'failure_category' => null, 'failure_code' => null, 'safe_error' => null, 'depends_on_event_uuid' => null,
                 'status' => 'ready', 'transport_eligible_at' => now(), 'state_version' => (int) $event->state_version + 1,
@@ -62,7 +62,7 @@ final class IgnoredReceiptEventReissue
                 'created_at' => now(),
             ]);
             app(WorkflowDocumentMappingService::class)->recordForEvent($event, $receipt);
-            app(SolaStockJournalContractBuilder::class)->build($event->fresh());
+            app(SolaInvJournalContractBuilder::class)->build($event->fresh());
 
             $result = ['event_id' => $event->id, 'idempotency_key' => $event->idempotency_key, 'receipt' => $receipt->grn_number,
                 'value' => $payload['total_inventory_value_change'] ?? null, 'applied' => $apply];

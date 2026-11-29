@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\Returns;
 use App\Models\Tenant\{GoodsReceipt,SupplierReturn,SupplierReturnLine,StockLedger,StockBalance};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 /** Independent admission of immutable unbilled returns excluded from acquisition matching. */
@@ -11,7 +11,7 @@ final class UnbilledReturnCostCohortProof
  {
   abort_unless(($authority['unbilled_return_exclusions']??null)===$snapshot&&($snapshot['version']??null)==='purchase-unbilled-return-exclusions.v1'
    &&$snapshot['receipt_mapping_uuid']===$authority['receipt_mapping_uuid']&&(int)$snapshot['receipt_line_id']===(int)$line->id,403);
-  $unsigned=$snapshot;unset($unsigned['snapshot_hash']);abort_unless(hash_equals(hash('sha256',SolaStockJournalContract::canonicalJson($unsigned)),(string)$snapshot['snapshot_hash']),403);
+  $unsigned=$snapshot;unset($unsigned['snapshot_hash']);abort_unless(hash_equals(hash('sha256',SolaInvJournalContract::canonicalJson($unsigned)),(string)$snapshot['snapshot_hash']),403);
   $db=DB::connection('tenant');$excluded='0';$outIds=[];$seen=[];
   foreach($snapshot['claims']as$claim){
    abort_unless(!isset($seen[$claim['source_line_id']]),403);$seen[$claim['source_line_id']]=true;
@@ -21,7 +21,7 @@ final class UnbilledReturnCostCohortProof
     &&hash_equals($source->source_hash,$claim['source_hash'])&&(int)$source->bridge_journal_id===(int)$claim['bridge_journal_id']&&(int)$source->stock_return_id===(int)$claim['stock_return_id']
     &&(int)$nativeLine->source_receipt_line_id===(int)$line->id&&(int)$nativeLine->source_return_line_id===(int)$claim['stock_return_line_id']
     &&(int)$nativeLine->source_stock_ledger_id===(int)$claim['source_stock_ledger_id']&&Decimal::cmp((string)$nativeLine->entered_quantity,$claim['entered_quantity'],8)===0,403);
-   abort_unless(hash_equals($source->source_hash,hash('sha256',SolaStockJournalContract::canonicalJson(json_decode($source->payload,true,512,JSON_THROW_ON_ERROR)))),403);
+   abort_unless(hash_equals($source->source_hash,hash('sha256',SolaInvJournalContract::canonicalJson(json_decode($source->payload,true,512,JSON_THROW_ON_ERROR)))),403);
    abort_unless($db->table('journal_entries')->where('organization_id',$mapping->finance_organization_id)->where('id',$claim['bridge_journal_id'])->where('source_key','supplier-return-unbilled:'.$claim['return_mapping_uuid'])->where('status','posted')->whereNull('voided_at')->whereNull('deleted_at')->exists(),403);
    $return=SupplierReturn::query()->withoutGlobalScope('warehouse_access')->where('organization_id',$receipt->organization_id)->whereKey($claim['stock_return_id'])->lockForUpdate()->firstOrFail();
    $returnLine=SupplierReturnLine::query()->where('organization_id',$receipt->organization_id)->where('supplier_return_id',$return->id)->whereKey($claim['stock_return_line_id'])->firstOrFail();

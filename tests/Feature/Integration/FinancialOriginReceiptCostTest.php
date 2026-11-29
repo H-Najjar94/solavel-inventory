@@ -5,7 +5,7 @@ use App\Models\User;
 use App\Models\Tenant\{FinancialOriginOutbox,GoodsReceipt,IntegrationAccountMapping,IntegrationSetting,InventoryUserWarehouse,StockLedger,Supplier};
 use App\Services\Access\{CentralAppAccess,InventoryPermissionService};
 use App\Services\FinancialOrigins\{OriginDispatchService,OriginReceiptCostAuthority,OriginRequestService};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\{PurchaseCostAdjustmentPlanner,PurchaseCostAdjustmentService};
 use Illuminate\Support\Facades\{Auth,DB};
 use Illuminate\Support\Str;
@@ -47,7 +47,7 @@ final class FinancialOriginReceiptCostTest extends TestCase
         $db->table('finance_document_positions')->insert(['organization_id'=>14,'request_uuid'=>$d['request_uuid'],'position_uuid'=>$position,'side'=>'purchase','source_document_type'=>'expense','source_document_id'=>850,'source_journal_id'=>95,'source_document_line_id'=>851,'inventory_item_id'=>701,'entered_unit_id'=>702,'quantity'=>'4','booked_net_base'=>'40','booked_acquisition_base'=>'40','holding_account_id'=>300,'destination_account_id'=>100,'snapshot'=>json_encode($snapshot['source'])]);
         $db->table('finance_document_matches')->insert(['organization_id'=>14,'request_uuid'=>$d['request_uuid'],'operation_uuid'=>$operation,'position_uuid'=>$position,'physical_mapping_uuid'=>$physical['mapping_uuid'],'physical_document_id'=>$grn->id,'physical_line_id'=>$native->id,'source_document_line_id'=>851,'physical_journal_id'=>96,'quantity'=>'2','base_quantity'=>'2','unit_conversion_factor'=>$native->unit_conversion_factor,'unit_conversion_hash'=>$native->unit_conversion_hash,'booked_base'=>'20','physical_cost_base'=>$ledger->total_cost,'state'=>'journal_pending','snapshot'=>json_encode($snapshot)]);
         $id=['source_document_id'=>850,'source_journal_id'=>95,'request_uuid'=>$d['request_uuid'],'source_revision'=>$d['source_revision'],'operation_uuid'=>$operation,'position_uuid'=>$position,'direction'=>'forward'];
-        $proof=$id+['allowed'=>true,'schema_version'=>'financial-origin.v1','authority_kind'=>'posted_financial_origin_settlement','source_document_type'=>'expense','finance_organization_id'=>14,'central_organization_id'=>$this->mapping->central_organization_id,'organization_mapping_uuid'=>$this->mapping->mapping_uuid,'operation'=>'prepare','actor_id'=>0,'match_state'=>'journal_pending','snapshot_hash'=>SolaStockJournalContract::payloadHash($snapshot),'finance_money_scale'=>2,'source_document_line_id'=>851,'value_plan_hash'=>null];
+        $proof=$id+['allowed'=>true,'schema_version'=>'financial-origin.v1','authority_kind'=>'posted_financial_origin_settlement','source_document_type'=>'expense','finance_organization_id'=>14,'central_organization_id'=>$this->mapping->central_organization_id,'organization_mapping_uuid'=>$this->mapping->mapping_uuid,'operation'=>'prepare','actor_id'=>0,'match_state'=>'journal_pending','snapshot_hash'=>SolaInvJournalContract::payloadHash($snapshot),'finance_money_scale'=>2,'source_document_line_id'=>851,'value_plan_hash'=>null];
         return [$id,$proof,$snapshot];
     }
     public function test_actual_expense_receipt_quote_uses_native_whole_ledger_and_preserves_quantity_and_financial_rows():void
@@ -65,7 +65,7 @@ final class FinancialOriginReceiptCostTest extends TestCase
         [$id,$proof,$snapshot]=$this->fixture();
         try {OriginReceiptCostAuthority::fromLockedNativeProvenance($id,array_replace($proof,['actor_id'=>335]),$this->mapping,'prepare',335);$this->fail('Human actor borrowed service settlement');}
         catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {$this->assertSame(403,$e->getStatusCode());}
-        $snapshot['receipt']['source_quantity_base']='1';DB::connection('tenant')->table('finance_document_matches')->where('operation_uuid',$id['operation_uuid'])->update(['snapshot'=>json_encode($snapshot)]);$proof['snapshot_hash']=SolaStockJournalContract::payloadHash($snapshot);
+        $snapshot['receipt']['source_quantity_base']='1';DB::connection('tenant')->table('finance_document_matches')->where('operation_uuid',$id['operation_uuid'])->update(['snapshot'=>json_encode($snapshot)]);$proof['snapshot_hash']=SolaInvJournalContract::payloadHash($snapshot);
         try {OriginReceiptCostAuthority::fromLockedNativeProvenance($id,$proof,$this->mapping,'prepare',0);$this->fail('Partial native ledger was accepted');}
         catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {$this->assertSame(409,$e->getStatusCode());}
     }
@@ -74,11 +74,11 @@ final class FinancialOriginReceiptCostTest extends TestCase
         [$id,$proof]=$this->fixture();$db=DB::connection('tenant');
         $a=OriginReceiptCostAuthority::fromLockedNativeProvenance($id,$proof,$this->mapping,'prepare',0);
         $plan=app(PurchaseCostAdjustmentPlanner::class)->planFinancialOrigin($a);$service=app(PurchaseCostAdjustmentService::class);$service->prepareFinancialOrigin($a,$plan);
-        $fingerprint=SolaStockJournalContract::payloadHash(['authority'=>$a->fingerprint(),'purpose'=>'origin_apply','plan_revision'=>1,'native_plan'=>$plan]);
+        $fingerprint=SolaInvJournalContract::payloadHash(['authority'=>$a->fingerprint(),'purpose'=>'origin_apply','plan_revision'=>1,'native_plan'=>$plan]);
         $quote=['operation_uuid'=>$id['operation_uuid'],'plan_revision'=>1,'plan_fingerprint'=>$fingerprint,'direction'=>'forward','native_plan'=>$plan,'components'=>$plan['components']];
         $db->table('journal_entries')->insert(['id'=>97,'organization_id'=>14,'source'=>'FINANCIAL-ORIGIN','source_type'=>\App\Models\Expense::class,'source_id'=>850,'source_key'=>'financial-origin-match:'.$id['operation_uuid'],'status'=>'posted','posted_at'=>now()]);
         $db->table('finance_document_matches')->where('operation_uuid',$id['operation_uuid'])->update(['journal_entry_id'=>97,'value_plan'=>json_encode($quote),'plan_fingerprint'=>$fingerprint]);
-        $proof=array_replace($proof,['operation'=>'apply','finance_journal_id'=>97,'value_plan_hash'=>SolaStockJournalContract::payloadHash($quote),'plan_fingerprint'=>$fingerprint]);
+        $proof=array_replace($proof,['operation'=>'apply','finance_journal_id'=>97,'value_plan_hash'=>SolaInvJournalContract::payloadHash($quote),'plan_fingerprint'=>$fingerprint]);
         $a=OriginReceiptCostAuthority::fromLockedNativeProvenance($id,$proof,$this->mapping,'apply',0);
         $source=$a->sourceAllocations()[0];app(\App\Services\Purchasing\PurchaseValuationHoldService::class)->acquire(['settlement_uuid'=>$a->holdUuid($source['item_id'],$source['warehouse_id']),'purpose'=>'origin_apply','plan_revision'=>1,'item_id'=>$source['item_id'],'warehouse_id'=>$source['warehouse_id'],'receipt_id'=>$source['receipt_id'],'source_bill_id'=>null,'source_document_type'=>'expense','source_document_id'=>850,'source_journal_id'=>95],$fingerprint);
         $balance=\App\Models\Tenant\StockBalance::sole();$quantity=$balance->on_hand_qty;$value=$balance->total_value;$ledgers=StockLedger::count();$journals=$db->table('journal_entries')->count();
@@ -100,12 +100,12 @@ final class FinancialOriginReceiptCostTest extends TestCase
         }
         $reverseAuthority=OriginReceiptCostAuthority::fromLockedNativeProvenance($reverseId,$reverseProof,$this->mapping,'prepare',338);
         $reversePlan=app(PurchaseCostAdjustmentPlanner::class)->planFinancialOrigin($reverseAuthority);
-        $reverseFingerprint=SolaStockJournalContract::payloadHash(['authority'=>$reverseAuthority->fingerprint(),'purpose'=>'origin_reverse','plan_revision'=>1,'native_plan'=>$reversePlan]);
+        $reverseFingerprint=SolaInvJournalContract::payloadHash(['authority'=>$reverseAuthority->fingerprint(),'purpose'=>'origin_reverse','plan_revision'=>1,'native_plan'=>$reversePlan]);
         $reverseQuote=['operation_uuid'=>$id['operation_uuid'],'plan_revision'=>1,'plan_fingerprint'=>$reverseFingerprint,'direction'=>'reverse','native_plan'=>$reversePlan,'components'=>$reversePlan['components']];
         $quote['reverse_plan']=$reverseQuote;$reverseSnapshot['match_inverse_journal_id']=98;$reverseSnapshot['hold_fingerprint']=$reverseFingerprint;
         $db->table('journal_entries')->insert(['id'=>98,'organization_id'=>14,'source'=>'FINANCIAL-ORIGIN','source_type'=>\App\Models\Expense::class,'source_id'=>850,'source_key'=>'financial-origin-match-reversal:'.$id['operation_uuid'],'reverses_entry_id'=>97,'status'=>'posted','posted_at'=>now()]);
         $db->table('finance_document_matches')->where('operation_uuid',$id['operation_uuid'])->update(['reversal_journal_id'=>98,'reversal_snapshot'=>json_encode($reverseSnapshot),'value_plan'=>json_encode($quote)]);
-        $reverseProof=array_replace($reverseProof,['operation'=>'reverse','reversal_journal_id'=>98,'plan_fingerprint'=>$reverseFingerprint,'value_plan_hash'=>SolaStockJournalContract::payloadHash($quote)]);
+        $reverseProof=array_replace($reverseProof,['operation'=>'reverse','reversal_journal_id'=>98,'plan_fingerprint'=>$reverseFingerprint,'value_plan_hash'=>SolaInvJournalContract::payloadHash($quote)]);
         $reverseAuthority=OriginReceiptCostAuthority::fromLockedNativeProvenance($reverseId,$reverseProof,$this->mapping,'reverse',338);
         app(\App\Services\Purchasing\PurchaseValuationHoldService::class)->acquire(['settlement_uuid'=>$reverseAuthority->holdUuid($source['item_id'],$source['warehouse_id'],'reverse'),'purpose'=>'origin_reverse','plan_revision'=>1,'item_id'=>$source['item_id'],'warehouse_id'=>$source['warehouse_id'],'receipt_id'=>$source['receipt_id'],'source_bill_id'=>null,'source_document_type'=>'expense','source_document_id'=>850,'source_journal_id'=>95],$reverseFingerprint);
         $journals=$db->table('journal_entries')->count();$inverse=$service->reverseFinancialOrigin($reverseAuthority);
@@ -126,7 +126,7 @@ final class FinancialOriginReceiptCostTest extends TestCase
         $this->mock(\App\Services\Entitlements\EntitlementAccessDecision::class)->shouldReceive('decide')->andReturn(['reason'=>\App\Services\Entitlements\EntitlementAccessDecision::DENY_NOT_IN_PLAN]);
         $this->mock(\App\Services\Integration\SolaBooksOutboxDeliveryService::class)->shouldReceive('authorizeOriginSettlement')->andReturnUsing(function($facts,$operation,$actor)use($id,$proof){
             $match=DB::connection('tenant')->table('finance_document_matches')->where('operation_uuid',$id['operation_uuid'])->first();$quote=json_decode($match->value_plan??'null',true);
-            return array_replace($proof,['operation'=>$operation,'actor_id'=>$actor,'match_state'=>$match->state,'value_plan_hash'=>$quote?SolaStockJournalContract::payloadHash($quote):null,'plan_fingerprint'=>$quote['plan_fingerprint']??null]);
+            return array_replace($proof,['operation'=>$operation,'actor_id'=>$actor,'match_state'=>$match->state,'value_plan_hash'=>$quote?SolaInvJournalContract::payloadHash($quote):null,'plan_fingerprint'=>$quote['plan_fingerprint']??null]);
         });
         $service=app(\App\Services\FinancialOrigins\HeldOriginReceiptCostService::class);$organization=(object)['id'=>$this->mapping->central_organization_id,'client_id'=>7];
         $input=['action'=>'financial-origin.settlement.prepare','actor_id'=>0,'authority_kind'=>'posted_financial_origin_settlement','finance_organization_id'=>14,'data'=>$id];
@@ -166,7 +166,7 @@ final class FinancialOriginReceiptCostTest extends TestCase
         $db->table('finance_document_reverse_generations')->insert($base+['generation'=>1,'reversal_operation_uuid'=>$original,'state'=>'released','reverse_quote'=>json_encode($quote),'plan_fingerprint'=>$fp,'release_operation_uuid'=>$releaseUuid,'release_snapshot'=>json_encode($release),'released_at'=>now()]);
         $snapshot = ['phase'=>'match_inverse_before_expense_unpost','original_source_journal_id'=>(int)$request->source_journal_id,'original_match_journal_id'=>97,'request_uuid'=>$request->request_uuid,'source_revision'=>$request->source_revision,'reverse_actor_id'=>4,'reverse_central_actor_id'=>323,'closure_permission'=>'unpost','cancel_request_uuid'=>$request->request_uuid,'cancel_source_revision'=>$request->source_revision,'cancel_expected_revision'=>null,'cancel_state'=>'cancelled','cancel_command'=>'cancel','reversal_generation'=>2,'reversal_operation_uuid'=>$current];
         $db->table('finance_document_reverse_generations')->insert(array_replace($base,['generation'=>2,'reversal_operation_uuid'=>$current,'state'=>'prepared','snapshot'=>json_encode($snapshot)]));
-        $proof = ['reversal_generation'=>2,'reversal_operation_uuid'=>$current,'reverse_generation_state'=>'prepared','reverse_generation_snapshot'=>$snapshot,'reverse_snapshot_hash'=>SolaStockJournalContract::payloadHash($snapshot),'reverse_quote_hash'=>null];
+        $proof = ['reversal_generation'=>2,'reversal_operation_uuid'=>$current,'reverse_generation_state'=>'prepared','reverse_generation_snapshot'=>$snapshot,'reverse_snapshot_hash'=>SolaInvJournalContract::payloadHash($snapshot),'reverse_quote_hash'=>null];
         $identity = ['reversal_generation'=>2,'reversal_operation_uuid'=>$current];
         $generation = \App\Services\FinancialOrigins\OriginReceiptReverseGeneration::lock($db,$match,$request,$identity,$proof,'prepare');
         $grn = GoodsReceipt::sole(); $line = $grn->lines()->sole();

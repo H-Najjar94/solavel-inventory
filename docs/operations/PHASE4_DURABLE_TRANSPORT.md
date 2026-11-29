@@ -1,4 +1,4 @@
-# Phase 4 durable SolaStock → SolaBooks transport
+# Phase 4 durable SolaInv → SolaBooks transport
 
 ## Safety boundary
 

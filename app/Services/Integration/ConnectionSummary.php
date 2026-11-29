@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * One plain-language answer to "where is the SolaCount ↔ SolaStock connection?",
- * shared by SolaStock's connection page and SolaCount's Connection Status page
+ * One plain-language answer to "where is the SolaCount ↔ SolaInv connection?",
+ * shared by SolaInv's connection page and SolaCount's Connection Status page
  * (which receives it through the signed finance-workspace channel).
  *
  * Every state is derived from stored evidence: Central's entitlement snapshot,

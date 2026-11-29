@@ -66,7 +66,7 @@ return [
 
         /*
         |----------------------------------------------------------------------
-        | SolaStock tenancy connections (mirrors solavel-finance)
+        | SolaInv tenancy connections (mirrors solavel-finance)
         |----------------------------------------------------------------------
         | Same shape and env keys as Finance so the suite stays consistent:
         |   'mysql'         = central/landlord DB (the tenant registry lives here).
@@ -132,7 +132,7 @@ return [
 
         // Bootstrap connection — platform-wide privilege-separation standard
         // (Model A). The ONLY connection allowed to create/drop tenant DB users
-        // and grant/revoke their privileges. SolaStock does NOT create per-tenant
+        // and grant/revoke their privileges. SolaInv does NOT create per-tenant
         // users today (provisioning is CREATE DATABASE only), so this connection
         // is UNUSED here — it exists purely for platform parity so the env/config
         // contract is identical across all apps. Creds fall back to the admin

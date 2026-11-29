@@ -956,7 +956,7 @@ final class ConnectionWizardService
             && hash_equals((string) $currentRun->approval_payload_hash, $approvalHash)) {
             return $this->show($organizationId, $runUuid);
         }
-        // Commercial authority is Central's: SolaCount Premium+ and SolaStock Premium+
+        // Commercial authority is Central's: SolaCount Premium+ and SolaInv Premium+
         // in this same organization. Setup may be prepared without it; activation may not.
         try {
             app(ApprovedFinanceIntegrationEntitlement::class)->assertApproved($mapping);
@@ -1117,7 +1117,7 @@ final class ConnectionWizardService
                 'select_authoritative_record', 'resolve_account_category',
                 'approve_exact_binding', 'select_unit', 'select_category', 'select_warehouse', 'select_party',
                 'propose_finance_party_creation',
-                // Previously skipped silently: a reviewed Finance-only unit/category now gets its SolaStock counterpart.
+                // Previously skipped silently: a reviewed Finance-only unit/category now gets its SolaInv counterpart.
                 'propose_unit_creation', 'propose_category_creation', 'define_unit_conversion',
             ], true)) {
                 continue;
@@ -1208,11 +1208,11 @@ final class ConnectionWizardService
     }
 
     /**
-     * A reviewed Finance-only unit or category gets its SolaStock counterpart.
+     * A reviewed Finance-only unit or category gets its SolaInv counterpart.
      * Units keep their meaning (dimension from the standard list, else "count");
-     * a stated conversion is recorded against the chosen SolaStock unit.
+     * a stated conversion is recorded against the chosen SolaInv unit.
      * Categories keep their hierarchy when the parent is already mapped.
-     * An existing same-name/symbol SolaStock record is a conflict to select, not a duplicate to create.
+     * An existing same-name/symbol SolaInv record is a conflict to select, not a duplicate to create.
      */
     private function createStockReferenceFromFinance(IntegrationOrganizationMapping $mapping, object $decision, string $booksId): string
     {
@@ -1320,7 +1320,7 @@ final class ConnectionWizardService
             $this->fail('finance_source_record_inactive_or_missing');
         }
         // Finance users are not required to invent an inventory SKU during
-        // connection. SolaStock still needs a stable internal value, so derive
+        // connection. SolaInv still needs a stable internal value, so derive
         // one from the immutable source organization and record identities.
         $stockSku = trim((string) $books->sku);
         if ($stockSku === '') {
@@ -1342,7 +1342,7 @@ final class ConnectionWizardService
             'lot', 'batch' => 'lot',
             'serial' => 'serial',
             'lot_serial', 'batch_serial' => 'lot_serial',
-            default => 'none', // Finance "quantity" is SolaStock's untracked mode.
+            default => 'none', // Finance "quantity" is SolaInv's untracked mode.
         };
         $costingMethod = match (strtolower(trim((string) ($books->valuation_method ?? '')))) {
             'fifo' => 'fifo',
@@ -2052,7 +2052,7 @@ final class ConnectionWizardService
                 || $resolvedReferences->contains('fingerprint', $row['fingerprint'])
                 || $resolvedItems->contains('fingerprint', $row['fingerprint'])) return true;
             if ($row['entity_type'] === 'currency' || $row['entity_type'] === 'historical_event') return true;
-            // SolaStock warehouses are already authoritative and need no Finance
+            // SolaInv warehouses are already authoritative and need no Finance
             // recreation unless a real conflict is discovered.
             return $row['entity_type'] === 'warehouse'
                 && ($row['safe_details']['source'] ?? null) === 'existing_solastock_record';
@@ -2368,7 +2368,7 @@ final class ConnectionWizardService
                     ->whereNull('deleted_at')->where('is_active', true)->orderBy('id')->get()
                 : collect();
         }
-        // Pair a SolaStock party with its SolaCount counterpart of the SAME role (a contact
+        // Pair a SolaInv party with its SolaCount counterpart of the SAME role (a contact
         // that is both customer and supplier is paired per role): number/code first,
         // else an exact name that is unique on both sides. A pair is one row to confirm,
         // never two "missing" rows that invite duplicates; nothing is bound automatically.

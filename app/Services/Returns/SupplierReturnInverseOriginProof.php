@@ -1,6 +1,6 @@
 <?php
 namespace App\Services\Returns;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +19,7 @@ final class SupplierReturnInverseOriginProof
             ->where('stock_reversal_id',$origin['stock_reversal_id'])->where('voided_note_journal_id',$origin['original_note_journal_id'])->lockForUpdate()->first();
         abort_unless($proof&&hash_equals((string)$proof->source_hash,(string)($origin['source_hash']??'')),403);
         $payload=json_decode($proof->payload,true,512,JSON_THROW_ON_ERROR);
-        abort_unless(hash_equals($proof->source_hash,hash('sha256',SolaStockJournalContract::canonicalJson($payload))),403);
+        abort_unless(hash_equals($proof->source_hash,hash('sha256',SolaInvJournalContract::canonicalJson($payload))),403);
         $source=$db->table('finance_supplier_returns')->where('organization_id',$org)->where('id',$proof->supplier_return_id)
             ->where('organization_mapping_uuid',$mapping->mapping_uuid)->where('return_mapping_uuid',$proof->return_mapping_uuid)
             ->where('stock_return_id',$proof->stock_return_id)->where('bridge_journal_id',$origin['bridge_journal_id'])->lockForUpdate()->first();

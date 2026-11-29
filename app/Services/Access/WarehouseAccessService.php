@@ -52,7 +52,7 @@ class WarehouseAccessService
             return [];
         }
         if (AppAuthority::full($decision)) {
-            return null; // owner / SolaStock Administrator: every warehouse
+            return null; // owner / SolaInv Administrator: every warehouse
         }
 
         $ids = InventoryUserWarehouse::query()

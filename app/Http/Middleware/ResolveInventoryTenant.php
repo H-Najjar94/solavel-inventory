@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Resolves the SolaStock tenant the Solavel way and switches the tenant DB.
+ * Resolves the SolaInv tenant the Solavel way and switches the tenant DB.
  *
  * Precedence: LIVE central org (SSO-seeded session) → operator demo → none.
  * For a live org it shares the per-client tenant DB (tenant_{clientId}). Customer

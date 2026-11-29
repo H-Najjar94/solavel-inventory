@@ -2,7 +2,7 @@
 namespace App\Services\Sales;
 
 use App\Models\Tenant\{IntegrationDocumentLifecycleMapping,SalesDocumentOutbox,SalesReturn};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Str;
 
@@ -68,6 +68,6 @@ final class ReturnHandoffService
             'organization_mapping_uuid' => $original->organization_mapping_uuid,
             'source_key' => $key, 'event_uuid' => $payload['event_uuid'],
             'event_type' => $payload['event_type'], 'payload' => $payload,
-            'payload_hash' => hash('sha256', SolaStockJournalContract::canonicalJson($payload))]);
+            'payload_hash' => hash('sha256', SolaInvJournalContract::canonicalJson($payload))]);
     }
 }

@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\Sales;
 use App\Models\Tenant\{SupplierReturn,InventoryReversal,IntegrationOrganizationMapping,IntegrationDocumentLifecycleMapping,IntegrationOutboxEvent,IntegrationSetting,PurchasingDocumentOutbox};
-use App\Services\Integration\{IntegrationEvents,SolaStockJournalContract};
+use App\Services\Integration\{IntegrationEvents,SolaInvJournalContract};
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -36,7 +36,7 @@ final class SupplierReturnDocumentBuilder
      'actual_out_base'=>(string)$line->actual_return_cost_base,'variant_id'=>$line->variant_id,'bin_id'=>$line->bin_id,'lot_id'=>$line->lot_id,'serial_id'=>$line->serial_id];
    }
    $setting=IntegrationSetting::query()->where('organization_id',$org)->where('integration',IntegrationEvents::INTEGRATION)->firstOrFail();$uuid=(string)Str::uuid();
-   $payload=['source_app'=>'solastock','schema_version'=>'purchasing.v1','contract_version'=>SolaStockJournalContract::VERSION,'event_uuid'=>$uuid,
+   $payload=['source_app'=>'solastock','schema_version'=>'purchasing.v1','contract_version'=>SolaInvJournalContract::VERSION,'event_uuid'=>$uuid,
     'event_type'=>$reversed?'purchasing.return.reversed':'purchasing.return.confirmed','external_source_key'=>$key,
     'inventory_organization_id'=>$org,'finance_organization_id'=>$mapping->finance_organization_id,
     'identity'=>['central_client_id'=>$mapping->central_client_id,'central_organization_id'=>$mapping->central_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,
@@ -48,7 +48,7 @@ final class SupplierReturnDocumentBuilder
      'journal_idempotency_key'=>$journal->idempotency_key,'lines'=>$lines]];
    if($reversed){$payload['return']['reversal_id']=$reversal->id;$payload['return']['original_event_uuid']=$reversal->original_event_uuid;}
    return PurchasingDocumentOutbox::create(['organization_id'=>$org,'goods_receipt_id'=>$return->goods_receipt_id,'event_uuid'=>$uuid,'event_type'=>$payload['event_type'],
-    'source_key'=>$key,'payload'=>$payload,'payload_hash'=>hash('sha256',SolaStockJournalContract::canonicalJson($payload))]);
+    'source_key'=>$key,'payload'=>$payload,'payload_hash'=>hash('sha256',SolaInvJournalContract::canonicalJson($payload))]);
   });
  }
 }

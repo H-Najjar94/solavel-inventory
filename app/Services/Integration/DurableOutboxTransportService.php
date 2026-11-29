@@ -60,7 +60,7 @@ final class DurableOutboxTransportService
                 $event = IntegrationOutboxEvent::query()
                     ->where('organization_id', $organizationId)
                     ->where('integration', IntegrationEvents::INTEGRATION)
-                    ->where('contract_version', SolaStockJournalContract::VERSION)
+                    ->where('contract_version', SolaInvJournalContract::VERSION)
                     ->where('mapping_status', 'complete')
                     ->whereIn('workflow_key', $enabledWorkflows)
                     ->whereNotNull('transport_eligible_at')
@@ -122,7 +122,7 @@ final class DurableOutboxTransportService
         return $this->organizations->runFor($organizationId, function () use ($claimed, $token): array {
             $current = IntegrationOutboxEvent::query()->findOrFail($claimed->id);
             $this->assertCurrentLease($current, $token);
-            $rawHash = hash('sha256', SolaStockJournalContract::canonicalJson((array) $current->payload));
+            $rawHash = hash('sha256', SolaInvJournalContract::canonicalJson((array) $current->payload));
             if ($current->payload_hash && ! hash_equals((string) $current->payload_hash, $rawHash)) {
                 return $this->ackFailure($current->id, $token, [
                     'retryable' => false,
@@ -254,14 +254,14 @@ final class DurableOutboxTransportService
         app(FinanceOnboardingReadiness::class)->assertComplete($organizationId);
         $this->safety->assertDeliveryEnabledFor($organizationId);
         if (! $this->safety->workerEnabledFor($organizationId)) {
-            throw new RuntimeException('Dedicated SolaStock Finance v2 worker is disabled.');
+            throw new RuntimeException('Dedicated SolaInv Finance v2 worker is disabled.');
         }
-        if (config('integration_transport.contract_version') !== SolaStockJournalContract::VERSION) {
+        if (config('integration_transport.contract_version') !== SolaInvJournalContract::VERSION) {
             throw new RuntimeException('Transport contract configuration is inconsistent.');
         }
         $mapping = IntegrationOrganizationMapping::query()
             ->where('solastock_organization_id', $organizationId)
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->where('status', 'verified')
             ->where('activation_state', 'active')
             ->first();

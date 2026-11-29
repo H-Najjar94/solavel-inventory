@@ -52,7 +52,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| SolaStock JSON API (v1)  →  served under /inventory/api/v1
+| SolaInv JSON API (v1)  →  served under /inventory/api/v1
 |--------------------------------------------------------------------------
 | All routes resolve the active tenant (inv.tenant) and enforce inventory
 | permissions (perm:...). Controllers are thin; business + all stock writes go
@@ -65,7 +65,7 @@ Route::prefix('v1/tenant')->group(function () {
     Route::get('/launcher', [TenantController::class, 'launcher'])->middleware('inv.access')->name('api.v1.tenant.launcher');
     Route::post('/select-demo', [TenantController::class, 'selectDemo'])->name('api.v1.tenant.select-demo');
     Route::post('/clear', [TenantController::class, 'clear'])->name('api.v1.tenant.clear');
-    // First-run provisioning of SolaStock tables for the live org (admin-only;
+    // First-run provisioning of SolaInv tables for the live org (admin-only;
     // does its own auth + permission + forbidden-DB checks internally).
     Route::post('/provision', [TenantController::class, 'provision'])->name('api.v1.tenant.provision');
     Route::get('/schema-audit', [TenantController::class, 'schemaAudit'])->name('api.v1.tenant.schema-audit');

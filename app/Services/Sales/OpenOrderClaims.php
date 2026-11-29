@@ -2,7 +2,7 @@
 namespace App\Services\Sales;
 
 use App\Models\Tenant\{FulfillmentRequest,IntegrationMasterDataMapping,IntegrationOrganizationMapping,SalesOrder,SalesOrderLine,Shipment,Warehouse};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -120,7 +120,7 @@ final class OpenOrderClaims
     {
         $lines=SalesOrderLine::query()->where('organization_id',$order->organization_id)->where('sales_order_id',$order->id)->orderBy('id')->get()
             ->map(fn($l)=>[(int)$l->id,(int)$l->item_id,(int)$l->entered_unit_id,Decimal::qty((string)$l->unit_conversion_factor),Decimal::qty((string)$l->ordered_qty),Decimal::qty((string)$l->shipped_qty),Decimal::qty((string)$l->cancelled_qty)])->all();
-        return hash('sha256',SolaStockJournalContract::canonicalJson(['order'=>(int)$order->id,'customer'=>(int)$order->customer_id,'warehouse'=>(int)$order->warehouse_id,'lines'=>$lines]));
+        return hash('sha256',SolaInvJournalContract::canonicalJson(['order'=>(int)$order->id,'customer'=>(int)$order->customer_id,'warehouse'=>(int)$order->warehouse_id,'lines'=>$lines]));
     }
 
     private function present(IntegrationOrganizationMapping $mapping,SalesOrder $order):array

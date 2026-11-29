@@ -30,7 +30,7 @@ use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
- * SolaStock demo seeder — populates the SAFE demo tenant with realistic, real
+ * SolaInv demo seeder — populates the SAFE demo tenant with realistic, real
  * database data so the app runs without sample fallback.
  *
  * SAFETY (fail closed):
@@ -52,7 +52,7 @@ class InventoryDemoSeeder extends Seeder
 {
     /**
      * Databases this seeder is explicitly allowed to touch. tenant_000008 is the
-     * internal/test "Solavel Internal Workspace" (operator-approved for SolaStock
+     * internal/test "Solavel Internal Workspace" (operator-approved for SolaInv
      * demo data). The forbidden deny-list (Finance/Projects/production) still
      * applies on top of this allow-list.
      */
@@ -75,7 +75,7 @@ class InventoryDemoSeeder extends Seeder
             return;
         }
 
-        $this->command?->info("Seeding SolaStock demo into {$database} (org {$orgId})…");
+        $this->command?->info("Seeding SolaInv demo into {$database} (org {$orgId})…");
 
         InventorySetting::query()->updateOrCreate(
             ['organization_id' => $orgId],
@@ -95,7 +95,7 @@ class InventoryDemoSeeder extends Seeder
         $this->salesFulfillment($wh1, $items);
         $this->recall($items);
 
-        $this->command?->info("✓ SolaStock demo data seeded into {$database}.");
+        $this->command?->info("✓ SolaInv demo data seeded into {$database}.");
     }
 
     // ── Safety ────────────────────────────────────────────────────────────────

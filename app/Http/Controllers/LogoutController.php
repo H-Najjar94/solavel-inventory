@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 
 /**
- * Sign out from the SolaStock account menu: end this app's own session, then
+ * Sign out from the SolaInv account menu: end this app's own session, then
  * hand off to Central's single sign-out (/sso/logout), which ends the Solavel
  * session and walks the other apps' logout chain before landing on sign-in.
  */

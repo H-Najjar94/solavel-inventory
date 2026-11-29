@@ -1,4 +1,4 @@
-/* SolaStock — Warehouse Overview */
+/* SolaInv — Warehouse Overview */
 const { useState: wUseState } = React;
 
 function MiniMap({ warehouses, active, setActive }) {

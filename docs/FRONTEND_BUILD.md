@@ -1,6 +1,6 @@
-# SolaStock — frontend build & deploy
+# SolaInv — frontend build & deploy
 
-How to build the SolaStock SPA assets safely on the production host without
+How to build the SolaInv SPA assets safely on the production host without
 touching system Node, `.env`, or DB.
 
 ---

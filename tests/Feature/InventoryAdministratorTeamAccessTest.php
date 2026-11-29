@@ -22,14 +22,14 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * SolaStock Administrator (Central app role `inventory_administrator`) holds
- * the same full SolaStock authority as the organization owner, and the Team
+ * SolaInv Administrator (Central app role `inventory_administrator`) holds
+ * the same full SolaInv authority as the organization owner, and the Team
  * access list endpoint.
  *
  * Users (org 101): 700 owner, 800 administrator, 801 administrator,
  * 900 member with a custom role holding manage_settings (warehouse 11),
  * 901 warehouse operator (warehouse 11), 902 warehouse operator (no
- * warehouses), 903 member Central does not admit to SolaStock, 9 other org.
+ * warehouses), 903 member Central does not admit to SolaInv, 9 other org.
  */
 class InventoryAdministratorTeamAccessTest extends TestCase
 {

@@ -33,7 +33,7 @@ class CentralAppAccess
     {
         $reason=(string)($decision['reason']??'access_required');
         $status=$reason==='temporarily_unavailable'?503:403;
-        $appName=['finance'=>'SolaCount','inventory'=>'SolaStock','projects'=>'SolaProjects','hr'=>'SolaHR'][$appKey]??'Solavel';
+        $appName=['finance'=>'SolaCount','inventory'=>'SolaInv','projects'=>'SolaProj','hr'=>'SolaStaff'][$appKey]??'Solavel';
         $ar=app()->getLocale()==='ar';
         if ($status === 403 && ! $request->expectsJson() && ! $request->is('api/*')
             && ! isset($decision['permission']) && ! isset($decision['feature']) && $reason !== 'action_forbidden') {

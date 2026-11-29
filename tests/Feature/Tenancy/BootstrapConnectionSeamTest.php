@@ -39,7 +39,7 @@ class BootstrapConnectionSeamTest extends TestCase
 
     public function test_no_grant_all_in_provisioner_source(): void
     {
-        // SolaStock never creates per-tenant users, so no GRANT ALL should exist.
+        // SolaInv never creates per-tenant users, so no GRANT ALL should exist.
         $src = file_get_contents(app_path('Services/Tenancy/SecureTenantProvisioner.php'));
         $this->assertStringNotContainsString('GRANT ALL', $src);
         $this->assertStringNotContainsString('CREATE USER', $src);

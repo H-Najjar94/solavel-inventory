@@ -18,8 +18,8 @@ const labels={
 };
 const blockers={sync_worker_unavailable:localizedPair("Sync is awaiting a healthy delivery worker. An administrator can review transport status.","المزامنة بانتظار عامل إرسال سليم. يمكن للمسؤول مراجعة حالة النقل."),currency_contract_maintenance:localizedPair("Financial delivery is paused for currency-contract maintenance. An authorized administrator must review the hold.","المزامنة المالية متوقفة لصيانة عقد العملات. يلزم مراجعة مسؤول مخوّل."),reconciliation_hold:localizedPair("Connection reconciliation and activation review are still required.","لا تزال مراجعة تسوية الربط وتفعيله مطلوبة."),sync_errors:localizedPair("Some documents could not sync. Review connection details.","تعذّرت مزامنة بعض المستندات. راجع تفاصيل الربط.")};
 const descriptions={
- FINANCE_PROVISIONED_SETUP_INCOMPLETE:localizedPair("Complete your Finance setup to continue connecting SolaStock.","أكمل إعداد النظام المالي لمتابعة ربط SolaStock."),
- ACCESS_REQUIRED:localizedPair("Review the required product access to connect SolaStock with SolaCount.","راجع الوصول المطلوب للتطبيقات لربط SolaStock مع SolaCount."),
+ FINANCE_PROVISIONED_SETUP_INCOMPLETE:localizedPair("Complete your Finance setup to continue connecting SolaInv.","أكمل إعداد النظام المالي لمتابعة ربط SolaInv."),
+ ACCESS_REQUIRED:localizedPair("Review the required product access to connect SolaInv with SolaCount.","راجع الوصول المطلوب للتطبيقات لربط SolaInv مع SolaCount."),
  PROVISIONING_PENDING:localizedPair("Your Finance workspace is being prepared. Check again shortly.","جارٍ تجهيز مساحة العمل المالية. تحقق مجدداً بعد قليل."),
  CONNECTION_SETUP_INCOMPLETE:localizedPair("Finance is ready. Continue the connection review before activating sync.","النظام المالي جاهز. تابع مراجعة الربط قبل تفعيل المزامنة."),
  ACTIVATION_REQUIRED:localizedPair("Review the remaining approvals before activating the connection.","راجع الموافقات المتبقية قبل تفعيل الربط."),
@@ -43,9 +43,9 @@ export default function FinanceReadiness({status,details=false,onContinue,onRetr
  const incomplete=s?.state==='FINANCE_PROVISIONED_SETUP_INCOMPLETE';
  // A missing subscription (never setup or provisioning) — named exactly, from Central's rule.
  const plan=status?.plan_requirement,bundles=(plan?.bundled_with_finance_plans??[]).map(p=>'SolaCount '+p.charAt(0).toUpperCase()+p.slice(1)).join(sourceText(" or ", " أو "));
- const planText=!plan?null:plan.missing==='finance'?localizedPair("Connecting SolaStock requires SolaCount Premium or above for this organization.","يتطلب ربط SolaStock اشتراك SolaCount Premium أو أعلى لهذه المؤسسة.")
-  :plan.missing==='inventory'?localizedPair('Connecting SolaCount requires SolaStock Premium or above for this organization. Add SolaStock Premium.', 'يتطلب الربط مع SolaCount اشتراك SolaStock Premium أو أعلى لهذه المؤسسة. أضف SolaStock Premium.').map(value => value + (bundles ? ' ' + sourceText('Or get it through an eligible SolaCount bundle (:bundles).', 'أو احصل عليه ضمن باقة SolaCount مؤهلة (:bundles).').replace(':bundles', bundles) : ''))
-  :localizedPair("The SolaCount connection requires SolaCount Premium or above and SolaStock Premium or above for this organization.","يتطلب الربط مع SolaCount اشتراك SolaCount Premium أو أعلى واشتراك SolaStock Premium أو أعلى لهذه المؤسسة.");
+ const planText=!plan?null:plan.missing==='finance'?localizedPair("Connecting SolaInv requires SolaCount Premium or above for this organization.","يتطلب ربط SolaInv اشتراك SolaCount Premium أو أعلى لهذه المؤسسة.")
+  :plan.missing==='inventory'?localizedPair('Connecting SolaCount requires SolaInv Premium or above for this organization. Add SolaInv Premium.', 'يتطلب الربط مع SolaCount اشتراك SolaInv Premium أو أعلى لهذه المؤسسة. أضف SolaInv Premium.').map(value => value + (bundles ? ' ' + sourceText('Or get it through an eligible SolaCount bundle (:bundles).', 'أو احصل عليه ضمن باقة SolaCount مؤهلة (:bundles).').replace(':bundles', bundles) : ''))
+  :localizedPair("The SolaCount connection requires SolaCount Premium or above and SolaInv Premium or above for this organization.","يتطلب الربط مع SolaCount اشتراك SolaCount Premium أو أعلى واشتراك SolaInv Premium أو أعلى لهذه المؤسسة.");
  return <section className="finance-readiness-shell" dir={['ar','ur'].includes(document.documentElement.lang)?'rtl':'ltr'}>
  <div className="finance-readiness" dir={['ar','ur'].includes(document.documentElement.lang)?'rtl':'ltr'}>
   <div className="finance-readiness__body"><img className="finance-readiness__icon" src={financeIcon} alt=""/><div className="finance-readiness__copy">

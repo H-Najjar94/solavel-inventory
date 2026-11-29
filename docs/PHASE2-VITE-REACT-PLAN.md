@@ -1,4 +1,4 @@
-# Phase 2 — Convert SolaStock to Laravel + Vite + React
+# Phase 2 — Convert SolaInv to Laravel + Vite + React
 
 Phase 1 (done) runs the Claude Design demo in-browser via CDN React + Babel
 under `public/solastock/`, served at the `/solastock` Blade route. Phase 2

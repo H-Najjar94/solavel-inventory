@@ -11,7 +11,7 @@ use App\Models\Tenant\Unit;
 use App\Models\Tenant\Warehouse;
 use App\Services\Access\WarehouseAccessService;
 use App\Services\Consumption\ConsumptionAccounts;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\StockLedgerService;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -282,7 +282,7 @@ final class ItemBaseUnitConversion
             $db = $this->db($item);
             $existing = $db->table(self::TABLE)->where('organization_id', $item->organization_id)->where('request_uuid', $request)->first();
             if ($existing) {
-                if ($existing->revision_sha256 !== $revision || $existing->reason !== $reason || SolaStockJournalContract::payloadHash(json_decode($existing->evidence, true, 512, JSON_THROW_ON_ERROR)) !== SolaStockJournalContract::payloadHash($evidence)) {
+                if ($existing->revision_sha256 !== $revision || $existing->reason !== $reason || SolaInvJournalContract::payloadHash(json_decode($existing->evidence, true, 512, JSON_THROW_ON_ERROR)) !== SolaInvJournalContract::payloadHash($evidence)) {
                     $this->issue('Idempotency documentary input conflict.');
                 }
                 if ((int) $existing->item_id !== $item->id || (int) $existing->to_unit_id !== $target || (string) $existing->factor_numerator !== $numerator || (string) $existing->factor_denominator !== $denominator || $existing->effective_date !== $effectiveDate) {
@@ -331,7 +331,7 @@ final class ItemBaseUnitConversion
             if ($plan['organization_mapping_uuid']) {
                 $sourceAfter = app(CatalogSourceSnapshot::class)->capture('item', $item->id, $item->organization_id);
                 $payload = ['schema_version' => 'stock.base_unit_conversion.v1', 'event_uuid' => $request, 'organization_mapping_uuid' => $plan['organization_mapping_uuid'], 'source_item_id' => $item->id, 'from_unit_id' => $plan['from_unit_id'], 'to_unit_id' => $target, 'ratio_numerator' => $numerator, 'ratio_denominator' => $denominator, 'effective_date' => $effectiveDate, 'revision_before' => CatalogSourceSnapshot::revision($sourceBefore), 'revision_after' => CatalogSourceSnapshot::revision($sourceAfter), 'before' => $sourceBefore, 'after' => $sourceAfter, 'evidence' => $evidence, 'boundary_ledger_ids' => $ids, 'finance_preflight' => $financePreflight];
-                $payload['snapshot_hash'] = SolaStockJournalContract::payloadHash($payload);
+                $payload['snapshot_hash'] = SolaInvJournalContract::payloadHash($payload);
                 $changes += ['organization_mapping_uuid' => $plan['organization_mapping_uuid'], 'state' => 'finance_pending', 'finance_payload' => json_encode($payload, JSON_THROW_ON_ERROR)];
                 // Freeze ordinary catalog delivery until the typed epoch projection is acknowledged.
                 $db->table(DurableCatalogSync::TABLE)->where('organization_mapping_uuid', $plan['organization_mapping_uuid'])->where('entity_type', 'item')->where('source_id', $item->id)->update(['state' => 'unit_transition_pending', 'updated_at' => now()]);

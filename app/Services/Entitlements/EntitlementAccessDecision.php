@@ -22,10 +22,10 @@ namespace App\Services\Entitlements;
  * subscription with no end date). Absence of an expiry is NOT an expiry.
  *
  * ---------------------------------------------------------------------------
- * SolaStock adaptation
+ * SolaInv adaptation
  * ---------------------------------------------------------------------------
- * The decision logic below is the SolaProjects reference engine. What differs is
- * only the SHAPE of the payload it reads, because SolaStock's snapshot slice
+ * The decision logic below is the SolaProj reference engine. What differs is
+ * only the SHAPE of the payload it reads, because SolaInv's snapshot slice
  * predates the shared schema and expresses the same facts differently:
  *
  *   paid-through   `access_until` (new) | `expires_at` | `status.expires_at`
@@ -76,7 +76,7 @@ class EntitlementAccessDecision
      * alongside `revoked_at`/`suspended_at` because central still emits them, and
      * an enforcement signal we stop reading is an enforcement signal we have lost.
      *
-     * The last four are SolaStock's own historical codes, carried over verbatim
+     * The last four are SolaInv's own historical codes, carried over verbatim
      * from InventoryCommercialEntitlementService so nothing that used to deny
      * stops denying.
      */
@@ -84,12 +84,12 @@ class EntitlementAccessDecision
         'subscription_cancelled', 'subscription_canceled', 'subscription_suspended',
         'subscription_expired', 'subscription_revoked', 'plan_revoked',
         'suspended', 'revoked', 'cancelled', 'canceled',
-        // SolaStock legacy codes.
+        // SolaInv legacy codes.
         'subscription_inactive', 'paid_expired_no_fallback', 'expired',
     ];
 
     /**
-     * SolaStock's `access_mode` is its own way of saying "no longer entitled".
+     * SolaInv's `access_mode` is its own way of saying "no longer entitled".
      *
      * HARD withdrawals only. These outrank the paid-through date exactly as
      * `revoked_at`/`suspended_at` do — being blocked is a decision, not a clock.
@@ -159,7 +159,7 @@ class EntitlementAccessDecision
         //
         // The SPECIFIC reason is checked first: "subscription_cancelled" tells the
         // customer (and support) something true and actionable, where the generic
-        // "not eligible" does not. SolaStock may deliver it flat OR nested under
+        // "not eligible" does not. SolaInv may deliver it flat OR nested under
         // `status`, so both are read.
         foreach ([$entitlement['reason_code'] ?? null, $statusBlock['reason_code'] ?? null] as $code) {
             $code = strtolower(trim((string) $code));
@@ -170,7 +170,7 @@ class EntitlementAccessDecision
         }
 
         // `accessible: false` / `commercially_entitled: false` is central telling us
-        // plainly that this customer may not use this app. SolaStock puts these flat
+        // plainly that this customer may not use this app. SolaInv puts these flat
         // or under `status`; the old gate read both, so we read both.
         foreach (['accessible', 'commercially_entitled'] as $key) {
             foreach ([$entitlement, $statusBlock] as $source) {
@@ -180,7 +180,7 @@ class EntitlementAccessDecision
             }
         }
 
-        // SolaStock's hard `access_mode` withdrawals — blocked/suspended/revoked.
+        // SolaInv's hard `access_mode` withdrawals — blocked/suspended/revoked.
         $accessMode = strtolower(trim((string) ($entitlement['access_mode'] ?? 'full')));
 
         if (in_array($accessMode, self::REVOKED_ACCESS_MODES, true)) {
@@ -207,7 +207,7 @@ class EntitlementAccessDecision
             || in_array($subscriptionStatus, self::ACCESS_ELIGIBLE_STATUSES, true)
             || $cancelAtPeriodEnd;                     // paid through, cancelled at period end
 
-        // A `cancelled` access_mode is the same statement in SolaStock's vocabulary:
+        // A `cancelled` access_mode is the same statement in SolaInv's vocabulary:
         // it may deny, but only once the paid-through date has actually passed —
         // and step 4 proved it has not.
         $modeEligible = ! in_array($accessMode, self::CANCELLED_ACCESS_MODES, true)
@@ -223,7 +223,7 @@ class EntitlementAccessDecision
         //    stays on.
         //
         //    An empty feature key means the permission is not feature-gated at all;
-        //    the caller decides what that means (SolaStock allows it).
+        //    the caller decides what that means (SolaInv allows it).
         if ($featureKey === '' || ! $this->featureInPlan($entitlement, $featureKey)) {
             return $this->result(false, self::DENY_NOT_IN_PLAN, $accessUntilRaw);
         }
@@ -257,7 +257,7 @@ class EntitlementAccessDecision
     }
 
     /**
-     * SolaStock's feature-in-plan resolution, carried over verbatim from the old
+     * SolaInv's feature-in-plan resolution, carried over verbatim from the old
      * gate so a downgrade keeps meaning exactly what it meant before.
      *
      * Precedence: explicit block > explicit allow > feature/flag map > tier.

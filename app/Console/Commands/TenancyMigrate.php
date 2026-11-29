@@ -22,7 +22,7 @@ class TenancyMigrate extends Command
         {--tenant : Migrate the active tenant database}
         {--fresh : Drop all tables first (DANGEROUS; tenant only)}';
 
-    protected $description = 'Run SolaStock landlord and/or tenant migrations';
+    protected $description = 'Run SolaInv landlord and/or tenant migrations';
 
     public function handle(): int
     {

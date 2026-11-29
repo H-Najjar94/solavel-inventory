@@ -218,7 +218,7 @@ test('the delivered adjustment is visible as a balanced journal in the linked Fi
     const response = await page.goto(`/finance/entries/${event.external_document_id}`);
     expect(response?.status()).toBeLessThan(400);
     await expect(page.locator('body')).toContainText(event.aggregate_number);
-    await expect(page.locator('body')).toContainText(/SolaStock adjustment\.posted/i);
+    await expect(page.locator('body')).toContainText(/SolaInv adjustment\.posted/i);
     await expect(page.locator('body')).toContainText(/Debit|Credit/i);
     await expect(page.locator('body')).not.toContainText(/out of balance|Server Error|Whoops/i);
 });

@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| SolaStock (Inventory) app config
+| SolaInv (Inventory) app config
 |--------------------------------------------------------------------------
 */
 
@@ -46,7 +46,7 @@ return [
     | token (the same format Finance/Projects/HR use) and redirects back. Off by
     | default so demo/sample flows work until the central /sso/inventory endpoint
     | is live. The live path NEVER reads or writes Finance/Projects tables — it
-    | only owns SolaStock's tables inside the shared tenant_{clientId} database.
+    | only owns SolaInv's tables inside the shared tenant_{clientId} database.
     */
     'sso' => [
         'enabled' => env('INVENTORY_SSO_ENABLED', false),

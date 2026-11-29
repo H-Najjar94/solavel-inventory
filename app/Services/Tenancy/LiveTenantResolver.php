@@ -10,18 +10,18 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Resolves the full SolaStock tenant STATE for a request, the Solavel way.
+ * Resolves the full SolaInv tenant STATE for a request, the Solavel way.
  *
  * Mirrors how Finance/Projects/HR resolve the active client + tenant database:
  * the central app authenticates the user and seeds the session (client_id /
- * selected_central_org_id) via the SSO handoff. SolaStock then shares the SAME
+ * selected_central_org_id) via the SSO handoff. SolaInv then shares the SAME
  * per-client database `tenant_{clientId}` and owns ONLY its own stock/inventory
  * tables there (migration marker migrated_at_inv) — it never touches Finance's.
  *
  * States (one of):
  *   no_organization      — authenticated but no client/org in context
  *   no_access            — org present but user lacks any inventory permission
- *   live_ready           — real org + centrally enabled SolaStock access
+ *   live_ready           — real org + centrally enabled SolaInv access
  *   demo_preview         — operator-selected safe demo tenant
  *   (none)               — no live org and no demo → read-only sample preview
  */
@@ -83,7 +83,7 @@ class LiveTenantResolver
 
     /**
      * The ROW-SCOPE organization id — what OrganizationScope filters on. This is
-     * the selected central org (the actual organization_id stamped on SolaStock
+     * the selected central org (the actual organization_id stamped on SolaInv
      * rows), which may DIFFER from the client id that keys the tenant database
      * (e.g. client 8 owns organization 10 → DB tenant_000008, rows org_id 10).
      * Falls back to the client id when no distinct org is in context.
@@ -190,7 +190,7 @@ class LiveTenantResolver
     }
 
     /**
-     * Is the SolaStock (inventory) app ENABLED for this central organization?
+     * Is the SolaInv (inventory) app ENABLED for this central organization?
      * Reads central organization_projects → projects(slug=inventory), is_active.
      * Fail-safe: if the central tables can't be read, returns true so a transient
      * central-DB hiccup never locks out an already-provisioned tenant.
@@ -213,7 +213,7 @@ class LiveTenantResolver
     }
 
     /**
-     * Enable the SolaStock (inventory) app for a central organization — writes
+     * Enable the SolaInv (inventory) app for a central organization — writes
      * the organization_projects row (and user_projects for the current user),
      * the same enable-an-app pattern central onboarding uses. Best-effort; never
      * touches Finance/Projects rows.
@@ -321,10 +321,10 @@ class LiveTenantResolver
             $decision = app(CentralAppAccess::class)->decision($centralId, $orgId, 'inventory');
             $canAccess = (bool) ($decision['allowed'] ?? false);
             if ($authenticated && ! $canAccess) {
-                return $this->result('no_access', 'live', 'No SolaStock access', $orgId, $db, $authenticated, false, $decision['reason'] ?? 'access_required', $clientId);
+                return $this->result('no_access', 'live', 'No SolaInv access', $orgId, $db, $authenticated, false, $decision['reason'] ?? 'access_required', $clientId);
             }
 
-            // App-enabled gate (the Solavel way): SolaStock is only "live" for an
+            // App-enabled gate (the Solavel way): SolaInv is only "live" for an
             // org that has the `inventory` project ENABLED in central
             // organization_projects — same as how Finance/Projects gate access.
             // If it isn't enabled, the org must go through onboarding/activation

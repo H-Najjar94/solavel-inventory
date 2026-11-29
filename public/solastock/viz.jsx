@@ -1,4 +1,4 @@
-/* SolaStock — advanced visuals: count-up numbers, network map, calendar heatmap */
+/* SolaInv — advanced visuals: count-up numbers, network map, calendar heatmap */
 const { useState: vUseState, useEffect: vUseEffect, useRef: vUseRef } = React;
 
 /* ---- Animated count-up (parses a formatted string, animates the number) ---- */

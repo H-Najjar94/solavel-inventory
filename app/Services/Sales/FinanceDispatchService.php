@@ -5,7 +5,7 @@ namespace App\Services\Sales;
 use App\Models\Tenant\{FulfillmentCommand, FulfillmentRequest, Item, ItemVariant, InventorySetting, Lot, Reservation, SalesOrder, SalesOrderLine, SerialNumber, Shipment, StockBalance, Unit, Warehouse, WarehouseBin};
 use App\Services\Access\{InventoryPermissionService, WarehouseAccessService};
 use App\Services\Documents\ShipmentService;
-use App\Services\Integration\{IntegrationOutboxService, SolaBooksOutboxDeliveryService, SolaStockJournalContract, WorkflowValidationService};
+use App\Services\Integration\{IntegrationOutboxService, SolaBooksOutboxDeliveryService, SolaInvJournalContract, WorkflowValidationService};
 use App\Services\Stock\{StockReservationService};
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
@@ -169,7 +169,7 @@ final class FinanceDispatchService
 
     public function prepare(array $data): array
     {
-        $this->validateCommand($data); $r=$this->source($data); $hash=SolaStockJournalContract::payloadHash($data);
+        $this->validateCommand($data); $r=$this->source($data); $hash=SolaInvJournalContract::payloadHash($data);
         return DB::connection('tenant')->transaction(function () use ($r,$data,$hash) {
             $r=$this->lockSource($r);
             $c=FulfillmentCommand::query()->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();
@@ -211,7 +211,7 @@ final class FinanceDispatchService
 
     public function abandon(array $data): array
     {
-        $this->validateCommand($data); $r=$this->source($data); $hash=SolaStockJournalContract::payloadHash($data);
+        $this->validateCommand($data); $r=$this->source($data); $hash=SolaInvJournalContract::payloadHash($data);
         return DB::connection('tenant')->transaction(function () use ($r,$data,$hash) {
             $r=$this->lockSource($r);
             $c=FulfillmentCommand::query()->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();

@@ -375,8 +375,8 @@ final class ConnectionWizardTest extends TestCase
             $this->assertStringContainsString($needle, $page.$assistant.$translations);
         }
         foreach (['Result preview', 'معاينة نتيجة الربط', 'Saved automatically', 'تم الحفظ',
-            'Item in SolaCount', 'الصنف في SolaCount', 'Proposed match in SolaStock',
-            'المطابقة المقترحة في SolaStock', 'The item name and SKU match in both systems.',
+            'Item in SolaCount', 'الصنف في SolaCount', 'Proposed match in SolaInv',
+            'المطابقة المقترحة في SolaInv', 'The item name and SKU match in both systems.',
             'الاسم ورمز الصنف متطابقان في النظامين.'] as $copy) {
             $this->assertStringContainsString($copy, $translations);
         }
@@ -1010,7 +1010,7 @@ final class ConnectionWizardTest extends TestCase
         ]);
         $this->openActivationGate();
 
-        // Central has not entitled the connection (e.g. SolaStock below Premium): activation is refused, nothing changes.
+        // Central has not entitled the connection (e.g. SolaInv below Premium): activation is refused, nothing changes.
         $this->commercialApproval(false);
         try {
             $wizard->activate(TenantTestManager::ORG_A, $run['run_uuid'], $run['approval_payload_hash'],
@@ -1041,7 +1041,7 @@ final class ConnectionWizardTest extends TestCase
             $invalid = $candidate; $invalid['classification']='missing_solastock_table';
             $this->assertFalse($proof->invoke($wizard, $decision, $invalid, $mapping));
         }
-        // SolaCount Premium + separately purchased SolaStock Premium: Central entitles it and activation connects.
+        // SolaCount Premium + separately purchased SolaInv Premium: Central entitles it and activation connects.
         $this->commercialApproval(true);
         $activated = $wizard->activate(TenantTestManager::ORG_A, $run['run_uuid'], $run['approval_payload_hash'],
             'CONNECT SOLASTOCK AS INVENTORY AUTHORITY', 7001);
@@ -1154,7 +1154,7 @@ final class ConnectionWizardTest extends TestCase
         $sections = $run['guided_setup']['record_sections'];
 
         // Built-in references are usable and mapped automatically. Only the
-        // custom SolaStock-only "Each" belongs in the review.
+        // custom SolaInv-only "Each" belongs in the review.
         $this->assertGreaterThanOrEqual(2, $sections['units']['ready']);
         $this->assertSame(1, $sections['units']['review']);
         $this->assertSame($sections['units']['ready'] + 1, $sections['units']['total']);
@@ -1200,7 +1200,7 @@ final class ConnectionWizardTest extends TestCase
         $this->assertSame(0, IntegrationMasterDataMapping::query()->whereIn('entity_type', ['customer', 'supplier'])->count());
     }
 
-    /** Central's commercial verdict for this organization, with a paid, current SolaStock and SolaCount. */
+    /** Central's commercial verdict for this organization, with a paid, current SolaInv and SolaCount. */
     private function commercialApproval(bool $entitled): void
     {
         $cache = $this->createStub(\App\Services\Entitlements\EntitlementsCache::class);

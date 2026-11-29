@@ -24,7 +24,7 @@ final class OriginPhysicalService
         $event=\App\Models\Tenant\FinancialOriginOutbox::query()->where('organization_id',$document->organization_id)
             ->where('operation_uuid',$command->operation_uuid)->where('physical_document_id',$document->id)
             ->where('event_type',$document instanceof Shipment?'financial-origin.shipment.confirmed':'financial-origin.receipt.confirmed')->firstOrFail();
-        abort_unless($event->payload_hash===\App\Services\Integration\SolaStockJournalContract::payloadHash($event->payload),409);
+        abort_unless($event->payload_hash===\App\Services\Integration\SolaInvJournalContract::payloadHash($event->payload),409);
         $facts=['source_document_type'=>$request->source_document_type,'source_document_id'=>(int)$request->source_document_id,
             'source_journal_id'=>(int)$request->source_journal_id,'request_uuid'=>$request->request_uuid,'source_revision'=>$request->source_revision,
             'physical_document_type'=>$event->physical_document_type,'physical_document_id'=>(int)$document->id,
@@ -90,7 +90,7 @@ final class OriginPhysicalService
             $event=\App\Models\Tenant\FinancialOriginOutbox::query()->where('organization_id',$r->organization_id)
                 ->where('operation_uuid',$command->operation_uuid)->where('physical_document_id',$posted->id)
                 ->where('event_type',$posted instanceof Shipment?'financial-origin.shipment.confirmed':'financial-origin.receipt.confirmed')->firstOrFail();
-            abort_unless($event->payload_hash===\App\Services\Integration\SolaStockJournalContract::payloadHash($event->payload)
+            abort_unless($event->payload_hash===\App\Services\Integration\SolaInvJournalContract::payloadHash($event->payload)
                 && data_get($event->payload,'request_uuid')===$r->request_uuid
                 && data_get($event->payload,'request_revision')===$r->source_revision
                 && (int)data_get($event->payload,'physical.id')===(int)$posted->id

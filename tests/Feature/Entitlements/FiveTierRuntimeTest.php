@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * §6 runtime verification — all FIVE plan tiers for SolaStock, end to end.
+ * §6 runtime verification — all FIVE plan tiers for SolaInv, end to end.
  *
  * Feeds each tier's real snapshot (features + limits) through the REAL decision
  * engine and asserts the enabled/disabled feature boundary AND the numeric limit

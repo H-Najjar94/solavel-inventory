@@ -1,4 +1,4 @@
-# SolaStock agent instructions
+# SolaInv agent instructions
 
 <!-- solavel-agent-rules v2 (2026-11-22). Canonical source: H-Najjar94/solavel docs/agents/SOLAVEL_AGENT_RULES.md. Keep every copy identical. -->
 ## Mandatory Solavel agent rules

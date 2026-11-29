@@ -26,9 +26,9 @@ class OrganizationScope implements Scope
             return;
         }
 
-        // SolaStock operational rows are always scoped by the selected CENTRAL
+        // SolaInv operational rows are always scoped by the selected CENTRAL
         // organization id. A tenant-local Finance organizations.id is a distinct
-        // identity and must never widen ordinary SolaStock reads. Historical
+        // identity and must never widen ordinary SolaInv reads. Historical
         // Finance/local-id records remain available only to the explicit,
         // read-only integration discovery services that reconcile those ids.
         $builder->where($column, $context->id());

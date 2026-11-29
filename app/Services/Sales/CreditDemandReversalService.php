@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\Sales;
 use App\Models\Tenant\{FulfillmentDemandCommand,FulfillmentRequest,SalesOrder,IntegrationOrganizationMapping};
-use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaStockJournalContract};
+use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaInvJournalContract};
 use App\Services\Purchasing\ReceivingRequestService;
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
@@ -13,7 +13,7 @@ final class CreditDemandReversalService {
   $review=array_intersect_key($data,array_flip(['request_uuid','source_revision','credit_note_id','operation_uuid','credit_revision','purpose','hold_fingerprint','reversal_operation_uuid','closure_permission','original_credit_journal_id']));$review['command']='reduce-demand';
   $proof=app(SolaBooksOutboxDeliveryService::class)->authorizeSales($actor,(int)$data['source_invoice_id'],'credit_notes.void',$review);
   foreach(['command'=>'reduce-demand','purpose'=>$data['purpose'],'request_uuid'=>$data['request_uuid'],'request_revision'=>$data['source_revision'],'operation_uuid'=>$data['operation_uuid'],'credit_note_id'=>$data['credit_note_id'],'credit_revision'=>$data['credit_revision'],'reversal_operation_uuid'=>$data['reversal_operation_uuid'],'closure_permission'=>'void','original_credit_journal_id'=>$data['original_credit_journal_id']]as$key=>$value)abort_unless((string)($proof[$key]??'')===(string)$value,403);
-  abort_unless(SolaStockJournalContract::payloadHash($proof['lines']??[])===SolaStockJournalContract::payloadHash($data['lines']),403);
+  abort_unless(SolaInvJournalContract::payloadHash($proof['lines']??[])===SolaInvJournalContract::payloadHash($data['lines']),403);
   $mapping=app(ReceivingRequestService::class)->mapping();$org=app(OrganizationContext::class)->idOrFail();
   return DB::connection('tenant')->transaction(function()use($data,$actor,$proof,$mapping,$org){
    $db=DB::connection('tenant');
@@ -22,14 +22,14 @@ final class CreditDemandReversalService {
    $intent=$db->table('finance_sales_credit_demands')->where('organization_id',$mapping->finance_organization_id)->where('invoice_id',$invoice->id)->where('credit_note_id',$credit->id)->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();
    abort_unless($intent&&$intent->request_uuid===$data['request_uuid']&&$intent->request_revision===$data['source_revision']&&$intent->credit_revision===$data['credit_revision']&&($intent->reverse_operation_uuid??null)===$data['reversal_operation_uuid']&&($intent->closure_permission??null)==='void',409);
    abort_unless((int)($proof['reverse_actor_id']??0)>0&&(int)$proof['reverse_actor_id']===(int)$intent->reverse_actor_id,403);
-   $payload=json_decode($intent->payload,true);abort_unless(SolaStockJournalContract::payloadHash($payload['lines']??[])===SolaStockJournalContract::payloadHash($data['lines']),409);
+   $payload=json_decode($intent->payload,true);abort_unless(SolaInvJournalContract::payloadHash($payload['lines']??[])===SolaInvJournalContract::payloadHash($data['lines']),409);
    $journal=$db->table('journal_entries')->where('organization_id',$mapping->finance_organization_id)->where('id',$intent->invoice_journal_id)->where('source_type','App\\Models\\Invoice')->where('source_id',$invoice->id)->lockForUpdate()->first();abort_unless($journal&&$journal->status==='posted'&&empty($journal->voided_at)&&empty($journal->deleted_at)&&(int)$journal->id===(int)($proof['invoice_journal_id']??0),409);
    $original=$db->table('journal_entries')->where('organization_id',$mapping->finance_organization_id)->where('id',$data['original_credit_journal_id'])->where('source','NOTE')->where('source_type','App\\Models\\CreditNote')->where('source_id',$credit->id)->lockForUpdate()->first();abort_unless($original&&(int)$intent->credit_journal_id===(int)$original->id,409);
    $locked=IntegrationOrganizationMapping::query()->whereKey($mapping->id)->lockForUpdate()->firstOrFail();abort_unless($locked->status==='verified'&&$locked->activation_state==='active'&&(int)$locked->solastock_organization_id===$org&&(int)$locked->finance_organization_id===(int)$mapping->finance_organization_id&&$locked->mapping_uuid===$mapping->mapping_uuid,409);
    $r=FulfillmentRequest::query()->where('organization_id',$org)->where('organization_mapping_uuid',$mapping->mapping_uuid)->where('source_invoice_id',$invoice->id)->where('request_uuid',$data['request_uuid'])->lockForUpdate()->firstOrFail();abort_unless($r->source_revision===$data['source_revision']&&$r->source_status==='posted'&&(int)$r->posted_invoice_journal_id===(int)$journal->id,409);
    $scope=CreditDemandScope::fromLockedIntent($r,$intent,$proof);$order=$r->sales_order_id?SalesOrder::withoutGlobalScope('warehouse_access')->where('organization_id',$org)->whereKey($r->sales_order_id)->lockForUpdate()->firstOrFail():null;
    $c=FulfillmentDemandCommand::query()->where('organization_id',$org)->where('fulfillment_request_id',$r->id)->where('operation_uuid',$data['operation_uuid'])->where('credit_note_id',$credit->id)->lockForUpdate()->firstOrFail();
-   abort_unless($c->credit_revision===$data['credit_revision']&&(int)$c->credit_journal_id===(int)$original->id&&SolaStockJournalContract::payloadHash($c->payload['lines']??[])===SolaStockJournalContract::payloadHash($data['lines']),409);
+   abort_unless($c->credit_revision===$data['credit_revision']&&(int)$c->credit_journal_id===(int)$original->id&&SolaInvJournalContract::payloadHash($c->payload['lines']??[])===SolaInvJournalContract::payloadHash($data['lines']),409);
    // An acknowledge_cancelled credit never touched physical demand, so its void only gives back the cancelled-quantity
    // acknowledgement; the request stays cancelled and nothing is re-reserved or re-opened.
    abort_unless(CreditDemandService::commandMode($c)!==CreditDemandService::ACKNOWLEDGE||$r->status==='cancelled',409);
@@ -38,7 +38,7 @@ final class CreditDemandReversalService {
     if($c->state==='reverse_prepared'){abort_unless($c->reversal_operation_uuid===$data['reversal_operation_uuid']&&(int)$c->reverse_actor_id===$actor,409);return$this->result($c,$r,$scope);}
     abort_unless($c->state==='committed',409);
     abort_unless(!FulfillmentDemandCommand::query()->where('organization_id',$org)->where('fulfillment_request_id',$r->id)->where('id','!=',$c->id)->whereIn('state',['prepared','reverse_prepared'])->exists(),409);
-    $fingerprint=SolaStockJournalContract::payloadHash(['original_hold'=>$c->hold_fingerprint,'reversal_operation_uuid'=>$data['reversal_operation_uuid'],'credit_journal_id'=>$original->id,'closure_permission'=>'void']);
+    $fingerprint=SolaInvJournalContract::payloadHash(['original_hold'=>$c->hold_fingerprint,'reversal_operation_uuid'=>$data['reversal_operation_uuid'],'credit_journal_id'=>$original->id,'closure_permission'=>'void']);
     $c->update(['state'=>'reverse_prepared','reversal_operation_uuid'=>$data['reversal_operation_uuid'],'reverse_actor_id'=>$actor,'reverse_hold_fingerprint'=>$fingerprint]);return$this->result($c,$r,$scope);
    }
    abort_unless($c->reversal_operation_uuid===$data['reversal_operation_uuid']&&(int)$c->reverse_actor_id===$actor,409);
@@ -50,7 +50,7 @@ final class CreditDemandReversalService {
    }
    if($c->state==='reversed')return$this->result($c,$r,$scope);
    abort_unless($c->state==='reverse_prepared'&&in_array($intent->reversal_state??null,['reverse_commit_pending','reversed'],true)&&$credit->status==='void'&&$original->status==='voided'&&!empty($original->voided_at)&&empty($original->deleted_at),409);
-   $snapshot=json_decode($intent->reversal_snapshot??'null',true);abort_unless(is_array($snapshot)&&SolaStockJournalContract::payloadHash($snapshot)===SolaStockJournalContract::payloadHash($proof['reversal_snapshot']??[]),403);
+   $snapshot=json_decode($intent->reversal_snapshot??'null',true);abort_unless(is_array($snapshot)&&SolaInvJournalContract::payloadHash($snapshot)===SolaInvJournalContract::payloadHash($proof['reversal_snapshot']??[]),403);
    foreach(['credit_note_id'=>$credit->id,'original_credit_journal_id'=>$original->id,'invoice_journal_id'=>$journal->id,'void_actor_id'=>$intent->reverse_actor_id,'credit_status'=>'void','journal_status'=>'voided']as$key=>$value)abort_unless((string)($snapshot[$key]??'')===(string)$value,409);
    abort_unless((int)$original->voided_by===(int)$intent->reverse_actor_id&&(int)($proof['reverse_actor_id']??0)===(int)$intent->reverse_actor_id,403);
    $audit=$db->table('action_logs')->where('id',$snapshot['void_audit_id']??0)->where('controller','ReversalEngine')->where('method','voidCreditNote')->where('user_id',$intent->reverse_actor_id)->lockForUpdate()->first();$auditData=$audit?json_decode($audit->data,true):null;abort_unless($audit&&($auditData['document_type']??null)==='App\\Models\\CreditNote'&&(int)($auditData['document_id']??0)===(int)$credit->id,409);

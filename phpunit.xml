@@ -27,7 +27,7 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <!-- SolaStock tenancy tests run against MySQL (db-per-tenant), NEVER sqlite.
+        <!-- SolaInv tenancy tests run against MySQL (db-per-tenant), NEVER sqlite.
              FIXED reserved databases (Finance/Projects-style; never created/
              dropped here):
                * central  'mysql'  → solastock_test_central

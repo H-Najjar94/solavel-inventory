@@ -93,10 +93,10 @@ Route::view('/ledger', 'solastock-app');
 
 // NOTE: Onboarding/activation is owned entirely by the CENTRAL app
 // (https://solavel.com/inventory/onboarding — a full multi-step wizard that
-// mirrors SolaProjects). Apache's `AliasMatch ^/inventory/onboarding` sends
+// mirrors SolaProj). Apache's `AliasMatch ^/inventory/onboarding` sends
 // that path to central before the `/inventory/` alias reaches this app, so we
 // deliberately do NOT define an /onboarding route here — it would only ever be
-// a never-reached duplicate. The "Set up SolaStock" hero links straight to the
+// a never-reached duplicate. The "Set up SolaInv" hero links straight to the
 // central wizard.
 
 // Back-compat: the original CDN/Babel demo (untouched) stays available.

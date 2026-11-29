@@ -2,7 +2,7 @@
 namespace Tests\Feature\Stock;
 
 use App\Models\Tenant\{HistoricalFifoPlan, CostLayerConsumption, StockBalance, StockLedger};
-use App\Services\Integration\{IntegrationOutboxService, SolaStockJournalContract};
+use App\Services\Integration\{IntegrationOutboxService, SolaInvJournalContract};
 use App\Services\Stock\Historical\HistoricalFifoReviewService;
 use App\Services\Stock\{StockLedgerService, StockMovement};
 use Illuminate\Support\Str;
@@ -91,7 +91,7 @@ final class HistoricalFifoCorrectionTest extends TestCase
         $outbox = \App\Models\Tenant\IntegrationOutboxEvent::query()->where('event_type', 'stock.historical_fifo_cost_corrected.v1')->orderBy('id')->get();
         $this->assertCount(2, $outbox);
         foreach ($outbox as $event) {
-            $contract = app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($event);
+            $contract = app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($event);
             $this->assertSame('JOD', $contract['currency']['transaction_code']);
             $this->assertCount(2, $contract['lines']);
             $this->assertSame([300, 100], array_column($contract['lines'], 'account_id'));
@@ -123,9 +123,9 @@ final class HistoricalFifoCorrectionTest extends TestCase
         $this->assertSame(2, StockLedger::query()->where('source_type', \App\Models\Tenant\HistoricalFifoCorrection::class)->count());
         $this->assertSame(1, StockLedger::query()->where('quantity', 0)->count());
         $this->assertSame(count($oldConsumptions), CostLayerConsumption::withoutGlobalScope('active_fifo_projection')->whereNotNull('superseded_fifo_correction_id')->count());
-        $before = SolaStockJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan));
+        $before = SolaInvJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan));
         $this->assertSame($result, app(StockLedgerService::class)->applyHistoricalFifo($review));
-        $this->assertSame($before, SolaStockJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan)));
+        $this->assertSame($before, SolaInvJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan)));
         $this->expectException(\RuntimeException::class);
         app(StockLedgerService::class)->reverse('fifo-fixture:later', 'fifo-fixture:stale-reverse');
     }
@@ -198,10 +198,10 @@ final class HistoricalFifoCorrectionTest extends TestCase
         $events[0]['finance_document_id'] = 999;
         $events[0]['finance_document_type'] = 'bill';
         $review = app(HistoricalFifoReviewService::class)->review((string) Str::uuid(), (string) Str::uuid(), $events, $openings, 337);
-        $before = SolaStockJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan));
+        $before = SolaInvJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan));
         try { app(StockLedgerService::class)->applyHistoricalFifo($review); $this->fail('Unproven source parent accepted'); }
         catch (\RuntimeException $e) { $this->assertStringContainsString('document binding unproven', $e->getMessage()); }
-        $this->assertSame($before, SolaStockJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan)));
+        $this->assertSame($before, SolaInvJournalContract::payloadHash(app(HistoricalFifoReviewService::class)->projectionSnapshot($item->organization_id, $review->plan)));
         $this->assertSame('reviewed', $review->fresh()->status);
     }
 

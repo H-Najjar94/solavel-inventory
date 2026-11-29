@@ -25,7 +25,7 @@ print(u)
  response=await page.goto(base+'/dashboard?locale=en',{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
  await waiting;assert.match(await page.locator('body').innerText(),/Checking application access/);assert.equal(await page.locator('.app-shell').count(),0);
  await page.screenshot({path:evidence+'/stock-neutral-before-authority.png',fullPage:true});fixture('revoke');release();
- await page.getByRole('heading',{name:'SolaStock access',exact:true}).waitFor();assert.match(await page.locator('body').innerText(),/has not been granted/);assert.equal(await page.locator('.app-shell').count(),0);
+ await page.getByRole('heading',{name:'SolaInv access',exact:true}).waitFor();assert.match(await page.locator('body').innerText(),/has not been granted/);assert.equal(await page.locator('.app-shell').count(),0);
  await page.screenshot({path:evidence+'/stock-revoked-before-mount.png',fullPage:true});checks.push('Revocation between HTML and bootstrap: neutral loading changes to denial, dashboard never mounts');
  response=await page.goto(base+'/items');assert.equal(response.status(),403);checks.push('Next direct navigation in the same session is denied immediately');
  fs.writeFileSync(evidence+'/stock-browser-results.json',JSON.stringify({checks},null,2));console.log(JSON.stringify({checks},null,2));await browser.close();

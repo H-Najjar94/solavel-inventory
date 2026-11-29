@@ -1,5 +1,7 @@
 <?php
 
+require __DIR__.'/legacy-brand-aliases.php';
+
 use App\Http\Middleware\AuthenticateFromInventoryHandoff;
 use App\Http\Middleware\BounceToParentForSso;
 use App\Http\Middleware\EnsureInventoryFeature;
@@ -47,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('web')
                 ->group(__DIR__.'/../routes/web.php');
 
-            // SolaStock JSON API. Apache's `Alias /inventory/` strips the
+            // SolaInv JSON API. Apache's `Alias /inventory/` strips the
             // /inventory prefix before Laravel sees the request (same as the web
             // routes, which are prefix-less), so the in-app prefix is just `api`.
             // Live URL = solavel.com/inventory/api/v1/...  →  Laravel sees api/v1/...
@@ -64,7 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['solavel_locale']);
 
-        // SolaStock middleware aliases (mirrors Finance naming).
+        // SolaInv middleware aliases (mirrors Finance naming).
         $middleware->alias([
             'perm' => EnsureInventoryPermission::class,
             'integration.setup' => EnsureIntegrationSetupCapability::class,

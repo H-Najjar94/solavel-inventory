@@ -1,4 +1,4 @@
-# SolaStock — full product/UX audit
+# SolaInv — full product/UX audit
 
 Audit date 2026-06-14. Method: production error logs + request-rule vs column-type
 analysis + per-page React inspection + live tenant schema checks. Audit only — no

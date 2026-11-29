@@ -1,10 +1,10 @@
-# SolaStock — Solavel Inventory
+# SolaInv — Solavel Inventory
 
 Inventory management application, part of the Solavel suite. Built on Laravel.
 
-## SolaStock demo (Phase 1 — fast preview)
+## SolaInv demo (Phase 1 — fast preview)
 
-The Claude Design "SolaStock" React demo is integrated as a fast in-browser
+The Claude Design "SolaInv" React demo is integrated as a fast in-browser
 preview. It currently runs via CDN React + Babel (no build step).
 
 - Route: `/solastock` → `Route::view('/solastock', 'solastock')`

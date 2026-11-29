@@ -8,18 +8,18 @@ worker, or repair an existing record.
 
 | Lifecycle document | Operational owner | Quantity/value effect | Finance effect |
 |---|---|---|---|
-| Purchase order | SolaStock | None | None |
-| Goods receipt | SolaStock | Increase quantity and receipt valuation | Dr Inventory / Cr GRNI only |
+| Purchase order | SolaInv | None | None |
+| Goods receipt | SolaInv | Increase quantity and receipt valuation | Dr Inventory / Cr GRNI only |
 | Supplier bill | SolaBooks | None | Dr GRNI, Dr recoverable input tax, Cr AP |
-| Supplier return | SolaStock | Reverse original receipt valuation layers | Dr GRNI / Cr Inventory only |
+| Supplier return | SolaInv | Reverse original receipt valuation layers | Dr GRNI / Cr Inventory only |
 | Supplier debit note | SolaBooks | None | Dr AP / Cr GRNI and input-tax reversal |
-| Sales order | SolaStock | None | None |
-| Reservation/pick/pack | SolaStock | Availability only | None |
-| Shipment | SolaStock | Reduce quantity using original FIFO/average layers | Dr COGS / Cr Inventory only |
+| Sales order | SolaInv | None | None |
+| Reservation/pick/pack | SolaInv | Availability only | None |
+| Shipment | SolaInv | Reduce quantity using original FIFO/average layers | Dr COGS / Cr Inventory only |
 | Customer invoice | SolaBooks | None | Dr AR / Cr Revenue / Cr output tax |
-| Sales return | SolaStock | Restore original shipment valuation layers | Dr Inventory / Cr COGS only |
+| Sales return | SolaInv | Restore original shipment valuation layers | Dr Inventory / Cr COGS only |
 | Customer credit note | SolaBooks | None | Dr returns/revenue and output tax / Cr AR |
-| Landed-cost allocation | SolaStock | Adjust authoritative valuation | Dr Inventory / Cr landed-cost clearing |
+| Landed-cost allocation | SolaInv | Adjust authoritative valuation | Dr Inventory / Cr landed-cost clearing |
 | Landed-cost supplier document | SolaBooks | None | Dr landed-cost clearing/tax / Cr AP |
 
 The owning document may reverse only its own row in this matrix. Voiding an
@@ -45,7 +45,7 @@ changed. Rows cannot be deleted. Every change is hash-audited in
 
 The mapping snapshot includes ordered/reserved/received/billed/shipped/
 invoiced/returned quantities; transaction and base currency/rate; transaction
-and base subtotal/tax/total; and the SolaStock valuation effect.
+and base subtotal/tax/total; and the SolaInv valuation effect.
 
 Operational purchase and sales orders retain an additive nullable
 `integration_currency_code`. The v2 workflow reads only this explicit value;
@@ -82,7 +82,7 @@ accounts, taxes, values, and valuation-layer identity.
 
 ## Read-only diagnostics
 
-SolaStock:
+SolaInv:
 
 ```bash
 php artisan integration:workflow-preview \
@@ -108,7 +108,7 @@ php artisan integration:workflow-preview \
   --allocation-method=quantity|weight|value
 ```
 
-It reports the remaining allocation and ownership split (SolaStock valuation;
+It reports the remaining allocation and ownership split (SolaInv valuation;
 SolaBooks supplier/expense document and clearing) and rejects over-allocation
 or unsupported methods without mutating a cost layer or legacy Finance table.
 

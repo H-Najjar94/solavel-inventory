@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Immutable SolaStock application release. Schema provisioning is a separate signed release.
+# Immutable SolaInv application release. Schema provisioning is a separate signed release.
 set -Eeuo pipefail
 umask 0027
 PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

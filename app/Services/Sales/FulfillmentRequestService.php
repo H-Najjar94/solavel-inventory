@@ -2,7 +2,7 @@
 namespace App\Services\Sales;
 use App\Models\Tenant\{Customer,FulfillmentRequest,IntegrationMasterDataMapping,Item,SalesOrder,Shipment,Unit,Warehouse};
 use App\Services\Documents\SalesOrderService;
-use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaStockJournalContract};
+use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaInvJournalContract};
 use App\Services\Purchasing\ReceivingRequestService;
 use App\Services\Stock\Support\Decimal;
 use App\Services\Access\WarehouseAccessService;
@@ -25,7 +25,7 @@ final class FulfillmentRequestService
   $authority=app(SolaBooksOutboxDeliveryService::class)->authorizeSales($actor,(int)$data['source_invoice_id'],$permission);
   abort_unless(($authority['request_revision']??null)===$data['source_revision'],409,__('inventory.purchasing.source_changed'));
   $canonical=$data;unset($canonical['expected_revision']);$expected=(array)($authority['fulfillment_payload']??[]);unset($expected['expected_revision']);
-  abort_unless($expected!==[]&&SolaStockJournalContract::canonicalJson($canonical)===SolaStockJournalContract::canonicalJson($expected),403);
+  abort_unless($expected!==[]&&SolaInvJournalContract::canonicalJson($canonical)===SolaInvJournalContract::canonicalJson($expected),403);
   return DB::connection('tenant')->transaction(function()use($data){
    $m=app(ReceivingRequestService::class)->mapping();$this->lockFinanceCommand($m,$data,'upsert');$m=$m->newQuery()->whereKey($m->id)->lockForUpdate()->firstOrFail();abort_unless($m->status==='verified'&&$m->activation_state==='active'&&(int)$m->solastock_organization_id===$this->context->idOrFail(),409);
    abort_if($this->cancellationQuery($m,$data)->lockForUpdate()->exists(),409,__('inventory.purchasing.edits_locked'));
@@ -35,7 +35,7 @@ final class FulfillmentRequestService
     if($r->sales_order_id!==null){
      $before=(array)$r->source_payload;$after=$data;
      foreach(['source_revision','expected_revision','source_status','posted_invoice_journal_id','source_invoice_number']as$key){unset($before[$key],$after[$key]);}
-     abort_unless($r->source_status==='draft'&&$data['source_status']==='posted'&&($data['expected_revision']??null)===$r->source_revision&&SolaStockJournalContract::canonicalJson($before)===SolaStockJournalContract::canonicalJson($after),409,__('inventory.purchasing.edits_locked'));
+     abort_unless($r->source_status==='draft'&&$data['source_status']==='posted'&&($data['expected_revision']??null)===$r->source_revision&&SolaInvJournalContract::canonicalJson($before)===SolaInvJournalContract::canonicalJson($after),409,__('inventory.purchasing.edits_locked'));
      $r->update(['source_status'=>'posted','posted_invoice_journal_id'=>$data['posted_invoice_journal_id'],'source_revision'=>$data['source_revision'],'source_payload'=>$data,'source_invoice_number'=>$data['source_invoice_number']??$r->source_invoice_number,'approved_revision'=>$data['source_revision']]);
      return$this->changed($r);
     }

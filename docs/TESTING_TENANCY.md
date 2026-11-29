@@ -1,4 +1,4 @@
-# SolaStock — Tenancy & Test Environment
+# SolaInv — Tenancy & Test Environment
 
 Database-per-tenant, MySQL only (never SQLite), mirroring solavel-finance.
 
@@ -6,9 +6,9 @@ Database-per-tenant, MySQL only (never SQLite), mirroring solavel-finance.
 
 | DB | Role | Connection | Migrations |
 |----|------|-----------|-----------|
-| `solastock_test_a` | SolaStock tenant A (default active tenant) | `tenant` | `database/migrations/tenant` |
-| `solastock_test_b` | SolaStock tenant B (isolation tests) | `tenant` | `database/migrations/tenant` |
-| `solastock_test_central` | SolaStock central / landlord | `mysql` | `database/migrations/landlord` |
+| `solastock_test_a` | SolaInv tenant A (default active tenant) | `tenant` | `database/migrations/tenant` |
+| `solastock_test_b` | SolaInv tenant B (isolation tests) | `tenant` | `database/migrations/tenant` |
+| `solastock_test_central` | SolaInv central / landlord | `mysql` | `database/migrations/landlord` |
 
 Central and tenant are always distinct. The runner rebuilds these three exact
 schemas, migrates them, runs the suite, and removes them on success, failure or

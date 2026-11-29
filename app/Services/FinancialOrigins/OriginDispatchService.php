@@ -3,7 +3,7 @@ namespace App\Services\FinancialOrigins;
 use App\Models\Tenant\{FinancialOriginCommand,FinancialOriginRequest,Item,SalesOrder,Shipment,Warehouse};
 use App\Services\Access\{InventoryPermissionService,OperationalReceiving,WarehouseAccessService};
 use App\Services\Documents\{GoodsReceiptService,ShipmentService};
-use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaStockJournalContract};
+use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaInvJournalContract};
 use App\Services\Purchasing\ReceivingRequestService;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\{DB,Validator};
@@ -94,7 +94,7 @@ final class OriginDispatchService
         $r=app(OriginRequestService::class)->find($data);$dto=OriginRequestPayload::fromArray($r->source_payload);$user=request()->user();
         abort_unless($user && (int)$user->getAuthIdentifier()===$actor && app(InventoryPermissionService::class)->can($user,$r->side==='sales'?'inventory.manage_shipments':'inventory.receive_goods'),403);
         app(WarehouseAccessService::class)->assertAllowed((int)$data['warehouse_id']);Warehouse::query()->where('is_active',true)->findOrFail($data['warehouse_id']);
-        $hash=SolaStockJournalContract::payloadHash($data);
+        $hash=SolaInvJournalContract::payloadHash($data);
         return DB::connection('tenant')->transaction(function()use($r,$admission,$actor,$data,$hash){
             $admission->lock($r);
             $r=$r->newQuery()->whereKey($r->id)->lockForUpdate()->firstOrFail();
@@ -179,7 +179,7 @@ final class OriginDispatchService
         abort_unless($user && (int)$user->getAuthIdentifier()===$actor && app(InventoryPermissionService::class)->can($user,$permission),403);
         app(WarehouseAccessService::class)->assertAllowed((int)$data['warehouse_id']);
         Warehouse::query()->where('is_active',true)->findOrFail($data['warehouse_id']);
-        $hash=SolaStockJournalContract::payloadHash($data);
+        $hash=SolaInvJournalContract::payloadHash($data);
         return DB::connection('tenant')->transaction(function()use($r,$admission,$actor,$data,$hash){
             $admission->lock($r);
             $r=$r->newQuery()->whereKey($r->id)->lockForUpdate()->firstOrFail();

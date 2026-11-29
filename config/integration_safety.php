@@ -22,7 +22,7 @@ return [
     'historical_repair_enabled' => env('SOLABOOKS_HISTORICAL_REPAIR_ENABLED', false),
     'pending_event_replay_enabled' => env('SOLABOOKS_PENDING_EVENT_REPLAY_ENABLED', false),
     // Exact Phase 6A exception. The global delivery/worker holds remain false;
-    // only this tenant and SolaStock organization may use the dedicated v2
+    // only this tenant and SolaInv organization may use the dedicated v2
     // transport during the controlled UAT window.
     'phase6a_uat' => [
         'enabled' => env('SOLASTOCK_PHASE6A_UAT_DELIVERY_ENABLED', false),

@@ -2,7 +2,7 @@
 
 // Unified branded error pages (resources/views/errors/_branded*.blade.php).
 return [
-    'app_name' => 'SolaStock',
+    'app_name' => 'SolaInv',
     'app_subtitle' => 'Inventory',
 
     'link' => ['back' => 'Back to previous page', 'home' => 'Back to dashboard'],

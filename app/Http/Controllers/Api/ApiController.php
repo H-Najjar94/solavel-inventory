@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\Concerns\ApiResponses;
 use App\Http\Controllers\Api\Concerns\SortsList;
 
 /**
- * Base for all SolaStock JSON API controllers. Controllers stay THIN: they
+ * Base for all SolaInv JSON API controllers. Controllers stay THIN: they
  * validate (FormRequests), authorize (policies/permissions), call application
  * services, and return via the ApiResponses envelope. No controller writes
  * stock tables directly — all stock mutations go through the Stock services.

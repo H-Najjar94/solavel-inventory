@@ -2,7 +2,7 @@
 namespace App\Services\FinancialOrigins;
 
 use App\Models\Tenant\IntegrationOrganizationMapping;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Tenancy\OrganizationContext;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +21,7 @@ final readonly class LockedOriginProof
             && ($authority['source_document_type']??null)===$o->type && (int)($authority['source_document_id']??0)===$o->documentId
             && (int)($authority['source_journal_id']??0)===$o->journalId && ($authority['request_uuid']??null)===$p['request_uuid']
             && ($authority['request_revision']??null)===$p['source_revision'],403);
-        abort_unless(SolaStockJournalContract::canonicalJson((array)($authority['canonical_payload']??[]))===$request->canonicalJson(),403);
+        abort_unless(SolaInvJournalContract::canonicalJson((array)($authority['canonical_payload']??[]))===$request->canonicalJson(),403);
         return self::lockNative($request,$mapping,$actor,$command);
     }
 
@@ -39,7 +39,7 @@ final readonly class LockedOriginProof
         $intent=$db->table('finance_document_requests')->where('organization_id',$mapping->finance_organization_id)->where('organization_mapping_uuid',$mapping->mapping_uuid)
             ->where('source_document_type',$o->type)->where('source_document_id',$o->documentId)->where('request_uuid',$p['request_uuid'])->lockForUpdate()->first();
         abort_unless($intent && $intent->command===$command && $intent->source_revision===$p['source_revision'] && (int)$intent->source_journal_id===$o->journalId
-            && $intent->side===($o->domain()==='sales'?'sales':'purchase') && SolaStockJournalContract::canonicalJson(json_decode($intent->payload,true,512,JSON_THROW_ON_ERROR))===$request->canonicalJson(),409);
+            && $intent->side===($o->domain()==='sales'?'sales':'purchase') && SolaInvJournalContract::canonicalJson(json_decode($intent->payload,true,512,JSON_THROW_ON_ERROR))===$request->canonicalJson(),409);
         $mapping=$mapping->newQuery()->whereKey($mapping->id)->where('mapping_uuid',$mapping->mapping_uuid)->where('central_client_id',$mapping->central_client_id)->where('central_organization_id',$mapping->central_organization_id)->where('finance_organization_id',$mapping->finance_organization_id)->where('solastock_organization_id',$mapping->solastock_organization_id)->lockForUpdate()->firstOrFail();
         abort_unless($mapping->status==='verified' && $mapping->activation_state==='active' && (int)$mapping->solastock_organization_id===app(OrganizationContext::class)->idOrFail(),409);
         $journal=$db->table('journal_entries')->where('organization_id',$mapping->finance_organization_id)->where('id',$o->journalId)

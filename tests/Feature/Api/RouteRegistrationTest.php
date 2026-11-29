@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * No-DB checks that the SolaStock API surface is registered and that tenant
+ * No-DB checks that the SolaInv API surface is registered and that tenant
  * selection routes are NOT tenant-gated (they're how a tenant gets selected).
  */
 class RouteRegistrationTest extends TestCase

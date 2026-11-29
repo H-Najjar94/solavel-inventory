@@ -28,7 +28,7 @@ class AuthenticatedRtlHarnessTest extends TestCase
         DB::connection('mysql')->table('users')->updateOrInsert(
             ['email' => 'solastock-rtl-harness@example.test'],
             [
-                'name' => 'SolaStock RTL Harness',
+                'name' => 'SolaInv RTL Harness',
                 'phone' => '0000000000',
                 'identification_number' => 'RTL-HARNESS',
                 'address' => 'Reserved QA',

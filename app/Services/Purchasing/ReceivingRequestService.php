@@ -15,7 +15,7 @@ use App\Models\Tenant\Supplier;
 use App\Models\Tenant\Unit;
 use App\Services\Access\WarehouseAccessService;
 use App\Services\Catalog\UnitConversionResolver;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Integration\WorkflowValidationService;
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
@@ -130,8 +130,8 @@ final class ReceivingRequestService
                 $keys = array_flip(['supplier_external_id', 'currency_code', 'lines']);
                 $old = array_intersect_key((array) $r->source_payload, $keys);
                 $new = array_intersect_key($d, $keys);
-                if (hash_equals(SolaStockJournalContract::payloadHash($old),
-                    SolaStockJournalContract::payloadHash($new))) {
+                if (hash_equals(SolaInvJournalContract::payloadHash($old),
+                    SolaInvJournalContract::payloadHash($new))) {
                     $reopening = $r->status === 'cancelled';
                     if ($reopening) {
                         $previousJournal = (int) data_get($r->source_payload, 'posted_bill_journal_id');

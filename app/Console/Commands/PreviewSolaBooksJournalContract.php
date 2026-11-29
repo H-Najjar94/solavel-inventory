@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Tenant\IntegrationOutboxEvent;
-use App\Services\Integration\SolaStockJournalContract;
-use App\Services\Integration\SolaStockJournalContractBuilder;
+use App\Services\Integration\SolaInvJournalContract;
+use App\Services\Integration\SolaInvJournalContractBuilder;
 use App\Services\Tenancy\TenantManager;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Console\Command;
@@ -15,12 +15,12 @@ final class PreviewSolaBooksJournalContract extends Command
 {
     protected $signature = 'integration:contract-preview
         {--database= : Explicit tenant_XXXXXX database}
-        {--organization= : SolaStock central organization ID}
+        {--organization= : SolaInv central organization ID}
         {--event= : Existing outbox event ID}';
 
     protected $description = 'Build a signed-journal v2 proposal without delivery or mutation';
 
-    public function handle(TenantManager $tenants, OrganizationContext $organizations, SolaStockJournalContractBuilder $builder): int
+    public function handle(TenantManager $tenants, OrganizationContext $organizations, SolaInvJournalContractBuilder $builder): int
     {
         $database = trim((string) $this->option('database'));
         $orgId = (int) $this->option('organization');
@@ -39,7 +39,7 @@ final class PreviewSolaBooksJournalContract extends Command
             $report = [
                 'valid' => true,
                 'contract_version' => $payload['contract_version'],
-                'payload_hash' => SolaStockJournalContract::payloadHash($payload),
+                'payload_hash' => SolaInvJournalContract::payloadHash($payload),
                 'payload' => $payload,
                 'mutation' => ['performed' => false, 'before' => $before, 'after' => $this->snapshot($eventId, $orgId)],
             ];

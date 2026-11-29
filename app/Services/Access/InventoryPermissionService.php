@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
  * (user_organizations.role for user + active org). There is NO admin fallback:
  * a user with no membership / no resolvable role gets NO permissions (fail
  * closed, least privilege). Only full app authority (the org owner or a
- * SolaStock Administrator, see AppAuthority) maps to full inventory admin.
+ * SolaInv Administrator, see AppAuthority) maps to full inventory admin.
  */
 class InventoryPermissionService
 {
@@ -193,7 +193,7 @@ class InventoryPermissionService
         $customRole = $this->customRole($userId);
         if ($customRole !== null) {
             // A leftover custom-role assignment never narrows full app
-            // authority (owner / SolaStock Administrator); Central decides that.
+            // authority (owner / SolaInv Administrator); Central decides that.
             $centralUserId = $this->centralUserId($user);
             if ($centralUserId > 0 && AppAuthority::full(app(CentralAppAccess::class)->decision($centralUserId, $orgId, 'inventory'))) {
                 return $this->roleCache[$orgId][$userId] = 'inventory_admin';
@@ -251,7 +251,7 @@ class InventoryPermissionService
             return $explicit;
         }
 
-        // SolaStock's production Authenticatable is itself stored in the Central
+        // SolaInv's production Authenticatable is itself stored in the Central
         // registry. Its primary key therefore already is the immutable Central
         // identity. Only allow this fallback when the model proves that exact
         // connection; tenant-local models without central_user_id still fail closed.

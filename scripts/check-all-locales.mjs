@@ -4,7 +4,7 @@ import { dictionaries } from '../resources/js/solastock/i18n/index.js';
 const locales = ['fr','ru','ur','de','es','zh','pt','tr','it'];
 const tokens = value => [...value.matchAll(/(?<!\w):[A-Za-z_][A-Za-z_0-9]*|\{[A-Za-z_][\w.]*\}|%(?:\d+\$)?[sdif]/g)].map(m=>m[0]).sort();
 const keys=Object.keys(dictionaries.en).sort();
-const brands = value => [...value.matchAll(/SolaBooks|SolaProjects|SolaCount|SolaStock|SolaHR|SolaVel|Solavel/g)].map(m=>m[0]).sort();
+const brands = value => [...value.matchAll(/SolaBooks|SolaProj|SolaCount|SolaInv|SolaStaff|SolaVel|Solavel/g)].map(m=>m[0]).sort();
 let errors=[];
 for(const locale of locales){
  const catalog=JSON.parse(fs.readFileSync(new URL(`../resources/js/solastock/i18n/locales/${locale}.json`,import.meta.url)));

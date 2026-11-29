@@ -48,7 +48,7 @@ final class StandardCatalogMappingsTest extends TestCase
         DB::connection('tenant')->table('inventory_categories')->insert(['organization_id' => null, 'name' => 'Cables', 'parent_id' => $electrical, 'level' => 2, 'created_at' => now(), 'updated_at' => now()]);
         DB::connection('tenant')->table('inventory_categories')->insert(['organization_id' => null, 'name' => 'Raw Materials', 'level' => 1, 'created_at' => now(), 'updated_at' => now()]);
         DB::connection('tenant')->table('inventory_categories')->insert(['organization_id' => null, 'name' => 'Industrial & Maintenance Supplies', 'level' => 1, 'created_at' => now(), 'updated_at' => now()]);
-        // SolaStock: its own per-organization copy (different local ids).
+        // SolaInv: its own per-organization copy (different local ids).
         foreach ([['Piece', 'pcs', 'count'], ['Box', 'bx', 'count'], ['Kilogram', 'kg', 'weight']] as [$name, $symbol, $kind]) {
             DB::connection('tenant')->table('units')->insert(['organization_id' => TenantTestManager::ORG_A, 'code' => strtoupper($symbol), 'name' => $name, 'symbol' => $symbol, 'kind' => $kind, 'is_active' => 1, 'created_at' => now(), 'updated_at' => now()]);
         }
@@ -77,7 +77,7 @@ final class StandardCatalogMappingsTest extends TestCase
         $this->assertSame('category:Industrial & Maintenance Supplies', IntegrationMasterDataMapping::query()
             ->where('entity_type', 'category')->where('contract_source_version', 'like', 'category:Industrial%')
             ->value('contract_source_version'));
-        // Hierarchy preserved: SolaStock "Cables" under "Electrical" maps to SolaCount "Cables" under "Electrical".
+        // Hierarchy preserved: SolaInv "Cables" under "Electrical" maps to SolaCount "Cables" under "Electrical".
         $stockCables = DB::connection('tenant')->table('item_categories')->where('organization_id', TenantTestManager::ORG_A)->where('name', 'Cables')->value('id');
         $booksCables = DB::connection('tenant')->table('inventory_categories')->where('name', 'Cables')->value('id');
         $this->assertSame((string) $booksCables, IntegrationMasterDataMapping::query()->where('entity_type', 'category')->where('solastock_record_id', (string) $stockCables)->value('solabooks_record_id'));
@@ -89,7 +89,7 @@ final class StandardCatalogMappingsTest extends TestCase
     #[Test]
     public function customised_duplicated_or_already_mapped_records_are_left_for_a_person(): void
     {
-        // Renamed in SolaStock → no longer the standard record.
+        // Renamed in SolaInv → no longer the standard record.
         DB::connection('tenant')->table('units')->where('organization_id', TenantTestManager::ORG_A)->where('symbol', 'bx')->update(['name' => 'Carton']);
         // Two SolaCount candidates for "Kilogram/kg" (shared + organization copy) → ambiguous.
         DB::connection('tenant')->table('inventory_units')->insert(['organization_id' => 14, 'name' => 'Kilogram', 'symbol' => 'kg', 'created_at' => now(), 'updated_at' => now()]);

@@ -63,7 +63,7 @@ Remaining: finite flow inventory review, unconfirmed destructive attachments/ima
 
 ---
 
-# SolaStock shared feedback first batch
+# SolaInv shared feedback first batch
 
 Base: serving commit97ac11d4c030cec9ea95c340c6d10e3953773ef9. Isolated branch ui/shared-feedback-20261002; no database/backend/auth changes or migrations.
 

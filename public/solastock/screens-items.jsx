@@ -1,4 +1,4 @@
-/* SolaStock — Items List + Item Details */
+/* SolaInv — Items List + Item Details */
 const { useState: iUseState, useMemo: iUseMemo } = React;
 
 function FilterSelect({ label, icon, options, value, onChange }) {

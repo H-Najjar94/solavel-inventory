@@ -1,4 +1,4 @@
-# SolaStock localization coverage inventory
+# SolaInv localization coverage inventory
 
 Last updated: 2026-07-29.
 
@@ -60,7 +60,7 @@ The coverage scanner has two narrow reviewed exclusions:
 |---|---|---|
 | `SKU` | `ItemsPage.jsx` table heading | Internationally recognized inventory abbreviation; identifier must remain exact |
 | `migrated_at_inv` | `OnboardingPage.jsx` administrator guidance | Immutable tenant migration marker used by the server command |
-| `SolaStock` | `AppShell.jsx` sidebar brand | Registered product name |
+| `SolaInv` | `AppShell.jsx` sidebar brand | Registered product name |
 
 No directory, page, component, controller, service, validator, report, or document surface is broadly excluded.
 

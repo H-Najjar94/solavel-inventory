@@ -61,7 +61,7 @@ class LiveTenantResolverTest extends TestCase
             if ($inventoryProjectId === null) {
                 $project = ['slug' => 'inventory'];
                 if (Schema::connection('mysql')->hasColumn('projects', 'name')) {
-                    $project['name'] = 'SolaStock';
+                    $project['name'] = 'SolaInv';
                 }
                 if (Schema::connection('mysql')->hasColumn('projects', 'is_active')) {
                     $project['is_active'] = 1;
@@ -105,7 +105,7 @@ class LiveTenantResolverTest extends TestCase
     #[Test]
     public function resolver_never_uses_finance_or_projects_db_for_a_live_org(): void
     {
-        // Whatever the client id, the resolved DB is tenant_{id} — SolaStock owns
+        // Whatever the client id, the resolved DB is tenant_{id} — SolaInv owns
         // only its own tables there; it never substitutes a Finance/Projects DB.
         $s = app(LiveTenantResolver::class)->state($this->request(['client_id' => 1, 'selected_central_org_id' => 1]));
         $this->assertSame('tenant_000001', $s['database']);

@@ -1,4 +1,4 @@
-/* SolaStock — dashboard widget definitions */
+/* SolaInv — dashboard widget definitions */
 const { useState: dUseState } = React;
 
 function MetricWidget({ icon, color, label, value, chip, chipDir, spark, sparkColor, foot }) {
@@ -105,7 +105,7 @@ function buildWidgets(DB, fmt, go) {
           <div className="ai-spark"><Icon name="sparkles" /></div>
           <div>
             <h3>Reorder Intelligence</h3>
-            <div className="sub">SolaStock AI · updated 4 min ago</div>
+            <div className="sub">SolaInv AI · updated 4 min ago</div>
           </div>
           <span className="ai-pill">3 suggestions</span>
         </div>

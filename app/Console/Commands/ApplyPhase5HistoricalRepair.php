@@ -12,7 +12,7 @@ final class ApplyPhase5HistoricalRepair extends Command
         {--manifest= : Absolute immutable manifest path}
         {--manifest-sha256= : Exact approved SHA-256}
         {--tenant-database= : Exact tenant_XXXXXX database}
-        {--organization= : Exact SolaStock organization}
+        {--organization= : Exact SolaInv organization}
         {--batch= : Explicit repair batch identifier}
         {--approval= : External approval identifier}
         {--snapshot= : Database backup/snapshot reference}

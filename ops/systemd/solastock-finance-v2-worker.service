@@ -1,5 +1,5 @@
 [Unit]
-Description=SolaStock dedicated Finance v2 outbox worker (installed disabled)
+Description=SolaInv dedicated Finance v2 outbox worker (installed disabled)
 After=network-online.target mariadb.service
 ConditionPathExists=/etc/solavel/enable-solastock-finance-v2-worker
 

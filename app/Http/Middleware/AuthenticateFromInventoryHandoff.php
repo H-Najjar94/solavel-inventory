@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Authenticate a SolaStock request from a secure handoff token minted by the
+ * Authenticate a SolaInv request from a secure handoff token minted by the
  * central Solavel app — the SAME token format Finance/Projects/HR consume.
  *
  * Token = base64url( iv[16] . hmac[32] . ciphertext ), AES-256-CBC,
@@ -69,7 +69,7 @@ class AuthenticateFromInventoryHandoff
             return $authority->deny($request, ['reason' => 'membership_inactive'], 'inventory');
         }
 
-        // Switch to the shared per-client tenant DB (SolaStock owns its own tables there).
+        // Switch to the shared per-client tenant DB (SolaInv owns its own tables there).
         try {
 $this->tenants->useTenant($orgId, $this->tenants->resolveDatabaseName($clientId));
         } catch (\Throwable $e) {

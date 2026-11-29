@@ -17,7 +17,7 @@ use RuntimeException;
  * OrganizationContext integration so the BelongsToOrganization global scope and
  * StockLedgerService know which org is active.
  *
- * DATABASE MODEL: SolaStock shares the SAME per-client tenant databases as
+ * DATABASE MODEL: SolaInv shares the SAME per-client tenant databases as
  * Books/Projects/HR — `tenant_{clientId}` (e.g. tenant_000008) — and owns ONLY
  * its own stock_* and inventory tables there (migration marker migrated_at_inv).
  * There are NO separate per-app tenant databases. The test namespace is the
@@ -40,7 +40,7 @@ class TenantManager
     public function resolveDatabaseName(int $organizationId): string
     {
         // Default mirrors config/tenancy.php (env TENANT_DB_PREFIX, default
-        // 'tenant_') — SolaStock shares the per-client tenant_{id} DBs.
+        // 'tenant_') — SolaInv shares the per-client tenant_{id} DBs.
         $prefix = (string) config('tenancy.database_prefix', 'tenant_');
         $pad = (int) config('tenancy.database_pad', 6);
 

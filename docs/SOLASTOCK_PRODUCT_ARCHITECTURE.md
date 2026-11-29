@@ -1,6 +1,6 @@
-# SolaStock — Product Architecture
+# SolaInv — Product Architecture
 
-**App name:** SolaStock
+**App name:** SolaInv
 **Repo/folder:** `solavel-inventory`
 **Live mount:** `https://solavel.com/inventory` (main page `/inventory/dashboard`)
 **Primary color:** `#e09921` (amber)
@@ -30,7 +30,7 @@ The five laws (enforced in code and DB):
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│ Browser (SolaStock SPA)                                      │
+│ Browser (SolaInv SPA)                                      │
 │  React 18 + Vite, Tailwind, amber #e09921, light/dark,       │
 │  draggable dashboard, tablet-smooth interactions             │
 └───────────────▲───────────────────────────┬─────────────────┘
@@ -56,7 +56,7 @@ The five laws (enforced in code and DB):
         └─────────────────┘          └──────────────────┘
 ```
 
-- **Standalone first:** SolaStock runs and is fully usable with mock/seeded data and no external dependency (matches current Phase-1 demo). Integrations are additive and feature-flagged.
+- **Standalone first:** SolaInv runs and is fully usable with mock/seeded data and no external dependency (matches current Phase-1 demo). Integrations are additive and feature-flagged.
 - **Integration-ready:** central SSO (mirrors `solavel-projects`: `APP_URL`/`SESSION_COOKIE`/`CENTRAL_APP_URL` already configured), and a Finance posting contract via a transactional **outbox** (see Integration Plan) so accounting never blocks stock ops.
 
 ---
@@ -104,7 +104,7 @@ Multiple warehouses; zones; bins (racks/shelves); capacity; stock-by-warehouse; 
 Receipt, issue, adjustment, transfer, cycle count, full stock take, landed cost, reservation, allocation, pick/pack/ship. **All are documents that post to the one ledger.**
 
 ### 5.5 Purchasing
-Purchase orders; goods-received notes (partial receiving, backorders); expected arrival dates; supplier price lists; supplier bills handed to Finance later. (Finance only had a weak internal "purchase request"; SolaStock owns real PO→GRN.)
+Purchase orders; goods-received notes (partial receiving, backorders); expected arrival dates; supplier price lists; supplier bills handed to Finance later. (Finance only had a weak internal "purchase request"; SolaInv owns real PO→GRN.)
 
 ### 5.6 Sales / Fulfillment
 Sales orders; picking; packing; shipping; delivery status; partial fulfillment; returns; reserved vs available stock. (Finance has none of this — net-new.)
@@ -186,9 +186,9 @@ Posted documents: status `draft → posted [→ reversed]`, `posted_guard_key` (
 
 ---
 
-## 9. How SolaStock beats the incumbents
+## 9. How SolaInv beats the incumbents
 
-| Capability | Zoho | QuickBooks | Odoo | **SolaStock target** |
+| Capability | Zoho | QuickBooks | Odoo | **SolaInv target** |
 |---|---|---|---|---|
 | Single canonical ledger | partial | weak | yes | **yes, enforced single-writer** |
 | FIFO + avg + standard, per item | avg/FIFO | avg | yes | **all three, strategy per item** |
@@ -206,7 +206,7 @@ The differentiators: **provably-consistent stock engine**, **per-item costing st
 
 ## 10. Module Ownership (summary; full split in §4 doc)
 
-- **SolaStock owns:** stock ledger, warehouses, receiving, picking/packing/shipping, counts, transfers, availability, all inventory operations and item-movement reports.
+- **SolaInv owns:** stock ledger, warehouses, receiving, picking/packing/shipping, counts, transfers, availability, all inventory operations and item-movement reports.
 - **Finance owns:** invoices, bills, sales receipts, JEs, VAT/tax, AR/AP, financial reports, customer/supplier accounting balances.
 - **Shared/synced:** items/products, customers, suppliers, accounting mappings, purchase/sales document references.
 

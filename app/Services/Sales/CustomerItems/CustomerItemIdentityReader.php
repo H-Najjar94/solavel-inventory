@@ -10,7 +10,7 @@ use Throwable;
 
 /**
  * Read-only view of SolaCount customer-item identity (customer SKU / name / status).
- * SolaCount owns finance_customer_items; SolaStock never stores or prices from it.
+ * SolaCount owns finance_customer_items; SolaInv never stores or prices from it.
  * Only MAPPED customers and items resolve, through clean master-data mappings of
  * the active, entitled organization mapping. Anything else returns [].
  */

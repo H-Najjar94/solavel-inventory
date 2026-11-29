@@ -29,7 +29,7 @@ use App\Services\Entitlements\EntitlementsCache;
 use App\Services\Integration\FinanceBaseValuation;
 use App\Services\Integration\IntegrationStatusService;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContractBuilder;
+use App\Services\Integration\SolaInvJournalContractBuilder;
 use App\Services\InventoryWorkspace\MigrationCatalogScope;
 use App\Services\InventoryWorkspace\WorkspaceSignature;
 use App\Services\Purchasing\PostedPurchaseSettlementService;
@@ -213,7 +213,7 @@ final class InactiveItemFinanceWorkspaceTest extends TestCase
         $this->assertSame([$itemId], $response->json('error.errors.inactive_item_ids') ?? $response->json('errors.inactive_item_ids'), (string) $response->getContent());
     }
 
-    /** Signed Finance workspace HTTP command -> router -> the same /api/v1 controllers the SolaStock UI uses. */
+    /** Signed Finance workspace HTTP command -> router -> the same /api/v1 controllers the SolaInv UI uses. */
     public function test_signed_workspace_commands_refuse_new_documents_for_an_inactive_item(): void
     {
         $warehouse = Warehouse::create(['name' => 'Q12 warehouse', 'code' => 'Q12-WH', 'type' => 'warehouse']);

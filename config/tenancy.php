@@ -6,7 +6,7 @@ return [
     'external_orchestrator_only' => (bool) env('TENANT_EXTERNAL_ORCHESTRATOR_ONLY', false),
     /*
     |--------------------------------------------------------------------------
-    | SolaStock Tenancy (database-per-tenant) — mirrors solavel-finance
+    | SolaInv Tenancy (database-per-tenant) — mirrors solavel-finance
     |--------------------------------------------------------------------------
     | Same keys/shape as Finance's config/tenancy.php so conventions match across
     | the Solavel suite. Inventory uses its OWN databases and credentials.
@@ -37,16 +37,16 @@ return [
 
     // Bootstrap connection — the ONLY connection allowed to create/drop tenant
     // DB users and grant/revoke their privileges (Model A platform standard).
-    // SolaStock does not create per-tenant users, so this is UNUSED here; it
+    // SolaInv does not create per-tenant users, so this is UNUSED here; it
     // exists for env/config parity across all apps. Defaults to `tenant_bootstrap`
     // whose creds fall back to the admin account — no behaviour change.
     'bootstrap_connection' => env('TENANT_BOOTSTRAP_CONNECTION', 'tenant_bootstrap'),
 
     // Phase flag (Model A). FALSE (Phase A / today) vs TRUE (Phase B / DML-only).
-    // Unused on SolaStock (no per-tenant user) but kept for platform parity.
+    // Unused on SolaInv (no per-tenant user) but kept for platform parity.
     'tenant_user_dml_only' => (bool) env('TENANT_USER_DML_ONLY', false),
 
-    // Option A alignment — DEFAULT OFF. When FALSE (today/prod), SolaStock's
+    // Option A alignment — DEFAULT OFF. When FALSE (today/prod), SolaInv's
     // runtime tenant connection keeps the shared DB_USERNAME and TenantManager
     // only switches the database (no behaviour change). When TRUE, TenantManager
     // sets the runtime connection's username/password to the deterministic
@@ -69,7 +69,7 @@ return [
     'derive_secret' => env('TENANT_DERIVE_SECRET'),
 
     // Optional dual-secret rotation support (#35, mirrors SolaBooks #30 /
-    // SolaProjects #33 / SolaHR #34) — OFF by default, so behavior is identical to
+    // SolaProj #33 / SolaStaff #34) — OFF by default, so behavior is identical to
     // the single-secret setup today. Both are OPTIONAL: TENANT_DERIVE_PREVIOUS_SECRET
     // is a former secret kept temporarily during a controlled migration window
     // (ignored unless >=32 chars and != primary; never required, never breaks the
@@ -80,8 +80,8 @@ return [
     'derive_previous_secret' => env('TENANT_DERIVE_PREVIOUS_SECRET'),
     'derive_secret_version' => env('TENANT_DERIVE_SECRET_VERSION', 'v1'),
 
-    // Connection-layer previous-secret fallback (#36, mirrors SolaBooks/SolaProjects/
-    // SolaHR) — OFF by default. ONLY meaningful when the per-tenant derived DB user is
+    // Connection-layer previous-secret fallback (#36, mirrors SolaBooks/SolaProj/
+    // SolaStaff) — OFF by default. ONLY meaningful when the per-tenant derived DB user is
     // actually in use (INVENTORY_USE_DERIVED_TENANT_DB_USER=true); when the derived
     // user is OFF (default) this is a strict no-op because the runtime connection uses
     // the shared DB user and never a derived password. When this flag is TRUE *and* the
@@ -95,7 +95,7 @@ return [
     // only; performs NO rotation by itself.
     'derive_previous_secret_fallback' => (bool) env('TENANT_DERIVE_PREVIOUS_SECRET_FALLBACK', false),
 
-    // Production tenant DB name prefix. SolaStock shares the SAME per-client
+    // Production tenant DB name prefix. SolaInv shares the SAME per-client
     // tenant database as Finance/Projects/HR (tenant_{clientId}) and owns ONLY
     // its own stock_*/inventory tables there (marker migrated_at_inv). It NEVER
     // reads or writes Finance/Projects tables. Matches the live co-tenant model.
@@ -110,7 +110,7 @@ return [
     // Central/landlord migrations live here.
     'central_migrations_path' => env('CENTRAL_MIGRATIONS_PATH', 'database/migrations/landlord'),
 
-    // Only SolaStock's own tables are marked migrated under this key, so its
+    // Only SolaInv's own tables are marked migrated under this key, so its
     // migrations are independent of Finance's (migrated_at_fnc) in the shared DB.
     'migration_marker_key' => env('TENANT_MIGRATION_MARKER_KEY', 'migrated_at_inv'),
 

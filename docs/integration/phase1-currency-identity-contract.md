@@ -1,6 +1,6 @@
 # SolaBooks journal contract v2
 
-SolaStock builds `solastock-journal.v2`; SolaBooks is the authority that accepts
+SolaInv builds `solastock-journal.v2`; SolaBooks is the authority that accepts
 or rejects it. The payload contains immutable client, organization, tenant-local
 Finance organization, mapping, signing-key, source, reversal, currency, rate,
 transaction/base amount, precision, account, and tax identities.

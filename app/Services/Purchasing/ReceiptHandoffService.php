@@ -17,7 +17,7 @@ use App\Services\Integration\ApprovedFinanceIntegrationEntitlement;
 use App\Services\Integration\FinanceOnboardingReadiness;
 use App\Services\Integration\IntegrationSafetyHold;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
@@ -85,10 +85,10 @@ final class ReceiptHandoffService
         }
         $currency = (array) data_get($journal->payload, 'currency', []);
         $uuid = (string) Str::uuid();
-        $payload = ['source_app' => 'solastock', 'schema_version' => 'purchasing.v1', 'contract_version' => SolaStockJournalContract::VERSION, 'event_uuid' => $uuid, 'event_type' => $eventType, 'external_source_key' => $key, 'inventory_organization_id' => $g->organization_id, 'finance_organization_id' => $m->finance_organization_id, 'identity' => ['central_client_id' => $m->central_client_id, 'central_organization_id' => $m->central_organization_id, 'finance_organization_id' => $m->finance_organization_id, 'inventory_organization_id' => $m->solastock_organization_id, 'integration_mapping_id' => $m->id, 'organization_mapping_uuid' => $m->mapping_uuid, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id')],
+        $payload = ['source_app' => 'solastock', 'schema_version' => 'purchasing.v1', 'contract_version' => SolaInvJournalContract::VERSION, 'event_uuid' => $uuid, 'event_type' => $eventType, 'external_source_key' => $key, 'inventory_organization_id' => $g->organization_id, 'finance_organization_id' => $m->finance_organization_id, 'identity' => ['central_client_id' => $m->central_client_id, 'central_organization_id' => $m->central_organization_id, 'finance_organization_id' => $m->finance_organization_id, 'inventory_organization_id' => $m->solastock_organization_id, 'integration_mapping_id' => $m->id, 'organization_mapping_uuid' => $m->mapping_uuid, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id')],
             'receipt' => ['mapping_uuid' => $life->mapping_uuid, 'id' => $g->id, 'number' => $g->grn_number, 'date' => $g->receipt_date?->format('Y-m-d'), 'request_uuid' => $request?->request_uuid, 'receiving_request' => $request ? app(ReceivingRequestService::class)->status($request) : null, 'source_bill_id' => $request?->source_bill_id, 'purchase_order_id' => $g->purchase_order_id, 'supplier_id' => $g->supplier_id, 'supplier_name' => Supplier::query()->find($g->supplier_id)?->name, 'supplier_external_id' => $supplier, 'currency_code' => $currency['code'] ?? $m->base_currency_code, 'exchange_rate' => $currency['exchange_rate'] ?? '1', 'exchange_rate_date' => $currency['rate_date'] ?? $g->receipt_date?->format('Y-m-d'), 'base_currency_code' => $m->base_currency_code, 'accounting_source_key' => $journal->idempotency_key, 'journal_idempotency_key' => $journal->idempotency_key, 'lines' => $lines, 'missing_information' => array_values(array_unique($missing))]];
 
-        return PurchasingDocumentOutbox::create(['organization_id' => $g->organization_id, 'event_uuid' => $uuid, 'event_type' => $eventType, 'source_key' => $key, 'goods_receipt_id' => $g->id, 'payload' => $payload, 'payload_hash' => hash('sha256', SolaStockJournalContract::canonicalJson($payload))]);
+        return PurchasingDocumentOutbox::create(['organization_id' => $g->organization_id, 'event_uuid' => $uuid, 'event_type' => $eventType, 'source_key' => $key, 'goods_receipt_id' => $g->id, 'payload' => $payload, 'payload_hash' => hash('sha256', SolaInvJournalContract::canonicalJson($payload))]);
     }
 
     private function enabled(): void
@@ -136,7 +136,7 @@ final class ReceiptHandoffService
             $intervention = false;
             try {
                 $this->enabled();
-                if (! hash_equals($event->payload_hash, hash('sha256', SolaStockJournalContract::canonicalJson($event->payload)))) {
+                if (! hash_equals($event->payload_hash, hash('sha256', SolaInvJournalContract::canonicalJson($event->payload)))) {
                     throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
                 }$response = app(SolaBooksOutboxDeliveryService::class)->sendPurchasingDocument($event);
                 $outcome = \App\Services\Integration\DocumentHandoffOutcome::classify($response,(string)$event->event_type);

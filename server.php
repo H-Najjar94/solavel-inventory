@@ -2,7 +2,7 @@
 
 /**
  * NOTE ON DIVERGENCE FROM solavel-finance:
- * Finance ships the stock Laravel server.php. SolaStock deliberately keeps this
+ * Finance ships the stock Laravel server.php. SolaInv deliberately keeps this
  * custom dev router because its Blade route `/solastock` (the dashboard preview)
  * collides with the real asset directory `public/solastock/`; the stock router
  * would serve the directory and 404 before Laravel runs. This affects ONLY the

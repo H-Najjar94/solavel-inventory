@@ -3,7 +3,7 @@
 **Audited app:** `/var/www/html/solavel-finance`
 **Audited by:** Lead architect review (read-only)
 **Date:** 2026-06-10
-**Purpose:** Establish exactly what the Finance app's inventory module already does, so SolaStock (`solavel-inventory`) can reuse the good parts, avoid the mistakes, and define a clean migration path.
+**Purpose:** Establish exactly what the Finance app's inventory module already does, so SolaInv (`solavel-inventory`) can reuse the good parts, avoid the mistakes, and define a clean migration path.
 
 > Scope note: this is an **audit of existing code**, not a spec. Every claim is grounded in real files; file:line references are included where they matter. Nothing in the Finance app was modified.
 
@@ -25,7 +25,7 @@ It is genuinely capable: multi-level warehouse hierarchy (location → zone → 
 6. **`inventory_movements.quantity` is an INTEGER column** — fractional units silently truncate.
 7. **Repair/backfill services exist** (`InventoryIntegrityRepairService`, `backfillPostedNoteInventoryMovements`) — a strong signal the normal flow produces inconsistent data.
 
-**Verdict (full detail in §M):** Treat Finance inventory as a **reference and a data source for migration**, not a codebase to fork. SolaStock should be built around **one canonical, append-only stock ledger** with a single writer, and integrate back to Finance for accounting.
+**Verdict (full detail in §M):** Treat Finance inventory as a **reference and a data source for migration**, not a codebase to fork. SolaInv should be built around **one canonical, append-only stock ledger** with a single writer, and integrate back to Finance for accounting.
 
 ---
 
@@ -219,40 +219,40 @@ All exports (PDF/Excel) exist for the 5 implemented reports. **Reports inconsist
 
 ## J. What CAN be reused (concepts/data, not code wholesale)
 
-1. **Account-defaults resolver pattern** (`OrgAccountDefaultsContext`) — port the *idea* to SolaStock's accounting-mapping layer.
+1. **Account-defaults resolver pattern** (`OrgAccountDefaultsContext`) — port the *idea* to SolaInv's accounting-mapping layer.
 2. **Status + posted_guard_key + journal_entry_id pattern** from `InventoryStockAdjustment`/`InventoryOpeningEntry` — this is the right way to do posted, idempotent, reversible documents.
 3. **Polymorphic `source_type/source_id/related_line_id`** on movements — keep as the ledger's provenance contract.
 4. **Warehouse hierarchy model** (location→zone→cell with capacity, zone keeper, per-user zone permissions) — good domain model; reuse the shape.
 5. **Item master data + account-link fields** — `tracking_type`, `item_type`, account FKs, reorder fields — a good starting column set.
 6. **Existing item/warehouse/category/unit DATA** — migrate the rows (see §L), not the schema verbatim.
-7. **JE posting recipes** (Dr/Cr per document type) — reuse as the contract SolaStock calls Finance with.
+7. **JE posting recipes** (Dr/Cr per document type) — reuse as the contract SolaInv calls Finance with.
 
 ## K. What must NOT be reused
 
-1. **The two-tier stock model.** SolaStock uses ONE canonical ledger; `stock_balances` is a derived/materialized projection, never an independent truth.
+1. **The two-tier stock model.** SolaInv uses ONE canonical ledger; `stock_balances` is a derived/materialized projection, never an independent truth.
 2. **The 7 separate stock writers.** Exactly one writer (a `StockLedgerService`) may append to the ledger.
 3. **`InventoryReceivingController::approveWithSelection`** raw-SQL/no-lock approach.
-4. **`inventory_movements.quantity` INTEGER** — use `decimal(18,4)` in SolaStock.
-5. **Two parallel UIs** (admin Bootstrap + finance v2). SolaStock has one React UI.
+4. **`inventory_movements.quantity` INTEGER** — use `decimal(18,4)` in SolaInv.
+5. **Two parallel UIs** (admin Bootstrap + finance v2). SolaInv has one React UI.
 6. **The simple `InventoryAdjustment`** model (the non-GL one) — collapse into one adjustment document type.
 7. **Direct edits of posted documents.** Posted = locked; corrections = reversal/new document only.
-8. **`inventory_valuations` as a selective log** — SolaStock's ledger IS the valuation history.
-9. **Repair/backfill services** — if you need them, the design is wrong; SolaStock writes correctly the first time inside one transaction.
+8. **`inventory_valuations` as a selective log** — SolaInv's ledger IS the valuation history.
+9. **Repair/backfill services** — if you need them, the design is wrong; SolaInv writes correctly the first time inside one transaction.
 
 ---
 
-## L. Recommended migration path to SolaStock
+## L. Recommended migration path to SolaInv
 
 Phased, non-destructive. Finance keeps running throughout.
 
-1. **Freeze the contract, not the code.** Catalog the JE recipes and account mappings (§H) as SolaStock's integration contract.
-2. **Build SolaStock canonical schema** (see `SOLASTOCK_DATABASE_DESIGN.md`) with a single `stock_ledger` + derived `stock_balances`.
+1. **Freeze the contract, not the code.** Catalog the JE recipes and account mappings (§H) as SolaInv's integration contract.
+2. **Build SolaInv canonical schema** (see `SOLASTOCK_DATABASE_DESIGN.md`) with a single `stock_ledger` + derived `stock_balances`.
 3. **One-time data import (read-only from Finance):**
-   - Master data: items, categories, units, locations/zones/cells, suppliers/customers → map to SolaStock master tables (dedupe by SKU/name within org).
-   - **Opening balances, not history:** compute current on-hand and average cost per (item, warehouse) from Finance and import as a single **Opening Stock document** per warehouse in SolaStock (one ledger batch). Do **not** try to replay 7-writer history — that would import the inconsistencies.
+   - Master data: items, categories, units, locations/zones/cells, suppliers/customers → map to SolaInv master tables (dedupe by SKU/name within org).
+   - **Opening balances, not history:** compute current on-hand and average cost per (item, warehouse) from Finance and import as a single **Opening Stock document** per warehouse in SolaInv (one ledger batch). Do **not** try to replay 7-writer history — that would import the inconsistencies.
    - Optionally archive Finance movement history into a read-only `legacy_movements` table for reference.
 4. **Reconcile import** against Finance valuation-summary totals; sign off per org before go-live.
-5. **Switch ownership** (see `SOLASTOCK_FINANCE_INTEGRATION_PLAN.md`): SolaStock becomes system-of-record for stock ops; Finance receives postings via API/events. Finance's mini-inventory write paths are frozen (read-only) for migrated orgs.
+5. **Switch ownership** (see `SOLASTOCK_FINANCE_INTEGRATION_PLAN.md`): SolaInv becomes system-of-record for stock ops; Finance receives postings via API/events. Finance's mini-inventory write paths are frozen (read-only) for migrated orgs.
 6. **Backfill nothing.** Going forward, every stock-affecting document writes the canonical ledger once, in one transaction.
 
 ---
@@ -261,6 +261,6 @@ Phased, non-destructive. Finance keeps running throughout.
 
 The Finance inventory module is a **rich functional reference and a usable data source — but an anti-pattern as an architecture.** Its accounting integration (account resolver, posted-guard documents, JE recipes, polymorphic provenance) is worth carrying forward conceptually. Its stock engine (two un-reconciled tiers, seven writers, integer quantities, mutable posted docs, repair services) must be replaced, not extended.
 
-**Build SolaStock fresh around a single append-only canonical stock ledger with exactly one writer, derived balances, locked posted documents, decimal quantities, consistent `organization_id` isolation, and an audit log — then integrate to Finance for accounting via a stable contract.** Migrate Finance's master data and current balances; do not replay its history.
+**Build SolaInv fresh around a single append-only canonical stock ledger with exactly one writer, derived balances, locked posted documents, decimal quantities, consistent `organization_id` isolation, and an audit log — then integrate to Finance for accounting via a stable contract.** Migrate Finance's master data and current balances; do not replay its history.
 
 This is the foundation the rest of the design documents build on.

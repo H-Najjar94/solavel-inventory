@@ -1,4 +1,4 @@
-/* SolaStock — mock data layer (exposed on window) */
+/* SolaInv — mock data layer (exposed on window) */
 (function () {
   const CATEGORIES = [
     { name: "Electronics", color: "#3b7de0" },

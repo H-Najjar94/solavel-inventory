@@ -530,7 +530,7 @@ final class Phase3WorkflowContractTest extends TestCase
         $this->assertSame('50.000000', $movement->total_cost);
         $this->assertSame('5.000000', $poLine->fresh()->received_qty);
         $event = IntegrationOutboxEvent::query()->where('event_type', 'grn.posted')->where('aggregate_id', $receipt->id)->sole();
-        $journal = app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($event);
+        $journal = app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($event);
         $this->assertSame('70.50', $journal['lines'][0]['debit']);
         $this->assertSame('50.00', $journal['lines'][0]['base_debit']);
         $this->assertSame(['inventory_asset', 'grni'], array_column($journal['lines'], 'account_role'));
@@ -550,7 +550,7 @@ final class Phase3WorkflowContractTest extends TestCase
         $out = \App\Models\Tenant\StockLedger::query()->where('source_type', get_class($shipment))->where('source_id', $shipment->id)->sole();
         $this->assertSame('20.000000', $out->total_cost);
         $outEvent = IntegrationOutboxEvent::query()->where('event_type', 'shipment.posted')->where('aggregate_id', $shipment->id)->sole();
-        $outJournal = app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($outEvent);
+        $outJournal = app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($outEvent);
         $this->assertSame('22.00', $outJournal['lines'][0]['debit']);
         $this->assertSame('20.00', $outJournal['lines'][0]['base_debit']);
         $this->assertSame(['cogs', 'inventory_asset'], array_column($outJournal['lines'], 'account_role'));
@@ -566,7 +566,7 @@ final class Phase3WorkflowContractTest extends TestCase
             'status' => 'posted',
             'posted_at' => now(),
             'metadata' => json_encode(['contract' => [
-                'version' => \App\Services\Integration\SolaStockJournalContract::VERSION,
+                'version' => \App\Services\Integration\SolaInvJournalContract::VERSION,
                 'currency' => ['money_scale' => 2, 'rate_scale' => 8, 'rounding_mode' => 'HALF_UP', 'base_code' => 'JOD'],
             ]], JSON_THROW_ON_ERROR),
         ]);
@@ -589,7 +589,7 @@ final class Phase3WorkflowContractTest extends TestCase
         $returnMovement = \App\Models\Tenant\StockLedger::query()->where('source_type', get_class($return))->where('source_id', $return->id)->sole();
         $this->assertSame('20.000000', $returnMovement->total_cost);
         $returnEvent = IntegrationOutboxEvent::query()->where('event_type', 'sales_return.posted')->where('aggregate_id', $return->id)->sole();
-        $returnJournal = app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($returnEvent);
+        $returnJournal = app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($returnEvent);
         $this->assertSame($outJournal['currency'], $returnJournal['currency']);
         $this->assertSame('2026-07-31', $returnJournal['source']['transaction_date']);
         $this->assertSame('20.00', $returnJournal['lines'][0]['base_credit']);

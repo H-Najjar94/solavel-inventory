@@ -5,7 +5,7 @@ use App\Models\User;
 use App\Models\Tenant\{FinancialOriginOutbox,GoodsReceipt,IntegrationAccountMapping,IntegrationSetting,InventoryUserWarehouse,StockLedger,Supplier};
 use App\Services\Access\{CentralAppAccess,InventoryPermissionService};
 use App\Services\FinancialOrigins\{OriginDispatchService,OriginReceiptCostAuthority,OriginRequestService};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\{PurchaseCostAdjustmentPlanner,PurchaseCostAdjustmentService};
 use Illuminate\Support\Facades\{Auth,DB};
 use Illuminate\Support\Str;
@@ -47,7 +47,7 @@ final class FinancialOriginSettlementAdmissionTest extends TestCase
         $db->table('finance_document_positions')->insert(['organization_id'=>14,'request_uuid'=>$d['request_uuid'],'position_uuid'=>$position,'side'=>'purchase','source_document_type'=>'expense','source_document_id'=>850,'source_journal_id'=>95,'source_document_line_id'=>851,'inventory_item_id'=>701,'entered_unit_id'=>702,'quantity'=>'4','booked_net_base'=>'40','booked_acquisition_base'=>'40','holding_account_id'=>300,'destination_account_id'=>100,'snapshot'=>json_encode($snapshot['source'])]);
         $db->table('finance_document_matches')->insert(['organization_id'=>14,'request_uuid'=>$d['request_uuid'],'operation_uuid'=>$operation,'position_uuid'=>$position,'physical_mapping_uuid'=>$physical['mapping_uuid'],'physical_document_id'=>$grn->id,'physical_line_id'=>$native->id,'source_document_line_id'=>851,'physical_journal_id'=>96,'quantity'=>'2','base_quantity'=>'2','unit_conversion_factor'=>$native->unit_conversion_factor,'unit_conversion_hash'=>$native->unit_conversion_hash,'booked_base'=>'20','physical_cost_base'=>$ledger->total_cost,'state'=>'journal_pending','snapshot'=>json_encode($snapshot)]);
         $id=['source_document_id'=>850,'source_journal_id'=>95,'request_uuid'=>$d['request_uuid'],'source_revision'=>$d['source_revision'],'operation_uuid'=>$operation,'position_uuid'=>$position,'direction'=>'forward'];
-        $proof=$id+['allowed'=>true,'schema_version'=>'financial-origin.v1','authority_kind'=>'posted_financial_origin_settlement','source_document_type'=>'expense','finance_organization_id'=>14,'central_organization_id'=>$this->mapping->central_organization_id,'organization_mapping_uuid'=>$this->mapping->mapping_uuid,'operation'=>'prepare','actor_id'=>0,'match_state'=>'journal_pending','snapshot_hash'=>SolaStockJournalContract::payloadHash($snapshot),'finance_money_scale'=>2,'source_document_line_id'=>851,'value_plan_hash'=>null];
+        $proof=$id+['allowed'=>true,'schema_version'=>'financial-origin.v1','authority_kind'=>'posted_financial_origin_settlement','source_document_type'=>'expense','finance_organization_id'=>14,'central_organization_id'=>$this->mapping->central_organization_id,'organization_mapping_uuid'=>$this->mapping->mapping_uuid,'operation'=>'prepare','actor_id'=>0,'match_state'=>'journal_pending','snapshot_hash'=>SolaInvJournalContract::payloadHash($snapshot),'finance_money_scale'=>2,'source_document_line_id'=>851,'value_plan_hash'=>null];
         return [$id,$proof,$snapshot];
     }
 

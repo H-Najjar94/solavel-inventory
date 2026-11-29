@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  * so a new organization never has to "reconcile" defaults it did not create.
  *
  * SolaCount stores its standard defaults once per tenant (organization_id NULL)
- * and may add organization-owned records; SolaStock seeds its own copy per
+ * and may add organization-owned records; SolaInv seeds its own copy per
  * organization. Local ids never match, so pairs are found by canonical key:
  *   unit      "unit:<symbol>"        — the standard name AND symbol, unchanged
  *                                      (the standard list also fixes its dimension)

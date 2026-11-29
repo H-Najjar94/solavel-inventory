@@ -3,7 +3,7 @@ namespace App\Services\Stock\Historical;
 
 use App\Models\Tenant\HistoricalFifoPlan;
 use App\Models\Tenant\StockLedger;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -29,7 +29,7 @@ final class HistoricalFifoReviewService
             }
             $ledger = $this->ledgerForPlan($org, $plan, true);
             return HistoricalFifoPlan::query()->create(['organization_id' => $org, 'correction_uuid' => $uuid, 'batch_id' => $batchId,
-                'plan_sha256' => $plan['plan_sha256'], 'ledger_sha256' => SolaStockJournalContract::payloadHash($this->projectionSnapshot($org, $plan, true)),
+                'plan_sha256' => $plan['plan_sha256'], 'ledger_sha256' => SolaInvJournalContract::payloadHash($this->projectionSnapshot($org, $plan, true)),
                 'reviewed_by_central_id' => $reviewer, 'plan' => $plan, 'status' => $plan['blocked_items'] === [] ? 'reviewed' : 'blocked']);
         });
     }

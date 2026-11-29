@@ -2,13 +2,13 @@
 
 Contract version: `solastock-unit-conversion.v1`.
 
-SolaStock is the sole authority for inventory units and item-scoped conversions. It converts the signed source quantity to the base quantity with decimal arithmetic, the configured quantity precision, and `HALF_UP` rounding. It persists an immutable snapshot containing the item, source/base units, conversion identity, eight-decimal factor, precision, rounding mode, and SHA-256 hash.
+SolaInv is the sole authority for inventory units and item-scoped conversions. It converts the signed source quantity to the base quantity with decimal arithmetic, the configured quantity precision, and `HALF_UP` rounding. It persists an immutable snapshot containing the item, source/base units, conversion identity, eight-decimal factor, precision, rounding mode, and SHA-256 hash.
 
 Both units and the item must have verified immutable mappings under the exact organization mapping. The signed `solastock-journal.v2` payload retains the source and base quantities and mapping UUIDs. Finance validates scope, mappings, active Finance records, base-unit ownership, the arithmetic relationship, snapshot hash, signature, and reversal equality. Finance retains the source-unit snapshot as journal audit metadata and uses the supplied base quantity without applying another conversion. Quantity conversion never changes currency or exchange-rate calculations.
 
 Identity conversion uses the same source/base unit, a null conversion ID, and factor `1.00000000`. Missing, inactive, cross-organization, cross-item, ambiguous, malformed, zero, negative, incompatible, or altered snapshots fail closed. Reversals reproduce the original snapshot byte-for-byte. The complete payload hash provides identical-retry idempotency and rejects altered conversion data.
 
-The Phase 6A UAT conversion is SolaStock conversion `3`, item-scoped, from unit `8` to base unit `7`, factor `10.00000000`.
+The Phase 6A UAT conversion is SolaInv conversion `3`, item-scoped, from unit `8` to base unit `7`, factor `10.00000000`.
 
 ## Reviewed worker drop-in (not installed)
 

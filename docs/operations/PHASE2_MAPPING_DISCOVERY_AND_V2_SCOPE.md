@@ -60,7 +60,7 @@ php artisan integration:phase2-provision-v2-scope \
 
 The operation is idempotent. Output contains mapping UUID, key ID and held
 status, never the secret. Existing legacy keys remain. The v2 key is scoped to
-the exact client, central organization, tenant, Finance organization, SolaStock
+the exact client, central organization, tenant, Finance organization, SolaInv
 organization and immutable mapping. The Finance receiver safety middleware
 executes before signature/nonce/API-meter processing, so possession of the key
 cannot bypass the hold.

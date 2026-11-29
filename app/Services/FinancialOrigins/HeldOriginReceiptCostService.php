@@ -11,7 +11,7 @@ use App\Models\Tenant\PurchaseValuationHold;
 use App\Services\Integration\ApprovedFinanceIntegrationEntitlement;
 use App\Services\Integration\FinanceOnboardingReadiness;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\PurchaseCostAdjustmentPlanner;
 use App\Services\Stock\PurchaseCostAdjustmentService;
 use App\Services\Tenancy\TenantManager;
@@ -127,7 +127,7 @@ final class HeldOriginReceiptCostService
     {
         $identity = ['authority' => $authority->fingerprint(), 'purpose' => $purpose, 'plan_revision' => 1, 'native_plan' => $plan];
         if ($authority->reversalGeneration() > 0) $identity += ['reversal_generation' => $authority->reversalGeneration(), 'reversal_operation_uuid' => $authority->reversalOperationUuid()];
-        return SolaStockJournalContract::payloadHash($identity);
+        return SolaInvJournalContract::payloadHash($identity);
     }
 
     private function components(array $components): array

@@ -23,7 +23,7 @@ final class FinanceReferenceDefaultsService
     /**
      * Canonical Finance inventory categories installed by SolaBooks onboarding.
      * Finance may contain repeated seed runs; this hierarchy is intentionally
-     * deduplicated into one organization-owned SolaStock tree.
+     * deduplicated into one organization-owned SolaInv tree.
      */
     public const LEGACY_FINANCE_CATEGORIES = [
         ['Electrical', ['Switches', 'Cables']],

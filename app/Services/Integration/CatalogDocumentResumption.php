@@ -10,7 +10,7 @@ final class CatalogDocumentResumption {
   foreach([false,true]as$sales){$table=$sales?'sales_document_outbox':'purchasing_document_outbox';if(!Schema::connection('tenant')->hasTable($table))continue;$source=$sales?'shipment':'receipt';
    $rows=$db->table($table)->where('organization_id',$map->solastock_organization_id)->where('status','intervention')->where('payload->identity->organization_mapping_uuid',$map->mapping_uuid)->whereRaw("JSON_CONTAINS(JSON_EXTRACT(payload, '$.".$source.".lines[*].".$type."_id'), ?)",[json_encode($id)])->orderBy('id')->limit(20)->get();
    foreach($rows as$row){$payload=json_decode($row->payload,true);$answer=json_decode($sales?($row->response??'{}'):($row->receiver_response??'{}'),true);
-    if(!is_array($payload)||!is_array($answer)||!hash_equals($row->payload_hash,hash('sha256',SolaStockJournalContract::canonicalJson($payload))))continue;
+    if(!is_array($payload)||!is_array($answer)||!hash_equals($row->payload_hash,hash('sha256',SolaInvJournalContract::canonicalJson($payload))))continue;
     $db->transaction(function()use($db,$map,$type,$id,$sales,$source,$table,$row,$payload,$answer){
      $native=$db->table($sales?'shipments':'goods_receipts')->where('organization_id',$map->solastock_organization_id)->where('id',$payload[$source]['id']??0)->lockForUpdate()->first();
      if(!$native||!DocumentCatalogRecoveryPolicy::matches($type,$id,$payload,$answer,$native))return;

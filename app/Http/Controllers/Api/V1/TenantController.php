@@ -171,7 +171,7 @@ class TenantController extends ApiController
     /**
      * List the signed-in user's accessible organizations (central registry), for
      * the org switcher. Read-only; NOT tenant-gated (switching happens before the
-     * tenant is resolved). Each entry flags whether SolaStock is enabled for it.
+     * tenant is resolved). Each entry flags whether SolaInv is enabled for it.
      */
     public function organizations(Request $request): JsonResponse
     {
@@ -278,7 +278,7 @@ class TenantController extends ApiController
     }
 
     /**
-     * First-run provisioning of SolaStock tables for the LIVE organization.
+     * First-run provisioning of SolaInv tables for the LIVE organization.
      *
      * Safety: requires a live org + an authorized admin (manage_settings);
      * refuses forbidden databases and verifies the existing static SPSB
@@ -315,7 +315,7 @@ class TenantController extends ApiController
         try {
             // DB key is the client id, not the org id.
             $result = $provisioner->provisionInventory((int) ($s['client_id'] ?? $s['organization_id']), $db);
-            // Local counterparts make SolaStock item creation usable immediately.
+            // Local counterparts make SolaInv item creation usable immediately.
             // Connection setup binds these to Finance's shared references without
             // presenting them as customer reconciliation decisions.
             // Explicit setup POST only; a warehouse-scoped viewer cannot create metadata.

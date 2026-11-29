@@ -1,4 +1,4 @@
-// No mock/sample data. SolaStock only ever shows the active organization's REAL
+// No mock/sample data. SolaInv only ever shows the active organization's REAL
 // data. These exports are kept (empty) only so existing imports keep working as
 // neutral loading placeholders — there is no fake data to flash before the real
 // API response arrives.

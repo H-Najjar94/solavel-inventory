@@ -55,7 +55,7 @@ const QUICK_ACTIONS = [
     { to: '/counts/new', label: 'shell.quickCount', icon: 'fa-list-check', perm: 'inventory.manage_adjustments' },
 ];
 
-// Below this width the sidebar is an off-canvas drawer opened from the top bar (same as SolaHR).
+// Below this width the sidebar is an off-canvas drawer opened from the top bar (same as SolaStaff).
 const DRAWER_QUERY = '(max-width: 1024px)';
 
 function useMediaQuery(query) {
@@ -401,8 +401,8 @@ function CommandPalette({ entries, onClose }) {
     );
 }
 
-// Authenticated SolaStock shell: sidebar (permission-aware, icon nav; a drawer on
-// narrow screens), and the Solavel top bar shared with SolaHR: organization pill,
+// Authenticated SolaInv shell: sidebar (permission-aware, icon nav; a drawer on
+// narrow screens), and the Solavel top bar shared with SolaStaff: organization pill,
 // search / command palette, quick add, notifications, language, theme, account menu.
 export default function AppShell() {
     const meta = useMeta();
@@ -567,7 +567,7 @@ export default function AppShell() {
                 onKeyDown={trapDrawerFocus}
             >
                 <div className="side-brand">
-                    <img className="side-logo-img" src="/inventory/imgs/favicon-solastock-gradient.svg" alt="SolaStock"
+                    <img className="side-logo-img" src="/inventory/imgs/favicon-solastock-gradient.svg" alt="SolaInv"
                         onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                     {!railCollapsed && (
                         <span className="side-title">
@@ -911,7 +911,7 @@ function TenantStateBanner({ tenant }) {
 }
 
 /**
- * Product-style "Get started with SolaStock" screen for an org whose inventory
+ * Product-style "Get started with SolaInv" screen for an org whose inventory
  * workspace isn't provisioned yet. Provisions inline (no central round-trip), so
  * the CTA always works; shows progress + a precise admin command if the app
  * process lacks DB privileges.
@@ -922,9 +922,9 @@ function SetupHero({ tenant }) {
     const [adminCmd, setAdminCmd] = useState('');
 
     // Two distinct setup stages, distinct copy:
-    //  - needs_activation        → SolaStock isn't enabled for this org yet
-    //                              ("Activate SolaStock").
-    //  - tenant_unmigrated       → SolaStock is enabled and the shared tenant DB
+    //  - needs_activation        → SolaInv isn't enabled for this org yet
+    //                              ("Activate SolaInv").
+    //  - tenant_unmigrated       → SolaInv is enabled and the shared tenant DB
     //                              exists; an admin may initialize tables.
     //  - tenant_missing/schema_failed/unreachable → not ready for inline use.
     //                              These states require an owner-approved
@@ -942,7 +942,7 @@ function SetupHero({ tenant }) {
         ['fa-barcode', t('shell.featureTraceability'), t('shell.featureTraceabilityHint')],
     ];
 
-    // When SolaStock isn't enabled yet (needs_activation), the user MUST go
+    // When SolaInv isn't enabled yet (needs_activation), the user MUST go
     // through the central onboarding wizard (pick organization → choose plan →
     // enable) — we never enable the app inline. Apache routes /inventory/onboarding
     // to the central app; a full navigation (not React Router) takes them there.
@@ -951,7 +951,7 @@ function SetupHero({ tenant }) {
     }
 
     // INITIALIZE only — used for the post-onboarding "Finish setup" stage where
-    // SolaStock is already enabled but the tenant tables aren't provisioned yet.
+    // SolaInv is already enabled but the tenant tables aren't provisioned yet.
     // POST /api/v1/tenant/provision creates the tables; on success the refetched
     // status (live_ready) re-renders the shell. If the app process can't run the
     // migration (no DB privileges), the endpoint returns an admin command.

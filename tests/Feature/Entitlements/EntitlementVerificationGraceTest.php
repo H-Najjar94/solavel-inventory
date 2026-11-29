@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * The entitlement DELIVERY-HEALTH state machine for SolaStock.
+ * The entitlement DELIVERY-HEALTH state machine for SolaInv.
  *
  * Regression cover for the July 2026 incident: a paying Premium customer was
  * denied a feature they owned because ONE central push failed, nothing retried
@@ -31,12 +31,12 @@ use Tests\TestCase;
  * The contract pinned down here:
  *   - an INFRASTRUCTURE failure must NEVER revoke a paid feature — at any age, and
  *   - a real de-entitlement must still be enforced immediately (no hole), and
- *   - SolaStock's live FUTURE-DATED rows (d0ea747 wrote Asia/Amman wall clock into
+ *   - SolaInv's live FUTURE-DATED rows (d0ea747 wrote Asia/Amman wall clock into
  *     a UTC column) must not freeze the tenant once correct UTC pushes arrive.
  *
- * NOTE: unlike the SolaProjects reference, this class does NOT bind the tenant
+ * NOTE: unlike the SolaProj reference, this class does NOT bind the tenant
  * connection to sqlite. TenancySafetyGuard enforces a strict allow-list of
- * SolaStock test databases (tenant_990010/990003/990004), so a ':memory:' tenant
+ * SolaInv test databases (tenant_990010/990003/990004), so a ':memory:' tenant
  * connection fails the base TestCase safety assertion. These tests therefore run
  * against the reserved tenant test DB, writing/deleting only their own snapshot
  * rows (DML only — no DDL).
@@ -243,7 +243,7 @@ class EntitlementVerificationGraceTest extends TestCase
 
     public function test_legacy_max_stale_minutes_key_still_drives_the_stale_after_boundary(): void
     {
-        // SolaStock's pre-existing config key must keep working as the `stale_after`
+        // SolaInv's pre-existing config key must keep working as the `stale_after`
         // default — but it now only opens GRACE, it no longer denies on its own.
         Config::set('entitlements.stale_after_minutes', null);
         Config::set('inventory_entitlements.max_stale_minutes', 60);
@@ -375,7 +375,7 @@ class EntitlementVerificationGraceTest extends TestCase
 
     public function test_a_future_pushed_at_never_denies_access(): void
     {
-        // Today EVERY live SolaStock row is future-dated. Negative age must clamp to
+        // Today EVERY live SolaInv row is future-dated. Negative age must clamp to
         // zero, never be treated as "so old that grace expired".
         $this->freeze('2026-07-11 09:00:00');
         $this->storeSnapshot(pushedAt: '2026-07-11 12:00:00');

@@ -11,7 +11,7 @@ final class GeneratePhase5aManifest extends Command
 {
     protected $signature = 'integration:phase5a-manifest
         {--tenant-database= : Exact tenant_XXXXXX database}
-        {--solastock-organization= : Exact SolaStock organization}
+        {--solastock-organization= : Exact SolaInv organization}
         {--organization-mapping= : Immutable organization mapping UUID}
         {--output= : Permanent evidence directory outside Git}';
 

@@ -12,7 +12,7 @@ use Throwable;
 /**
  * Client-side SPA navigation tracking → Central event log.
  *
- * SolaStock is a React single-page app, so react-router navigations never reach
+ * SolaInv is a React single-page app, so react-router navigations never reach
  * the server and would be invisible in the central admin event log. The shell's
  * router subscription pings this endpoint once per navigation; we forward a
  * single page_view to the central system-event-log ingest, signed with the

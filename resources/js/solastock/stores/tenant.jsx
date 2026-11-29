@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api.js';
 import { setDataMode } from '../hooks/useApiQuery.js';
 
-// Tracks the SolaStock tenant state the Solavel way. The LIVE tenant comes from
+// Tracks the SolaInv tenant state the Solavel way. The LIVE tenant comes from
 // the central SSO session and takes precedence over the demo tenant. Drives the
 // header badges (Live / Demo / Setup required / Sample preview), the per-page
 // data indicator, and whether create/post actions are enabled.
@@ -116,7 +116,7 @@ export function TenantProvider({ children }) {
     const ar = document.documentElement.lang.startsWith('ar');
     if (!accessDenied && !resolved && !isError) return <div role="status" style={{padding: 40}}>{sourceText("Checking application access…", "جارٍ التحقق من الوصول…")}</div>;
     if (!opened.current && (accessDenied || isError || !ready || !status.can_access)) return <main dir={['ar','ur'].includes(document.documentElement.lang) ? 'rtl' : 'ltr'} style={{padding: 40}}>
-        <h1>{sourceText("SolaStock access", "الوصول إلى SolaStock")}</h1>
+        <h1>{sourceText("SolaInv access", "الوصول إلى SolaInv")}</h1>
         <p>{accessDenied || error?.message || status.state_message || (sourceText("This application cannot be opened for this account and organization.", "تعذر فتح التطبيق لهذا الحساب والمؤسسة."))}</p>
         <a href="/portal">{sourceText("Back to portal", "العودة إلى البوابة")}</a>
         {(isError || accessDenied) && <button onClick={() => {setAccessDenied(null); refetch();}}>{sourceText("Retry", "إعادة المحاولة")}</button>}

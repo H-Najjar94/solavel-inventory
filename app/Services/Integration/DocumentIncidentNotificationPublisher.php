@@ -24,7 +24,7 @@ final class DocumentIncidentNotificationPublisher
   $mapping=IntegrationOrganizationMapping::query()->where('mapping_uuid',data_get($payload,'identity.organization_mapping_uuid'))
    ->where('solastock_organization_id',$org)->where('tenant_database_identity',$db->getDatabaseName())
    ->where('status','verified')->where('activation_state','active')->first();if(!$mapping)return;
-  if(!hash_equals($row->payload_hash,hash('sha256',SolaStockJournalContract::canonicalJson($payload))))return;
+  if(!hash_equals($row->payload_hash,hash('sha256',SolaInvJournalContract::canonicalJson($payload))))return;
   $native=$db->table($kind==='receipt'?'goods_receipts':'shipments')->where('organization_id',$org)
    ->where('id',data_get($payload,$kind==='receipt'?'receipt.id':'shipment.id'))->first();if(!$native)return;
   $facts=DocumentIncidentFacts::fromRows($kind,$row,$native,$mapping->mapping_uuid);

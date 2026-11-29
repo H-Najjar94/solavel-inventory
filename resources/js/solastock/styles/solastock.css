@@ -1,5 +1,5 @@
 /* ============================================================
-   SolaStock — Design System
+   SolaInv — Design System
    Manrope + JetBrains Mono. Warm-neutral surfaces.
    Amber #e09921 used restrained. Sidebar dark in both modes.
    ============================================================ */
@@ -671,7 +671,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .mobile-only { display: grid; }
 }
 /* ============================================================
-   SolaStock — Stock Floor (immersive 3D warehouse)
+   SolaInv — Stock Floor (immersive 3D warehouse)
    ============================================================ */
 .floor-screen {
   position: relative;
@@ -863,7 +863,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .floor-top { flex-direction: column; align-items: stretch; }
 }
 
-/* ── SolaStock SPA shell + page components (Vite build) ───────────────────── */
+/* ── SolaInv SPA shell + page components (Vite build) ───────────────────── */
 /* Uses the design tokens defined above. Primary = amber #e09921. */
 .app-loading { display:grid; place-items:center; height:100vh; color: var(--text, #333); font-family: Manrope, sans-serif; }
 .app { display:flex; min-height:100vh; background: var(--bg, #f6f4f1); font-family: Manrope, system-ui, sans-serif; }
@@ -1362,7 +1362,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   background-size:400% 100%; animation: side-shimmer 1.3s ease infinite; }
 @keyframes side-shimmer { 0%{background-position:100% 0} 100%{background-position:0 0} }
 
-/* ── Setup hero ("Activate SolaStock") — product onboarding screen ─────────── */
+/* ── Setup hero ("Activate SolaInv") — product onboarding screen ─────────── */
 .setup-hero { display:flex; justify-content:center; align-items:flex-start; padding:32px 16px; min-height:70vh; }
 .setup-hero__card { width:100%; max-width:680px; background:var(--surface-2,#fff); border:1px solid var(--line-soft,#e7e3db);
   border-radius:20px; padding:40px; box-shadow:0 18px 50px rgba(0,0,0,.08); text-align:center; }
@@ -2116,10 +2116,10 @@ html[dir="rtl"] .fifo-total-line strong {
 .team-access-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; }
 @media (max-width: 640px) { .team-access-toolbar .input { min-width:0; width:100%; } }
 
-/* ==== Solavel top bar (2026-10-10): same structure and behaviour as SolaHR's —
+/* ==== Solavel top bar (2026-10-10): same structure and behaviour as SolaStaff's —
    organization pill + search on the start side; quick add, notifications,
    language, theme and the account menu (portal card, other apps, sign out) on
-   the end side — in SolaStock's own colours (dark ink + amber). ==== */
+   the end side — in SolaInv's own colours (dark ink + amber). ==== */
 .ss-topbar {
   position: relative; z-index: 30; flex: none; height: 60px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -2285,7 +2285,7 @@ button.ss-org-pill:hover, .ss-org-pill[aria-expanded='true'] { border-color: var
 .ss-skip-link:focus { top: 10px; }
 #solastock-main-content:focus { outline: none; }
 
-/* Sidebar drawer (below 1025px, like SolaHR): opened from the top-bar menu button. */
+/* Sidebar drawer (below 1025px, like SolaStaff): opened from the top-bar menu button. */
 .ss-burger { display: none; }
 .ss-drawer-close {
   margin-inline-start: auto; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent;

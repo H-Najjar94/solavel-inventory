@@ -1,4 +1,4 @@
-/* SolaStock — shared shell components */
+/* SolaInv — shared shell components */
 const { useState, useEffect, useRef } = React;
 
 const NAV = [
@@ -31,7 +31,7 @@ function Sidebar({ route, go, collapsed, setCollapsed, mobileOpen, setMobileOpen
           </svg>
         </div>
         <div className="side-brand-text">
-          <b>SolaStock</b>
+          <b>SolaInv</b>
           <span>Inventory Command</span>
         </div>
       </div>

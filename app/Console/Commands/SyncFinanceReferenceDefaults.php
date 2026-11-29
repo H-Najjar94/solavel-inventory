@@ -10,7 +10,7 @@ final class SyncFinanceReferenceDefaults extends Command
 {
     protected $signature = 'inventory:sync-finance-reference-defaults {database} {organization} {--apply}';
 
-    protected $description = 'Dry-run or add shared starter categories and canonical Finance references to one SolaStock organization';
+    protected $description = 'Dry-run or add shared starter categories and canonical Finance references to one SolaInv organization';
 
     public function handle(TenantManager $tenants, FinanceReferenceDefaultsService $service): int
     {

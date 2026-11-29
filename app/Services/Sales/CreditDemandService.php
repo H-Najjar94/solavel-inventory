@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\Sales;
 use App\Models\Tenant\{FulfillmentDemandCommand,FulfillmentRequest,SalesOrder};
-use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaStockJournalContract};
+use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaInvJournalContract};
 use App\Services\Purchasing\ReceivingRequestService;
 use App\Services\Stock\{StockReservationService};
 use App\Services\Stock\Support\Decimal;
@@ -16,14 +16,14 @@ final class CreditDemandService {
   $review=array_intersect_key($data,array_flip(['request_uuid','source_revision','credit_note_id','operation_uuid','credit_revision','purpose','hold_fingerprint']));$review['command']='reduce-demand';
   $proof=app(SolaBooksOutboxDeliveryService::class)->authorizeSales($actor,(int)$data['source_invoice_id'],'credit_notes.post',$review);
   foreach(['command'=>'reduce-demand','purpose'=>$data['purpose'],'request_uuid'=>$data['request_uuid'],'request_revision'=>$data['source_revision'],'operation_uuid'=>$data['operation_uuid'],'credit_note_id'=>$data['credit_note_id'],'credit_revision'=>$data['credit_revision']]as$key=>$expected)abort_unless((string)($proof[$key]??'')===(string)$expected,403);
-  abort_unless(SolaStockJournalContract::payloadHash($proof['lines']??[])===SolaStockJournalContract::payloadHash($data['lines']),403);
-  $mapping=app(ReceivingRequestService::class)->mapping();$org=app(OrganizationContext::class)->idOrFail();$immutable=$data;unset($immutable['purpose'],$immutable['hold_fingerprint']);$hash=SolaStockJournalContract::payloadHash($immutable);
+  abort_unless(SolaInvJournalContract::payloadHash($proof['lines']??[])===SolaInvJournalContract::payloadHash($data['lines']),403);
+  $mapping=app(ReceivingRequestService::class)->mapping();$org=app(OrganizationContext::class)->idOrFail();$immutable=$data;unset($immutable['purpose'],$immutable['hold_fingerprint']);$hash=SolaInvJournalContract::payloadHash($immutable);
   return DB::connection('tenant')->transaction(function()use($data,$actor,$proof,$mapping,$org,$hash,$immutable){
    $db=DB::connection('tenant');$invoice=$db->table('invoices')->where('organization_id',$mapping->finance_organization_id)->where('id',$data['source_invoice_id'])->lockForUpdate()->first();abort_unless($invoice,404);
    $credit=$db->table('credit_notes')->where('organization_id',$mapping->finance_organization_id)->where('id',$data['credit_note_id'])->where('invoice_id',$invoice->id)->lockForUpdate()->first();abort_unless($credit,404);
    $intent=$db->table('finance_sales_credit_demands')->where('organization_id',$mapping->finance_organization_id)->where('invoice_id',$invoice->id)->where('credit_note_id',$credit->id)->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();
    abort_unless($intent&&$intent->request_uuid===$data['request_uuid']&&$intent->request_revision===$data['source_revision']&&$intent->credit_revision===$data['credit_revision'],409);
-   $intentPayload=json_decode($intent->payload,true);abort_unless(SolaStockJournalContract::payloadHash($intentPayload['lines']??[])===SolaStockJournalContract::payloadHash($data['lines']),409);
+   $intentPayload=json_decode($intent->payload,true);abort_unless(SolaInvJournalContract::payloadHash($intentPayload['lines']??[])===SolaInvJournalContract::payloadHash($data['lines']),409);
    abort_unless((int)$intent->invoice_journal_id===(int)($proof['invoice_journal_id']??0),409);
    $journal=$db->table('journal_entries')->where('organization_id',$mapping->finance_organization_id)->where('id',$intent->invoice_journal_id)->where('source_type','App\\Models\\Invoice')->where('source_id',$invoice->id)->lockForUpdate()->first();abort_unless($journal&&$journal->status==='posted'&&empty($journal->voided_at)&&empty($journal->deleted_at),409);
    $activeCreditJournal=$db->table('journal_entries')->where('organization_id',$mapping->finance_organization_id)->where('source','NOTE')->where('source_type','App\\Models\\CreditNote')->where('source_id',$credit->id)->where('status','posted')->whereNull('voided_at')->whereNull('deleted_at')->lockForUpdate()->first();
@@ -48,7 +48,7 @@ final class CreditDemandService {
     abort_unless(!FulfillmentDemandCommand::query()->where('organization_id',$org)->where('fulfillment_request_id',$r->id)->where('state','prepared')->exists(),409,__('inventory.sales_handoff.credit_demand_pending'));
     $seen=[];$r->load('lines');foreach($data['lines']as$line){$source=$r->lines->firstWhere('source_line_id',(string)$line['source_invoice_line_id']);abort_unless($source&&!isset($seen[$source->id]),422);$seen[$source->id]=true;$remaining=Decimal::sub(Decimal::sub($source->requested_qty,$source->fulfilled_qty),(string)($source->cancelled_qty??'0'));abort_unless(!Decimal::gt((string)$line['unfulfilled_quantity'],$remaining),409);}
     if($mode===self::REDUCE&&$order&&collect($data['lines'])->contains(fn($line)=>Decimal::gt((string)$line['unfulfilled_quantity'],'0'))){$order->load('lines');$reductions=[];foreach($data['lines']as$line){$source=$r->lines->firstWhere('source_line_id',(string)$line['source_invoice_line_id']);$native=$order->lines->firstWhere('id',$source->sales_order_line_id);abort_unless($native,409);$raw=Decimal::mul((string)$line['unfulfilled_quantity'],(string)($native->unit_conversion_factor?:'1'));if(Decimal::cmp(Decimal::qty($raw),$raw)!==0)throw \Illuminate\Validation\ValidationException::withMessages(['lines'=>__('inventory.sales_handoff.credit_quantity_precision')]);$reductions[$native->id]=$raw;}app(StockReservationService::class)->validateExcessReleaseForSalesOrder($order,$reductions,$scope);}
-    $fingerprint=SolaStockJournalContract::payloadHash(['organization_mapping_uuid'=>$mapping->mapping_uuid,'request_id'=>$r->id,'operation_uuid'=>$data['operation_uuid'],'payload_hash'=>$hash]);
+    $fingerprint=SolaInvJournalContract::payloadHash(['organization_mapping_uuid'=>$mapping->mapping_uuid,'request_id'=>$r->id,'operation_uuid'=>$data['operation_uuid'],'payload_hash'=>$hash]);
     $c=FulfillmentDemandCommand::create(['organization_id'=>$org,'organization_mapping_uuid'=>$mapping->mapping_uuid,'operation_uuid'=>$data['operation_uuid'],'fulfillment_request_id'=>$r->id,'source_invoice_id'=>$invoice->id,'credit_note_id'=>$credit->id,'actor_id'=>$actor,'credit_revision'=>$data['credit_revision'],'payload_hash'=>$hash,'hold_fingerprint'=>$fingerprint,'payload'=>$mode===self::ACKNOWLEDGE?$immutable+['demand_mode'=>self::ACKNOWLEDGE]:$immutable,'state'=>'prepared']);return$this->result($c,$r,$scope);
    }
    abort_unless($c,404);abort_unless(($proof['hold_fingerprint']??null)===$c->hold_fingerprint&&($data['hold_fingerprint']??null)===$c->hold_fingerprint,403);

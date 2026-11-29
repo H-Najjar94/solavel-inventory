@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ReportLegacyUnitConversion extends Command
 {
-    protected $signature = 'returns:report-legacy-unit-conversion {--organization= : Exact SolaStock organization id}';
+    protected $signature = 'returns:report-legacy-unit-conversion {--organization= : Exact SolaInv organization id}';
 
     protected $description = 'Read-only: shipment lines with a v1/invalid unit-conversion snapshot and whether a CUSTOMER return can post. Supplier returns against older receipts and cash-sale returns remain unsupported.';
 

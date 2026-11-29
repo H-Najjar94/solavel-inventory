@@ -2,7 +2,7 @@
 namespace App\Services\Sales;
 
 use App\Models\Tenant\{FulfillmentRequest,SalesDocumentOutbox,SalesOrder,SalesOrderLine,Shipment};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +20,7 @@ final class StockBornOrderReuse
             $uuid=(string)($ref['event_uuid']??'');abort_unless($uuid!==''&&!isset($seen[$uuid]),409);$seen[$uuid]=true;
             $event=SalesDocumentOutbox::query()->where('organization_id',$request->organization_id)->where('organization_mapping_uuid',$request->organization_mapping_uuid)
                 ->where('event_uuid',$uuid)->where('event_type','sales.shipment.confirmed')->firstOrFail();
-            abort_unless(hash_equals((string)$event->payload_hash,(string)($ref['payload_hash']??'')) && hash_equals($event->payload_hash,SolaStockJournalContract::payloadHash($event->payload))
+            abort_unless(hash_equals((string)$event->payload_hash,(string)($ref['payload_hash']??'')) && hash_equals($event->payload_hash,SolaInvJournalContract::payloadHash($event->payload))
                 && (int)data_get($event->payload,'shipment.id')===(int)($ref['id']??0)
                 && data_get($event->payload,'shipment.mapping_uuid')===($ref['mapping_uuid']??null)
                 && (int)data_get($event->payload,'shipment.sales_order_id')===(int)$origin['sales_order_id']

@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Tenant\IntegrationOrganizationMapping;
 use App\Services\Integration\ApprovedTransportTargetRegistry;
 use App\Services\Integration\DurableOutboxTransportService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Integration\TransportTargetIsolation;
 use App\Services\Integration\TransportWorkerHeartbeat;
 use App\Services\Purchasing\ReceiptHandoffService;
@@ -58,7 +58,7 @@ final class SuperviseSolaBooksTransport extends Command
                         ->where('central_client_id', $target['client_id'])
                         ->where('central_organization_id', $target['organization_id'])
                         ->where('tenant_database_identity', $target['database'])
-                        ->where('contract_version', SolaStockJournalContract::VERSION)
+                        ->where('contract_version', SolaInvJournalContract::VERSION)
                         ->where('status', 'verified')
                         ->where('activation_state', 'active')
                         ->first();

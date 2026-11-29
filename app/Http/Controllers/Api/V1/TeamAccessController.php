@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Read model for the Team access page: the active organization's members who
- * Central admits to SolaStock, with their SolaStock warehouse scope and custom
+ * Central admits to SolaInv, with their SolaInv warehouse scope and custom
  * role. Editing reuses the existing warehouse-assignment and custom-role
  * endpoints; `editable` is exactly MemberManagement::authorize for this actor.
  */
@@ -63,7 +63,7 @@ class TeamAccessController extends ApiController
             $id = (int) $row->id;
             $decision = $central->decision($id, $orgId, 'inventory');
             if (! ($decision['allowed'] ?? false)) {
-                continue; // not admitted to SolaStock by Central
+                continue; // not admitted to SolaInv by Central
             }
             $isSelf = $id === (int) $actor->id;
             $editable = false;

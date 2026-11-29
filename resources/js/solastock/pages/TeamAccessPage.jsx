@@ -7,7 +7,7 @@ import { useToast } from '../stores/toast.jsx';
 import { Badge, Breadcrumbs, Drawer, EmptyState, Field, Skeleton, SortTh } from '../components/ui.jsx';
 import { t } from '../i18n/index.js';
 
-// Role keys Central can grant for SolaStock, in display order.
+// Role keys Central can grant for SolaInv, in display order.
 const ROLE_ORDER = [
     'inventory_administrator', 'scoped_inventory_manager', 'warehouse_manager', 'warehouse_operator',
     'scoped_inventory_viewer', 'stock_manager', 'warehouse_user',
@@ -148,7 +148,7 @@ export default function TeamAccessPage() {
     const warehouses = data?.warehouses ?? [];
     const customRoles = data?.custom_roles ?? [];
 
-    // Central's "manage in SolaStock" link lands here with ?central_member=.
+    // Central's "manage in SolaInv" link lands here with ?central_member=.
     useEffect(() => {
         if (deepLinkHandled.current || !data) return;
         deepLinkHandled.current = true;

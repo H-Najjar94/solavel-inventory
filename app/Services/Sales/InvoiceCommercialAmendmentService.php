@@ -3,7 +3,7 @@
 namespace App\Services\Sales;
 
 use App\Models\Tenant\{FulfillmentCommand,FulfillmentRequest,InventoryAuditLog};
-use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaStockJournalContract};
+use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaInvJournalContract};
 use App\Services\Purchasing\ReceivingRequestService;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\{DB,Validator};
@@ -60,7 +60,7 @@ final class InvoiceCommercialAmendmentService
                 $original=(array)($proof['original_request']??[]);$stored=(array)$request->source_payload;
                 unset($original['expected_revision'],$stored['expected_revision']);
                 abort_unless($original!==[] && $request->source_status==='posted' && $request->source_revision===($original['source_revision']??null)
-                    && SolaStockJournalContract::canonicalJson($original)===SolaStockJournalContract::canonicalJson($stored),409);
+                    && SolaInvJournalContract::canonicalJson($original)===SolaInvJournalContract::canonicalJson($stored),409);
                 if($demand)$this->assertUnacceptedDemand($request,$stored);
                 $this->samePhysical($stored,(array)($proof['proposed_request']??[]),$quantity);
                 $snapshot=$this->physical($request,$scope);
@@ -68,7 +68,7 @@ final class InvoiceCommercialAmendmentService
                 $command=FulfillmentCommand::create(['organization_id'=>$request->organization_id,'operation_uuid'=>$input['operation_uuid'],
                     'fulfillment_request_id'=>$request->id,'source_invoice_id'=>$invoice->id,'actor_id'=>$actor,'payload_hash'=>$intent->source_hash,
                     'payload'=>['kind'=>$kind,'protocol_version'=>$input['version'],'amendment_mode'=>$mode,'original_request'=>$stored,'proposed_request'=>$proof['proposed_request'],'physical'=>$snapshot,
-                        'hold_fingerprint'=>hash('sha256',SolaStockJournalContract::canonicalJson($snapshot)),...($accepted?['accepted_plan'=>$acceptedPlan]:[])],'status'=>'prepared']);
+                        'hold_fingerprint'=>hash('sha256',SolaInvJournalContract::canonicalJson($snapshot)),...($accepted?['accepted_plan'=>$acceptedPlan]:[])],'status'=>'prepared']);
                 $this->audit($request,$command,'sales.invoice_amendment_prepared',null,$command->payload);
                 return $this->result($command);
             }
@@ -86,7 +86,7 @@ final class InvoiceCommercialAmendmentService
             abort_unless($command && in_array($workflow['state'],['finance_posted','stock_committed','completed'],true),409);
             if($command->status==='committed')return $this->result($command);
             abort_unless($command->status==='prepared' && (int)($workflow['execution']['replacement_journal_id']??0)>0
-                && hash_equals((string)$command->payload['hold_fingerprint'],hash('sha256',SolaStockJournalContract::canonicalJson($this->physical($request,$scope)))),409);
+                && hash_equals((string)$command->payload['hold_fingerprint'],hash('sha256',SolaInvJournalContract::canonicalJson($this->physical($request,$scope)))),409);
             $target=(array)($proof['replacement_request']??[]);
             if($demand)$this->assertUnacceptedDemand($request,$command->payload['original_request']);
             $this->samePhysical($command->payload['original_request'],$target,$quantity);
@@ -136,7 +136,7 @@ final class InvoiceCommercialAmendmentService
             $same=$field==='quantity'?($demand?is_numeric($b[$id][$field])&&Decimal::gt((string)$b[$id][$field],'0')&&bccomp((string)$b[$id][$field],Decimal::qty((string)$b[$id][$field]),8)===0:bccomp((string)$line[$field],(string)$b[$id][$field],8)===0):(string)$line[$field]===(string)$b[$id][$field];
             abort_unless($same,409,__('inventory.sales_handoff.invoice_amendment_physical'));
         }
-        foreach(['origin_order','commercial_source']as$field)abort_unless(SolaStockJournalContract::canonicalJson($before[$field]??[])===SolaStockJournalContract::canonicalJson($after[$field]??[]),409);
+        foreach(['origin_order','commercial_source']as$field)abort_unless(SolaInvJournalContract::canonicalJson($before[$field]??[])===SolaInvJournalContract::canonicalJson($after[$field]??[]),409);
     }
 
     private function sameCommercial(array $proposal,array $actual,bool $demand=false): void

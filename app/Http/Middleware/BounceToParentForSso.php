@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * If a user reaches SolaStock without a session and no handoff is in flight,
+ * If a user reaches SolaInv without a session and no handoff is in flight,
  * bounce them to the central app's /sso/inventory?to=<this-url>. The central app
  * mints a handoff token (after /login if needed) and redirects back here with
  * ?handoff=… which AuthenticateFromInventoryHandoff consumes.

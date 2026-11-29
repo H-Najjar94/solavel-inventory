@@ -85,7 +85,7 @@ class SyncEventsController extends ApiController
 
         // Absolute UTC, always. The previous code coerced central's UTC instants
         // into Asia/Amman wall clock before writing them to a UTC column, which put
-        // every live SolaStock row three hours in the FUTURE. See EntitlementClock.
+        // every live SolaInv row three hours in the FUTURE. See EntitlementClock.
         $syncedAt = EntitlementClock::parse($payload['computed_at'] ?? null) ?? EntitlementClock::now();
 
         $metadata = array_intersect_key($payload, array_flip([
@@ -107,7 +107,7 @@ class SyncEventsController extends ApiController
         }
 
         // PRIMARY ordering key. Central is expected to send a monotonic `revision`,
-        // but the pushers have not all shipped it yet — and SolaStock cannot wait,
+        // but the pushers have not all shipped it yet — and SolaInv cannot wait,
         // because its stored rows are future-dated: a corrected UTC snapshot looks
         // "older" than them and would be rejected FOREVER, freezing the tenant.
         //

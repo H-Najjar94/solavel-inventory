@@ -9,7 +9,7 @@ use App\Tenancy\OrganizationContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Read-only SolaCount customer-item identity for a SolaStock customer. */
+/** Read-only SolaCount customer-item identity for a SolaInv customer. */
 class CustomerItemIdentityController extends ApiController
 {
     public function index(Request $request, Customer $customer, CustomerItemIdentityReader $reader): JsonResponse

@@ -143,7 +143,7 @@ final class ScheduledReportLocaleTest extends TestCase
             $this->runner->run($this->schedule($locale));
             $this->assertSame('en', $this->reports->locale);
             $this->assertSame('en', $this->mail->messages[0]->locale);
-            $this->assertStringStartsWith('SolaStock scheduled report: ', $this->mail->messages[0]->subject);
+            $this->assertStringStartsWith('SolaInv scheduled report: ', $this->mail->messages[0]->subject);
             $this->assertSame('ar', app()->getLocale());
         }
     }

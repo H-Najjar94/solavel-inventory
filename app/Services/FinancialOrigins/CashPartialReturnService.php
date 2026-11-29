@@ -2,7 +2,7 @@
 namespace App\Services\FinancialOrigins;
 use App\Models\Tenant\{FinancialOriginCommand,FinancialOriginRequest,SalesReturn,Shipment,StockLedger};
 use App\Services\Documents\SalesReturnService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +17,7 @@ final class CashPartialReturnService {
   $request=FinancialOriginRequest::query()->where('organization_id',$org)->where('request_uuid',$command->request_uuid)->where('source_document_type','sales_receipt')->firstOrFail();
   OriginSourceAdmission::stock($request,$actor,'inventory.manage_returns');
   $context=app(OriginPhysicalService::class)->beforeReverse($shipment);abort_unless($context instanceof OriginCashPhysicalReversalContext,409);
-  $admission=CashPartialReturnAdmission::fromNativeSource($shipment,$context);$hash=SolaStockJournalContract::payloadHash($data);
+  $admission=CashPartialReturnAdmission::fromNativeSource($shipment,$context);$hash=SolaInvJournalContract::payloadHash($data);
   return$db->transaction(function()use($db,$org,$actor,$shipment,$data,$admission,$hash){
    $request=$admission->assertSource($shipment);
    $existing=$db->table('stock_cash_partial_returns')->where('organization_id',$org)->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();
@@ -33,7 +33,7 @@ final class CashPartialReturnService {
     $lines[]=$input+['unit_conversion_factor'=>$source->unit_conversion_factor];
    }
    $return=app(SalesReturnService::class)->createDraft(array_filter(['return_number'=>$data['return_number']??null,'notes'=>$data['notes']??null,'shipment_id'=>$shipment->id,'customer_id'=>$shipment->customer_id,'return_date'=>$data['return_date'],'reason'=>$data['reason']],fn($value)=>$value!==null),$lines,$admission);
-   $db->table('stock_cash_partial_returns')->insert(['organization_id'=>$org,'organization_mapping_uuid'=>$request->organization_mapping_uuid,'operation_uuid'=>$data['operation_uuid'],'actor_id'=>$actor,'request_id'=>$request->id,'shipment_id'=>$shipment->id,'sales_return_id'=>$return->id,'payload_hash'=>$hash,'payload'=>SolaStockJournalContract::canonicalJson($data),'state'=>'draft','created_at'=>now(),'updated_at'=>now()]);return$return;
+   $db->table('stock_cash_partial_returns')->insert(['organization_id'=>$org,'organization_mapping_uuid'=>$request->organization_mapping_uuid,'operation_uuid'=>$data['operation_uuid'],'actor_id'=>$actor,'request_id'=>$request->id,'shipment_id'=>$shipment->id,'sales_return_id'=>$return->id,'payload_hash'=>$hash,'payload'=>SolaInvJournalContract::canonicalJson($data),'state'=>'draft','created_at'=>now(),'updated_at'=>now()]);return$return;
   },3);
  }
  public function post(SalesReturn $return,int $actor):SalesReturn {
@@ -44,7 +44,7 @@ final class CashPartialReturnService {
   $admission=CashPartialReturnAdmission::fromNativeSource($shipment,$context);
   return$db->transaction(function()use($db,$org,$return,$operation,$admission){
    $admission->lockAndValidate($return);$saved=$db->table('stock_cash_partial_returns')->where('organization_id',$org)->where('id',$operation->id)->lockForUpdate()->first();
-   abort_unless($saved&&$saved->payload_hash===SolaStockJournalContract::payloadHash(json_decode($saved->payload,true,512,JSON_THROW_ON_ERROR)),409);
+   abort_unless($saved&&$saved->payload_hash===SolaInvJournalContract::payloadHash(json_decode($saved->payload,true,512,JSON_THROW_ON_ERROR)),409);
    $posted=app(SalesReturnService::class)->post($return,$admission);
    // Native sales_return.posted outbox owns Inventory/COGS. No recognition or payment reversal is emitted here.
    $db->table('stock_cash_partial_returns')->where('id',$saved->id)->update(['state'=>'posted','updated_at'=>now()]);return$posted;

@@ -1,4 +1,4 @@
-# SolaStock — Tenant Connection Model & Alignment (Option A)
+# SolaInv — Tenant Connection Model & Alignment (Option A)
 
 **Status:** Option A implemented behind a **DEFAULT-OFF** feature flag. No
 production behaviour change; no `.env`, MySQL users, grants, or tenant data
@@ -6,7 +6,7 @@ changed. Enabling in production is a separate, approved step.
 
 ## Database model (audit-verified)
 
-- SolaStock **shares the SAME per-client tenant databases** as Books/Projects/HR:
+- SolaInv **shares the SAME per-client tenant databases** as Books/Projects/HR:
   `tenant_{clientId}` (e.g. `tenant_000008`). Verified: `stock_ledger`/`items`
   live in the same `tenant_XXXXXX` databases that also hold `journal_entries`,
   `accounts`, `invoices`, `tenant_system`. There are **no** separate
@@ -55,7 +55,7 @@ behind the flag) plus, to enable, the shared derive secret in `.env`.
 
 ## Enabling in production (gated — NOT done here)
 
-1. Add `TENANT_DERIVE_SECRET` to SolaStock `.env`, **equal to** the value
+1. Add `TENANT_DERIVE_SECRET` to SolaInv `.env`, **equal to** the value
    Books/Projects/HR use (a secret addition — not a user/grant change).
 2. Set `INVENTORY_USE_DERIVED_TENANT_DB_USER=true` in a low-traffic window;
    `php artisan config:clear`.

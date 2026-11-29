@@ -1,4 +1,4 @@
-# SolaStock — product roadmap & screen-by-screen plan
+# SolaInv — product roadmap & screen-by-screen plan
 
 Written as PM + inventory/accounting + UX + senior Laravel/React. Audit date
 2026-06-14. This is the product spec, not a backend checklist. It is honest about
@@ -241,7 +241,7 @@ These are **front-end-only and additive** — zero risk to ledger/FIFO/tenancy.
 ## 3. Sidebar / menu structure
 
 ```
-SolaStock
+SolaInv
 ├── Dashboard
 ├── Catalog
 │   ├── Items
@@ -388,7 +388,7 @@ consumed which layers.**
 
 ---
 
-**Bottom line:** SolaStock has a strong engine and a thin product skin. Phase 1
+**Bottom line:** SolaInv has a strong engine and a thin product skin. Phase 1
 turns the most valuable hidden data (inventory value + FIFO layers + movement
 truth) into a genuinely good, drawer-based, visual experience — read-only and
 safe — and stands up the design-system primitives (drawer/card/badge) everything

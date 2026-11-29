@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-final class SolaStockJournalContractBuilder
+final class SolaInvJournalContractBuilder
 {
     public function __construct(private readonly AccountingJournalBuilder $journals) {}
 
@@ -48,7 +48,7 @@ final class SolaStockJournalContractBuilder
             ->where('central_client_id', (int) $meta['client_id'])
             ->where('central_organization_id', (int) $meta['central_organization_id'])
             ->where('tenant_database_identity', (string) DB::connection('tenant')->getDatabaseName())
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->whereIn('status', ['verified_hold', 'verified'])
             ->whereIn('activation_state', ['maintenance_hold', 'active'])
             ->first();
@@ -90,7 +90,7 @@ final class SolaStockJournalContractBuilder
             $originalMetadata = $originalJournal ? json_decode((string)$originalJournal->metadata, true) : null;
             $finance = FinanceMoneyPrecision::reversalContract($finance,
                 is_array($originalMetadata) ? ($originalMetadata['contract'] ?? null) : null,
-                SolaStockJournalContract::VERSION);
+                SolaInvJournalContract::VERSION);
         }
         $transaction = $eventPayload['currency'] ?? null;
         if (! is_array($transaction) || empty($transaction['code'])) {
@@ -213,7 +213,7 @@ final class SolaStockJournalContractBuilder
             'finance_organization_id' => (int) $setting->solabooks_organization_id,
             'external_source_key' => (string) $event->idempotency_key,
             'event_type' => (string) $event->event_type,
-            'contract_version' => SolaStockJournalContract::VERSION,
+            'contract_version' => SolaInvJournalContract::VERSION,
             'identity' => [
                 'central_client_id' => (int) $meta['client_id'],
                 'central_organization_id' => (int) $meta['central_organization_id'],

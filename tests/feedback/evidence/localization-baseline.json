@@ -76,7 +76,7 @@
       "unchangedFromServingBase": true
     },
     {
-      "file": "app/Services/Integration/SolaStockJournalContractBuilder.php",
+      "file": "app/Services/Integration/SolaInvJournalContractBuilder.php",
       "unchangedFromServingBase": true
     },
     {

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'subject' => 'Rapport SolaStock planifié : :report',
+    'subject' => 'Rapport SolaInv planifié : :report',
     'rows' => 'Lignes',
     'summary' => 'Résumé',
 ];

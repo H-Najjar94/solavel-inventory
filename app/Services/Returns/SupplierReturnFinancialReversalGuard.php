@@ -27,7 +27,7 @@ final class SupplierReturnFinancialReversalGuard
   $source=$db->table('finance_supplier_returns')->where('organization_id',$org)->where('organization_mapping_uuid',$mapping->mapping_uuid)->where('id',$hint->id)->lockForUpdate()->first();
   if(!$bill||!$note||!$source||$source->bill_id!=$bill->id||$source->debit_note_id!=$note->id||$note->bill_id!=$bill->id||$note->status!=='void'||($source->bridge_journal_id?($source->reviewed_bill_journal_id??null):$source->bill_journal_id)!=$bill->journal_entry_id)$this->review();
   $payload=json_decode($source->payload,true,512,JSON_THROW_ON_ERROR);$original=$payload['return']??[];
-  if(!hash_equals($source->source_hash,hash('sha256',\App\Services\Integration\SolaStockJournalContract::canonicalJson($payload)))||($original['document_uuid']??null)!==$return->return_uuid||(int)($original['receipt_id']??0)!==(int)$return->goods_receipt_id)$this->review();
+  if(!hash_equals($source->source_hash,hash('sha256',\App\Services\Integration\SolaInvJournalContract::canonicalJson($payload)))||($original['document_uuid']??null)!==$return->return_uuid||(int)($original['receipt_id']??0)!==(int)$return->goods_receipt_id)$this->review();
   foreach(['central_client_id','central_organization_id','finance_organization_id','solastock_organization_id'] as $field){$claim=$field==='solastock_organization_id'?'inventory_organization_id':$field;if((int)($payload['identity'][$claim]??0)!==(int)$mapping->$field)$this->review();}
   if(($payload['identity']['organization_mapping_uuid']??null)!==$mapping->mapping_uuid||!$db->table('integration_document_lifecycle_mappings')->where('organization_mapping_uuid',$mapping->mapping_uuid)->where('mapping_uuid',$source->return_mapping_uuid)->where('source_document_type','supplier_return')->where('source_document_id',(string)$return->id)->where('solastock_organization_id',$return->organization_id)->where('finance_organization_id',$org)->exists())$this->review();
   $active=fn($q)=>$q->where('status','posted')->whereNotNull('posted_at')->whereNull('voided_at')->whereNull('deleted_at');
@@ -65,7 +65,7 @@ final class SupplierReturnFinancialReversalGuard
   if(!$receipt||$receipt->state==='reversed'||($receipt->bill_id&&(int)$receipt->bill_id!==(int)$source->bill_id))$this->review();
   if($db->table('finance_supplier_return_credit_allocations')->where('organization_id',$org)->where('supplier_return_id',$source->id)->exists())$this->review();
   $payload=json_decode($source->payload,true,512,JSON_THROW_ON_ERROR);$facts=$payload['return']??[];
-  if(!hash_equals($source->source_hash,hash('sha256',\App\Services\Integration\SolaStockJournalContract::canonicalJson($payload)))
+  if(!hash_equals($source->source_hash,hash('sha256',\App\Services\Integration\SolaInvJournalContract::canonicalJson($payload)))
     ||($facts['document_uuid']??null)!==$return->return_uuid||(int)($facts['receipt_id']??0)!==(int)$return->goods_receipt_id)$this->review();
   foreach(['central_client_id','central_organization_id','finance_organization_id','solastock_organization_id']as$field){$claim=$field==='solastock_organization_id'?'inventory_organization_id':$field;if((int)($payload['identity'][$claim]??0)!==(int)$mapping->$field)$this->review();}
   if(($payload['identity']['organization_mapping_uuid']??null)!==$mapping->mapping_uuid)$this->review();

@@ -25,8 +25,8 @@ class MemberManagement
     {
         abort_unless(app(OrganizationContext::class)->idOrFail() === $centralOrg, 403);
         abort_if($actor->id === $target->id, 403);
-        // Owner and SolaStock Administrator hold full app authority decided by
-        // Central; nobody edits their SolaStock access from inside SolaStock.
+        // Owner and SolaInv Administrator hold full app authority decided by
+        // Central; nobody edits their SolaInv access from inside SolaInv.
         abort_if(AppAuthority::full(app(CentralAppAccess::class)->decision((int) $target->id, $centralOrg, 'inventory')), 403);
         $allowed = app(WarehouseAccessService::class)->allowedIds((int) $actor->id);
         if ($allowed !== null) {

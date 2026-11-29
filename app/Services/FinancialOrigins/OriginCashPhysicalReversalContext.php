@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\FinancialOrigins;
 use App\Models\Tenant\{FinancialOriginCommand,FinancialOriginOutbox,FinancialOriginRequest,IntegrationOrganizationMapping};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
 /** Cash source facts are independently locked locally; the remote actor-zero proof grants no warehouse authority. */
@@ -39,7 +39,7 @@ final readonly class OriginCashPhysicalReversalContext
    ->where('event_type','financial-origin.shipment.confirmed')->where('physical_mapping_uuid',$f['physical_mapping_uuid'])
    ->where('physical_document_id',$f['physical_document_id'])->where('state','reviewed')->first();
   abort_unless($accepted,409);$acceptedPayload=json_decode($accepted->payload,true,512,JSON_THROW_ON_ERROR);
-   abort_unless(hash_equals($accepted->source_hash,SolaStockJournalContract::payloadHash($acceptedPayload)),409);
+   abort_unless(hash_equals($accepted->source_hash,SolaInvJournalContract::payloadHash($acceptedPayload)),409);
   $positions=$db->table('finance_document_positions')->where('organization_id',$finance)->where('request_uuid',$intent->request_uuid)->orderBy('position_uuid')->lockForUpdate()->get()->keyBy('position_uuid');
   $matches=$db->table('finance_document_matches')->where('organization_id',$finance)->where('request_uuid',$intent->request_uuid)
    ->where('physical_mapping_uuid',$f['physical_mapping_uuid'])->where('physical_document_id',$f['physical_document_id'])->orderBy('operation_uuid')->lockForUpdate()->get();
@@ -49,7 +49,7 @@ final readonly class OriginCashPhysicalReversalContext
   $this->active($journal);$actual=[];
   foreach($matches as $match){
    $position=$positions->get($match->position_uuid);$snapshot=json_decode($match->snapshot,true,512,JSON_THROW_ON_ERROR);
-   abort_unless(SolaStockJournalContract::canonicalJson(data_get($snapshot,'physical'))===SolaStockJournalContract::canonicalJson(data_get($acceptedPayload,'physical')),409);
+   abort_unless(SolaInvJournalContract::canonicalJson(data_get($snapshot,'physical'))===SolaInvJournalContract::canonicalJson(data_get($acceptedPayload,'physical')),409);
    abort_unless($position && $position->source_document_type==='sales_receipt' && (int)$position->source_document_id===(int)$source->id && (int)$position->source_journal_id===(int)$journal->id
     && (int)$position->source_document_line_id===(int)$match->source_document_line_id && in_array($match->state,['settled','reversed'],true),409);
    abort_unless($db->table('sales_receipt_lines')->where('sales_receipt_id',$source->id)->where('id',$match->source_document_line_id)->exists(),409);
@@ -72,9 +72,9 @@ final readonly class OriginCashPhysicalReversalContext
    $actual[]=['operation_uuid'=>$match->operation_uuid,'position_uuid'=>$match->position_uuid,'physical_line_id'=>(int)$match->physical_line_id,
     'match_state'=>$match->state,'recognition_reversal_journal_id'=>$match->reversal_journal_id?(int)$match->reversal_journal_id:null,
     'recognition_journal_id'=>$match->journal_entry_id?(int)$match->journal_entry_id:null,'quantity'=>(string)$match->quantity,'booked_base'=>(string)$match->booked_base,
-    'match_snapshot_hash'=>SolaStockJournalContract::payloadHash($snapshot)];
+    'match_snapshot_hash'=>SolaInvJournalContract::payloadHash($snapshot)];
   }
-  abort_unless($actual!==[] && SolaStockJournalContract::canonicalJson($actual)===SolaStockJournalContract::canonicalJson($p['matches']??[]),409);
+  abort_unless($actual!==[] && SolaInvJournalContract::canonicalJson($actual)===SolaInvJournalContract::canonicalJson($p['matches']??[]),409);
   $mapping=IntegrationOrganizationMapping::query()->where('mapping_uuid',$intent->organization_mapping_uuid)->where('solastock_organization_id',$this->org)->where('finance_organization_id',$finance)->lockForUpdate()->firstOrFail();
   abort_unless($mapping->status==='verified' && $mapping->activation_state==='active' && $mapping->tenant_database_identity===$db->getDatabaseName()
    && (int)$mapping->central_organization_id===$this->org && (int)($p['central_organization_id']??0)===$this->org,409);
@@ -86,7 +86,7 @@ final readonly class OriginCashPhysicalReversalContext
   abort_unless($command->status==='completed' && $command->source_document_type==='sales_receipt' && (int)$command->source_document_id===(int)$source->id
    && (int)$command->source_journal_id===(int)$journal->id,409);
   $event=FinancialOriginOutbox::query()->where('organization_id',$this->org)->where('operation_uuid',$command->operation_uuid)->where('physical_document_id',$f['physical_document_id'])->where('event_type','financial-origin.shipment.confirmed')->firstOrFail();
-  abort_unless($event->payload_hash===SolaStockJournalContract::payloadHash($event->payload),409);
+  abort_unless($event->payload_hash===SolaInvJournalContract::payloadHash($event->payload),409);
   foreach(['mapping_uuid'=>'physical_mapping_uuid','id'=>'physical_document_id','journal_key'=>'physical_journal_key','journal_event_uuid'=>'physical_journal_event_uuid','journal_payload_hash'=>'physical_journal_payload_hash'] as $native=>$input)
    abort_unless((string)data_get($event->payload,'physical.'.$native)===(string)$f[$input],409);
   $shipment=\App\Models\Tenant\Shipment::query()->where('organization_id',$this->org)->whereKey($f['physical_document_id'])->lockForUpdate()->firstOrFail();

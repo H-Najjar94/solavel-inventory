@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * The Solavel portal card and the other Solavel apps the signed-in user may open
  * for the current organization, for the top-bar account menu (same contract as
- * SolaHR's OtherAppsMenu). Access is Central's decision (the same session-access
- * check SolaStock uses for itself), cached briefly per user/org/app so the menu
+ * SolaStaff's OtherAppsMenu). Access is Central's decision (the same session-access
+ * check SolaInv uses for itself), cached briefly per user/org/app so the menu
  * never adds steady load on Central. Display only: every app re-checks on arrival.
  */
 class OtherAppsMenu
@@ -17,8 +17,8 @@ class OtherAppsMenu
     /** slug => [name, logo (under public/), how Central launches it for an organization] */
     private const APPS = [
         'finance' => ['name' => 'SolaCount', 'logo' => 'imgs/apps/solacount.svg', 'path' => '/sso/finance/redirect'],
-        'projects' => ['name' => 'SolaProjects', 'logo' => 'imgs/apps/solaprojects.svg', 'path' => '/sso/projects/redirect'],
-        'hr' => ['name' => 'SolaHR', 'logo' => 'imgs/apps/solahr.svg', 'path' => '/sso/hr/redirect'],
+        'projects' => ['name' => 'SolaProj', 'logo' => 'imgs/apps/solaprojects.svg', 'path' => '/sso/projects/redirect'],
+        'hr' => ['name' => 'SolaStaff', 'logo' => 'imgs/apps/solahr.svg', 'path' => '/sso/hr/redirect'],
     ];
 
     public function __construct(private readonly CentralAppAccess $access)

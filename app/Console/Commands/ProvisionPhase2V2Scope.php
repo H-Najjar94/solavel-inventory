@@ -15,7 +15,7 @@ final class ProvisionPhase2V2Scope extends Command
     protected $signature = 'integration:phase2-provision-v2-scope
         {--organization-mapping= : Validated immutable organization mapping UUID}
         {--tenant-database= : Explicit tenant_XXXXXX database for an operator run}
-        {--solastock-organization= : SolaStock organization ID for the tenant context}
+        {--solastock-organization= : SolaInv organization ID for the tenant context}
         {--confirm-maintenance-hold : Confirm every Phase 0 hold remains active}';
 
     protected $description = 'Provision an idempotent v2 signing scope without enabling delivery';

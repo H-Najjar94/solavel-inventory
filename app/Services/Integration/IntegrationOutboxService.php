@@ -97,9 +97,9 @@ class IntegrationOutboxService
             'mapping_status' => $mappingComplete ? 'complete' : 'incomplete',
             'attempts' => 0,
             'idempotency_key' => $idem,
-            'contract_version' => $postsJournal ? SolaStockJournalContract::VERSION : null,
+            'contract_version' => $postsJournal ? SolaInvJournalContract::VERSION : null,
             'payload_hash' => $postsJournal
-                ? hash('sha256', SolaStockJournalContract::canonicalJson($payload))
+                ? hash('sha256', SolaInvJournalContract::canonicalJson($payload))
                 : null,
             'workflow_key' => $eventType,
             'ordering_key' => $aggregateType.':'.(int) $document->id,
@@ -112,7 +112,7 @@ class IntegrationOutboxService
             // Pure local contract construction: no delivery or accounting write.
             // An unrepresentable currency amount rolls back the surrounding
             // document/physical movement transaction instead of stranding it.
-            app(SolaStockJournalContractBuilder::class)->build($event);
+            app(SolaInvJournalContractBuilder::class)->build($event);
         }
 
         return $event;
@@ -181,7 +181,7 @@ class IntegrationOutboxService
         $mapping = IntegrationOrganizationMapping::query()
             ->where('solastock_organization_id', $orgId)
             ->where('tenant_database_identity', $database)
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->where('status', 'verified')->where('activation_state', 'active')
             ->first();
         $baseline = $mapping ? $this->activationBaseline($mapping) : null;
@@ -195,7 +195,7 @@ class IntegrationOutboxService
             ->where('organization_id', $orgId)
             ->where('integration', IntegrationEvents::INTEGRATION)
             ->where('status', 'pending')
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->where('occurred_at', '>=', $baseline)
             ->where('id', '>', $cursor)
             ->orderBy('id')->limit($limit)->pluck('id');
@@ -242,7 +242,7 @@ class IntegrationOutboxService
             try {
                 // Local only: proves the account roles, catalog identities,
                 // currency and document mapping exist before it becomes claimable.
-                app(SolaStockJournalContractBuilder::class)->build($event);
+                app(SolaInvJournalContractBuilder::class)->build($event);
             } catch (\Throwable) {
                 return false;
             }

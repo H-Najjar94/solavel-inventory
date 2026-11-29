@@ -15,7 +15,7 @@ final class PreviewPhase3Workflow extends Command
 {
     protected $signature = 'integration:workflow-preview
         {--database= : Explicit tenant_XXXXXX database}
-        {--organization= : SolaStock central organization ID}
+        {--organization= : SolaInv central organization ID}
         {--document-type= : Stable lifecycle document type}
         {--document-id= : Tenant-local source document ID}
         {--landed-cost-total= : Read-only landed-cost amount}

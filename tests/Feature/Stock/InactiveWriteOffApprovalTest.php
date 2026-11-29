@@ -23,7 +23,7 @@ use Tests\Traits\TenantAware;
 /**
  * Q12.6 (owner decision 2026-10-18, agent G6): a reduction / write-off of an INACTIVE item's existing stock goes
  * only through draft -> second-person approval -> post, needs inventory.adjustments.write_off_inactive (owner /
- * SolaStock Administrator by default), warns, never goes negative or hides an existing negative, and is audited.
+ * SolaInv Administrator by default), warns, never goes negative or hides an existing negative, and is audited.
  * Direct service callers (no route middleware) are held to the same rule at the ledger.
  */
 class InactiveWriteOffApprovalTest extends TestCase

@@ -13,7 +13,7 @@ use App\Services\Integration\DurableOutboxTransportService;
 use App\Services\Integration\ExternalRequestSignature;
 use App\Services\Integration\IntegrationReconciliationService;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -89,7 +89,7 @@ class SolaBooksDeliveryTest extends TestCase
                     'signing_key_id' => 'test-signing-key',
                     'signing_secret_encrypted' => Crypt::encryptString('test-signing-secret'),
                     'signing_protocol_version' => ExternalRequestSignature::VERSION,
-                    'contract_version' => SolaStockJournalContract::VERSION,
+                    'contract_version' => SolaInvJournalContract::VERSION,
                     'finance_currency_contract' => [
                         'base_currency_code' => 'JOD',
                         'enabled_currency_codes' => ['JOD', 'USD', 'EUR', 'GBP', 'AED', 'SAR'],
@@ -110,7 +110,7 @@ class SolaBooksDeliveryTest extends TestCase
                 'central_client_id' => 7,
                 'central_organization_id' => TenantTestManager::ORG_A,
                 'finance_organization_id' => 14,
-                'contract_version' => SolaStockJournalContract::VERSION,
+                'contract_version' => SolaInvJournalContract::VERSION,
                 'status' => 'verified',
                 'activation_state' => 'active',
                 'base_currency_code' => 'JOD',
@@ -272,7 +272,7 @@ class SolaBooksDeliveryTest extends TestCase
                 $input->idempotency_key,
                 'adjustment.posted',
                 ExternalRequestSignature::VERSION,
-                SolaStockJournalContract::VERSION,
+                SolaInvJournalContract::VERSION,
                 '7',
                 (string) TenantTestManager::ORG_A,
                 (string) IntegrationOrganizationMapping::query()
@@ -501,10 +501,10 @@ class SolaBooksDeliveryTest extends TestCase
         $setting->update(['meta' => $meta]);
         $event->update([
             'status' => 'ready',
-            'contract_version' => SolaStockJournalContract::VERSION,
+            'contract_version' => SolaInvJournalContract::VERSION,
             'payload_hash' => hash(
                 'sha256',
-                SolaStockJournalContract::canonicalJson((array) $event->payload)
+                SolaInvJournalContract::canonicalJson((array) $event->payload)
             ),
             'workflow_key' => 'adjustment.posted',
             'ordering_key' => 'StockAdjustment:'.$event->aggregate_id,

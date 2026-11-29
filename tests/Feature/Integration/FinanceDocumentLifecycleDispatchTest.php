@@ -19,7 +19,7 @@ use Tests\Traits\TenantAware;
 
 /**
  * Database-backed: a SolaCount-only accountant completes and reverses a linked bill that a
- * SolaStock-authorized reviewer reserved. Effects happen once, are attributed to the accountant,
+ * SolaInv-authorized reviewer reserved. Effects happen once, are attributed to the accountant,
  * and nothing outside the closed follow-through scope opens.
  */
 final class FinanceDocumentLifecycleDispatchTest extends TestCase
@@ -90,7 +90,7 @@ final class FinanceDocumentLifecycleDispatchTest extends TestCase
         $commercial = \Mockery::mock(InventoryCommercialEntitlementService::class);
         $commercial->shouldReceive('checkPermission', 'checkFeature')->andReturn(['allowed' => true, 'reason_code' => null]);
         $this->app->instance(InventoryCommercialEntitlementService::class, $commercial);
-        // The reviewer with SolaStock authority reserved 6 of 10 for bill 9001 before the accountant acts.
+        // The reviewer with SolaInv authority reserved 6 of 10 for bill 9001 before the accountant acts.
         \Illuminate\Support\Facades\Auth::forgetUser();
         app(FinancialLineAllocationService::class)->reserve($this->payload(9001, 11, '1.2', '6', '6', '5', '30', '2', '1', '27'));
     }

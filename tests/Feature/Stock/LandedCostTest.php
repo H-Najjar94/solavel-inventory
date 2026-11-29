@@ -29,7 +29,7 @@ use Tests\TestCase;
 use Tests\Traits\TenantAware;
 
 /**
- * Standalone SolaStock landed costs: allocation math, FIFO/AVG revaluation of
+ * Standalone SolaInv landed costs: allocation math, FIFO/AVG revaluation of
  * the on-hand share, the consumed share through the cost-adjustment disposition
  * rules, truthful refusals, exact reversal, and no Finance event.
  */

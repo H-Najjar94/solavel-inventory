@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * PAID-THROUGH ACCESS — SolaStock.
+ * PAID-THROUGH ACCESS — SolaInv.
  *
  * The rule: a customer keeps what they paid for until `access_until`, however old
  * the local entitlement copy becomes. Snapshot age is infrastructure health and
@@ -36,7 +36,7 @@ use Tests\TestCase;
  * this file is therefore wildly "expired" under the old model. If any code path can
  * still deny on age, these tests fail.
  *
- * Like the other SolaStock entitlement tests, this runs against the reserved MySQL
+ * Like the other SolaInv entitlement tests, this runs against the reserved MySQL
  * test tenant (TenancySafetyGuard forbids a ':memory:' tenant connection), writing
  * and deleting only its own snapshot rows. DML only — no DDL.
  */
@@ -251,7 +251,7 @@ class PaidThroughAccessTest extends TestCase
     #[Test]
     public function explicit_de_entitlement_still_denies_regardless_of_paid_through(): void
     {
-        // The pre-existing SolaStock enforcement signals — kept, because an
+        // The pre-existing SolaInv enforcement signals — kept, because an
         // enforcement signal we stop reading is an enforcement signal we have lost.
         $this->freeze('2026-08-01 09:00:00');
 
@@ -553,7 +553,7 @@ class PaidThroughAccessTest extends TestCase
     }
 
     /**
-     * The SolaStock project slice, as central now publishes it.
+     * The SolaInv project slice, as central now publishes it.
      *
      * @param  array<string,bool>|null  $flags
      */

@@ -407,7 +407,7 @@ export default function GuidedConnectionAssistant({
             <p>{exact ? tr('integration.focus.sameExplanation') : tr('integration.focus.draftOnly')}</p>
             <div className="focus-record-pair">
                 <div><span>{tr('integration.businessStatus.solabooks')}</span><strong><bdi>{row.solabooks?.name || '—'}</bdi></strong><small><bdi>{row.solabooks?.sku || row.solabooks?.code || '—'}</bdi></small></div>
-                {row.solastock && <div><span>SolaStock</span><strong><bdi>{row.solastock.name}</bdi></strong><small><bdi>{row.solastock.sku || row.solastock.code || '—'}</bdi></small></div>}
+                {row.solastock && <div><span>SolaInv</span><strong><bdi>{row.solastock.name}</bdi></strong><small><bdi>{row.solastock.sku || row.solastock.code || '—'}</bdi></small></div>}
             </div>
             {exact && <p className="focus-system-note">✓ {tr('integration.assistant.identicalNameSku')}</p>}
             <div className="focus-choices" role="group" aria-label={tr('integration.focus.availableChoices')}>
@@ -771,7 +771,7 @@ export default function GuidedConnectionAssistant({
                     <div className="focus-list-columns" aria-hidden="true"><span>{tr('integration.focus.comparisonColumn')}</span><span>{tr('integration.focus.decisionColumn')}</span></div>
                     {section === 'items' && itemRows.length > 10 && <div className="focus-item-catalog-summary" aria-label={tr('integration.focus.itemCatalogSummary')}>
                         <div><span>{tr('integration.businessStatus.solabooks')}</span><strong><bdi>{itemCounts.solabooks}</bdi></strong></div>
-                        <div><span>SolaStock</span><strong><bdi>{itemCounts.solastock}</bdi></strong></div>
+                        <div><span>SolaInv</span><strong><bdi>{itemCounts.solastock}</bdi></strong></div>
                         <div><span>{tr('integration.focus.itemsInBoth')}</span><strong><bdi>{itemCounts.both}</bdi></strong></div>
                         <div><span>{tr('integration.focus.itemsBooksOnly')}</span><strong><bdi>{itemCounts.solabooksOnly}</bdi></strong></div>
                         <div><span>{tr('integration.focus.itemsStockOnly')}</span><strong><bdi>{itemCounts.solastockOnly}</bdi></strong></div>
@@ -831,7 +831,7 @@ export default function GuidedConnectionAssistant({
             })()}
             <div className="focus-count-list">
                 <div className="focus-count-columns" aria-hidden="true">
-                    <span>{tr('integration.focus.countItem')}</span><span className="is-primary">{tr('integration.focus.quantityToConfirm')}</span><span>SolaStock</span><span>{tr('integration.businessStatus.solabooks')}</span>
+                    <span>{tr('integration.focus.countItem')}</span><span className="is-primary">{tr('integration.focus.quantityToConfirm')}</span><span>SolaInv</span><span>{tr('integration.businessStatus.solabooks')}</span>
                 </div>
                 {physicalRows.map((row) => {
                 const savedQuantity = confirmedDecisions.get(row.fingerprint)?.safe_details?.physical_quantity ?? '';
@@ -849,7 +849,7 @@ export default function GuidedConnectionAssistant({
                         </span>}
                     </label>
                     <div className="focus-count-system is-stock">
-                        <small className="focus-count-mobile-label">SolaStock</small><strong><bdi>{formatNumber(row.solastock?.quantity, 4)}</bdi></strong>
+                        <small className="focus-count-mobile-label">SolaInv</small><strong><bdi>{formatNumber(row.solastock?.quantity, 4)}</bdi></strong>
                     </div>
                     <div className="focus-count-system is-books">
                         <small className="focus-count-mobile-label">{tr('integration.businessStatus.solabooks')}</small><strong><bdi>{formatNumber(row.solabooks?.quantity, 4)}</bdi></strong>

@@ -40,11 +40,11 @@ class SecureTenantProvisioner
             throw new RuntimeException("Refusing to provision forbidden database '{$db}'.");
         }
         if (DB::connection('tenant')->getDatabaseName() !== $db) {
-            throw new RuntimeException('SolaStock setup must verify the active tenant database.');
+            throw new RuntimeException('SolaInv setup must verify the active tenant database.');
         }
         $audit = app(TenantSchemaAuditService::class)->audit('tenant');
         if (! ($audit['ok'] ?? false)) {
-            throw new RuntimeException('SolaStock schema is not ready; complete the approved SPSB setup in Central. Historical migrations are forbidden during workspace setup.');
+            throw new RuntimeException('SolaInv schema is not ready; complete the approved SPSB setup in Central. Historical migrations are forbidden during workspace setup.');
         }
 
         return ['database' => $db, 'created' => false, 'migrated' => false, 'connection' => 'tenant', 'schema_ready' => true, 'setup_mode' => 'central_spsb'];

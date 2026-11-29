@@ -16,7 +16,7 @@ use App\Models\Tenant\StockLedger;
 use App\Services\Integration\ApprovedFinanceIntegrationEntitlement;
 use App\Services\Integration\FinanceOnboardingReadiness;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\PurchaseCostAdjustmentPlanner;
 use App\Services\Stock\PurchaseCostAdjustmentService;
 use App\Services\Stock\Support\Decimal;
@@ -97,7 +97,7 @@ final class PostedPurchaseSettlementService
             $restoredOrigin=null;
             if (isset($facts['return_inverse_origin'])) {
                 abort_unless(isset($authority['return_inverse_origin'])
-                    && SolaStockJournalContract::canonicalJson($facts['return_inverse_origin'])===SolaStockJournalContract::canonicalJson($authority['return_inverse_origin']),403);
+                    && SolaInvJournalContract::canonicalJson($facts['return_inverse_origin'])===SolaInvJournalContract::canonicalJson($authority['return_inverse_origin']),403);
                 $restoredOrigin=app(\App\Services\Returns\SupplierReturnInverseOriginProof::class)->assertLocked($facts['return_inverse_origin'],$facts,$mapping);
                 abort_unless(($authority['settlement_date']??null)===$facts['settlement_date'],403);
             }
@@ -210,7 +210,7 @@ final class PostedPurchaseSettlementService
                 'base_quantity' => Decimal::round((string) $component['base_quantity'], 8),
                 'posted_base_amount' => Decimal::round((string) $component['posted_base_amount'], 6),
             ], $components);
-            $quoteFingerprint = SolaStockJournalContract::payloadHash([
+            $quoteFingerprint = SolaInvJournalContract::payloadHash([
                 'fingerprint' => $fingerprint, 'purpose' => $purpose, 'components' => $normalize($previous['components']),
                 'exchange_rate' => $rate, 'currency' => $native['currency_code'], 'base_currency' => $native['base_currency_code'],
             ]);
@@ -220,8 +220,8 @@ final class PostedPurchaseSettlementService
                 || ($purpose === 'reverse' && $previous['state'] === 'reversed');
             if ($operation === 'prepare' && ! $transitionComplete) {
                 $current = app(PurchaseCostAdjustmentPlanner::class)->plan($native);
-                abort_unless(hash_equals(SolaStockJournalContract::payloadHash($normalize($previous['components'])),
-                    SolaStockJournalContract::payloadHash($normalize($current['components']))), 409, __('receiving.valuation_changed'));
+                abort_unless(hash_equals(SolaInvJournalContract::payloadHash($normalize($previous['components'])),
+                    SolaInvJournalContract::payloadHash($normalize($current['components']))), 409, __('receiving.valuation_changed'));
                 $hold = $holds->acquire(['settlement_uuid' => $facts['settlement_uuid'], 'purpose' => $purpose,
                     'plan_revision' => (int) ($facts['plan_revision'] ?? 1), 'item_id' => $line->item_id,
                     'warehouse_id' => $receipt->warehouse_id, 'receipt_id' => $receipt->id,

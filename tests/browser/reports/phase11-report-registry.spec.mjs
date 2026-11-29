@@ -41,7 +41,7 @@ test('all registered reports render and every supported export opens with matchi
         expect(csv.headers()['content-type']).toContain('text/csv');
         expect(csv.headers()['content-disposition']).toMatch(new RegExp(`solastock-${report}-\\d{8}-\\d{6}\\.csv`));
         const csvBody = await csv.text();
-        expect(csvBody).toContain(`"SolaStock report","${payload.title}"`);
+        expect(csvBody).toContain(`"SolaInv report","${payload.title}"`);
         expect(csvBody).toContain(payload.columns.join(','));
 
         const excel = await page.request.get(`/inventory/api/v1/reports/${report}/export?format=xlsx`);

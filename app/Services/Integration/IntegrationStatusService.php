@@ -39,7 +39,7 @@ class IntegrationStatusService
         $sharedFinanceOrgId = $organizationMapping?->finance_organization_id;
         $workspaceConnected = $organizationMapping !== null;
         $configuredMode = $settings->mode ?? 'disconnected';
-        // SolaStock and SolaBooks already share the client's tenant database and
+        // SolaInv and SolaBooks already share the client's tenant database and
         // organization registry. Without an outbox API credential that is a real
         // read-only workspace connection, not a disconnected product.
         $mode = ! $workspaceConnected && $settings->exists
@@ -174,7 +174,7 @@ class IntegrationStatusService
             default => 'healthy',
         };
         // Draft setup deliberately precedes immutable operational mapping. Find
-        // it by the tenant-scoped SolaStock organization, otherwise the status
+        // it by the tenant-scoped SolaInv organization, otherwise the status
         // endpoint makes a valid draft disappear until a later-stage mapping is
         // created and incorrectly conflates setup with activation readiness.
         $wizardRun = Schema::connection('tenant')->hasTable('integration_connection_wizard_runs')

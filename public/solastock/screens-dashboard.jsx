@@ -1,4 +1,4 @@
-/* SolaStock — Dashboard screen with real drag-reorder + customize mode */
+/* SolaInv — Dashboard screen with real drag-reorder + customize mode */
 const { useState: dashUseState, useEffect: dashUseEffect, useRef: dashUseRef } = React;
 
 const DEFAULT_LAYOUT = [

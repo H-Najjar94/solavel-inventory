@@ -1,5 +1,5 @@
 /* ============================================================
-   SolaStock — shared component layer
+   SolaInv — shared component layer
    Loaded right after solastock.css. Normalises the shared UI
    (buttons, fields, cards, tables, feedback) on one token set.
    Scope: page content + overlays only, via :where() so the

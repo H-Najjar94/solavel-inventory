@@ -4,7 +4,7 @@ namespace Tests\Unit\Infrastructure;
 
 use PHPUnit\Framework\TestCase;
 
-final class SolaStockFinanceWorkerServiceTest extends TestCase
+final class SolaInvFinanceWorkerServiceTest extends TestCase
 {
     public function test_service_uses_server_owned_allowlist_supervisor_without_a_caller_tenant(): void
     {

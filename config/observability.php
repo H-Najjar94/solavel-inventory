@@ -5,7 +5,7 @@
 | Central observability (system event log) forwarding
 |--------------------------------------------------------------------------
 |
-| SolaStock forwards user-facing events (e.g. SPA navigation page_views) to
+| SolaInv forwards user-facing events (e.g. SPA navigation page_views) to
 | the central system-event-log ingest endpoint, signed with the shared
 | Solavel sync secret — the same HMAC scheme the other apps use
 | (timestamp.workspace.body). All values are optional; when the URL or secret

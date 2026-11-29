@@ -1,4 +1,4 @@
-/* SolaStock — chart primitives (pure SVG, soft & rounded) */
+/* SolaInv — chart primitives (pure SVG, soft & rounded) */
 
 // Catmull-Rom -> cubic bezier smoothing
 function smoothPath(pts) {

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Q12.3 / Q12.6 (owner decisions 2026-10-18): server-side inactive-item policy for SolaStock.
+ * Q12.3 / Q12.6 (owner decisions 2026-10-18): server-side inactive-item policy for SolaInv.
  *
  * Locking contract (shared with ItemDeactivationGuard and StockLedgerService::lockItems): every writer
  * that creates a stock document line / reservation for an item, or re-points a line to another item,

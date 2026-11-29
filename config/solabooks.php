@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 | No integration is implemented yet. This defines the contract surface so the
 | UI can show connection/mapping/sync status and so the future outbox worker has
-| a stable config. Stock stays system-of-record in SolaStock; accounting events
+| a stable config. Stock stays system-of-record in SolaInv; accounting events
 | will be emitted to SolaBooks later (events listed below).
 */
 

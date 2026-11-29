@@ -5,7 +5,7 @@ use App\Models\Tenant\{IntegrationOrganizationMapping,IntegrationOutboxEvent,Sto
 use App\Services\Access\{WarehouseAccessService,CentralAppAccess,InventoryPermissionService};
 use App\Models\User;
 use App\Services\Documents\{GoodsReceiptService,SupplierReturnService};
-use App\Services\Integration\{IntegrationOutboxService,SolaStockJournalContract};
+use App\Services\Integration\{IntegrationOutboxService,SolaInvJournalContract};
 use App\Services\Returns\SupplierReturnFinancialReversalGuard;
 use App\Services\Sales\SupplierReturnDocumentBuilder;
 use Illuminate\Database\Schema\Blueprint;
@@ -73,8 +73,8 @@ final class SupplierReturnFinancialInverseTest extends TestCase
   $event=IntegrationOutboxEvent::create(['organization_id'=>$org,'event_uuid'=>(string)Str::uuid(),'integration'=>'solabooks','event_type'=>'supplier_return.posted','aggregate_type'=>'SupplierReturn','aggregate_id'=>$return->id,'idempotency_key'=>'synthetic-native-return:'.$return->id,'payload'=>[],'status'=>'sent','mapping_status'=>'complete','attempts'=>1,'occurred_at'=>now()]);
   $payload=['identity'=>['central_client_id'=>7,'central_organization_id'=>$org,'finance_organization_id'=>14,'inventory_organization_id'=>$org,'organization_mapping_uuid'=>$mapping->mapping_uuid],'return'=>['document_uuid'=>$return->return_uuid,'receipt_id'=>$receipt->id,'journal_idempotency_key'=>$event->idempotency_key]];
   $db->table('bills')->insert(['id'=>21,'organization_id'=>14,'supplier_id'=>8,'status'=>'posted','journal_entry_id'=>31]);$db->table('debit_notes')->insert(['id'=>22,'organization_id'=>14,'bill_id'=>21,'journal_entry_id'=>34,'status'=>'posted']);
-  foreach([31=>['AP','App\\Models\\Bill',21],32=>['API','Synthetic GRN',1],33=>['API','Synthetic OUT',1],34=>['NOTE','App\\Models\\DebitNote',22]]as$id=>[$source,$type,$sourceId])$db->table('journal_entries')->insert(['id'=>$id,'organization_id'=>14,'source'=>$source,'source_type'=>$type,'source_id'=>$sourceId,'source_key'=>$id===33?'external-api:'.hash('sha256',$event->idempotency_key):'synthetic:'.$id,'status'=>'posted','posted_at'=>now(),'metadata'=>$id===33?json_encode(['contract'=>['version'=>SolaStockJournalContract::VERSION,'currency'=>['money_scale'=>2,'rate_scale'=>8,'rounding_mode'=>'HALF_UP','base_code'=>'JOD']]]):null]);
-  $db->table('finance_supplier_returns')->insert(['id'=>23,'organization_id'=>14,'organization_mapping_uuid'=>$mapping->mapping_uuid,'return_mapping_uuid'=>$life,'stock_return_id'=>$return->id,'bill_id'=>21,'debit_note_id'=>22,'bill_journal_id'=>31,'receipt_journal_id'=>32,'stock_return_journal_id'=>33,'source_hash'=>hash('sha256',SolaStockJournalContract::canonicalJson($payload)),'payload'=>json_encode($payload)]);
+  foreach([31=>['AP','App\\Models\\Bill',21],32=>['API','Synthetic GRN',1],33=>['API','Synthetic OUT',1],34=>['NOTE','App\\Models\\DebitNote',22]]as$id=>[$source,$type,$sourceId])$db->table('journal_entries')->insert(['id'=>$id,'organization_id'=>14,'source'=>$source,'source_type'=>$type,'source_id'=>$sourceId,'source_key'=>$id===33?'external-api:'.hash('sha256',$event->idempotency_key):'synthetic:'.$id,'status'=>'posted','posted_at'=>now(),'metadata'=>$id===33?json_encode(['contract'=>['version'=>SolaInvJournalContract::VERSION,'currency'=>['money_scale'=>2,'rate_scale'=>8,'rounding_mode'=>'HALF_UP','base_code'=>'JOD']]]):null]);
+  $db->table('finance_supplier_returns')->insert(['id'=>23,'organization_id'=>14,'organization_mapping_uuid'=>$mapping->mapping_uuid,'return_mapping_uuid'=>$life,'stock_return_id'=>$return->id,'bill_id'=>21,'debit_note_id'=>22,'bill_journal_id'=>31,'receipt_journal_id'=>32,'stock_return_journal_id'=>33,'source_hash'=>hash('sha256',SolaInvJournalContract::canonicalJson($payload)),'payload'=>json_encode($payload)]);
   $db->table('finance_supplier_return_lines')->insert(['id'=>24,'organization_id'=>14,'supplier_return_id'=>23,'entered_quantity'=>'2','debit_note_line_id'=>26,'actual_out_base'=>'10']);
   $db->table('finance_supplier_return_credit_allocations')->insert(['organization_id'=>14,'debit_note_id'=>22,'supplier_return_id'=>23,'supplier_return_line_id'=>24,'journal_entry_id'=>34,'bill_id'=>21,'bill_journal_id'=>31,'debit_note_line_id'=>26,'quantity'=>'2','actual_out_base'=>'10','state'=>'posted','branch'=>'matched_physical']);
   return compact('db','org','mapping','return','receipt','service');
@@ -161,14 +161,14 @@ final class SupplierReturnFinancialInverseTest extends TestCase
   // accounting key. A hand-written partial lifecycle would fail the real builder.
   $receiptEvent=app(IntegrationOutboxService::class)->record('grn.posted',$receipt,'goods_receipt',$receipt->grn_number,$receipt->receipt_date->format('Y-m-d'));
   $this->assertNotNull($receiptEvent);
-  $this->assertNotEmpty(app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($receiptEvent));
+  $this->assertNotEmpty(app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($receiptEvent));
   // Complete the explicitly synthetic historical OUT projection from the real
   // immutable return ledger and conversion snapshot before committing the fixture.
   $original=IntegrationOutboxEvent::where('event_type','supplier_return.posted')->where('aggregate_id',$return->id)->sole();
   $original->payload=app(\App\Services\Integration\EventPayloadBuilder::class)->build('supplier_return.posted',$return,'supplier_return',$return->return_number,$return->return_date->format('Y-m-d'),true);$original->save();
   \App\Models\Tenant\IntegrationDocumentLifecycleMapping::where('organization_mapping_uuid',$mapping->mapping_uuid)->where('source_document_type','supplier_return')->where('source_document_id',(string)$return->id)->update(['accounting_source_key'=>$original->idempotency_key]);
   app(\App\Services\Integration\WorkflowDocumentMappingService::class)->recordForEvent($original,$return);
-  $this->assertNotEmpty(app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($original));
+  $this->assertNotEmpty(app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($original));
   $this->assertNotNull(app(\App\Services\Purchasing\ReceiptHandoffService::class)->record($receipt));
   config(['services.solabooks.journal_entries_url'=>'https://finance.example.invalid/api/v1/journal-entries']);
   Http::preventStrayRequests();Http::fake(['https://finance.example.invalid/api/v1/purchasing/returns/capabilities'=>function($request)use($mapping,$return,$receipt,$org){

@@ -14,7 +14,7 @@ use Illuminate\Console\Command;
  */
 final class ReportReturnReversalScope extends Command
 {
-    protected $signature = 'returns:report-reversal-scope {--organization=* : Exact SolaStock organization id (repeatable)}';
+    protected $signature = 'returns:report-reversal-scope {--organization=* : Exact SolaInv organization id (repeatable)}';
 
     protected $description = 'Read-only: per organization, is sales_return.reversed in transport_enabled_workflows';
 

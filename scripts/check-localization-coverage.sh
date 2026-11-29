@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 status=0
 
-echo "SolaStock user-facing English scan"
+echo "SolaInv user-facing English scan"
 echo "Root: $root"
 
 # JSX text nodes and common prop literals. This is intentionally conservative:
@@ -15,14 +15,14 @@ echo "Root: $root"
 #   shown to administrators; translating it would make the server command wrong.
 # - ItemsPage.jsx `<th>SKU</th>`: internationally recognized inventory
 #   abbreviation; the underlying identifier and its heading remain exact.
-# - AppShell.jsx `SolaStock`: registered product brand in the sidebar.
+# - AppShell.jsx `SolaInv`: registered product brand in the sidebar.
 if rg -n --glob '*.jsx' --glob '*.js' \
   '<[^>]+>[[:space:]]*[A-Za-z][A-Za-z ,./&+#?()’'"'"'_-]{2,}[[:space:]]*<' \
   "$root/resources/js/solastock/pages" "$root/resources/js/solastock/components" \
   "$root/resources/js/solastock/layouts" "$root/resources/js/solastock/router" "$root/resources/js/solastock/stores" \
   | rg -v 'OnboardingPage\.jsx:.*<code>migrated_at_inv</code>' \
   | rg -v 'ItemsPage\.jsx:.*<th>SKU</th>' \
-  | rg -v 'AppShell\.jsx:.*<span className="side-name">SolaStock</span>'; then
+  | rg -v 'AppShell\.jsx:.*<span className="side-name">SolaInv</span>'; then
   status=1
 fi
 

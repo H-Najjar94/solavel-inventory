@@ -1,4 +1,4 @@
-/* SolaStock — Purchase Orders + Stock Movement */
+/* SolaInv — Purchase Orders + Stock Movement */
 const { useState: oUseState } = React;
 
 function POStatusBadge({ status }) {

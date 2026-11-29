@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Recreate SolaStock's disposable MySQL test schemas on an explicitly isolated
+# Recreate SolaInv's disposable MySQL test schemas on an explicitly isolated
 # server. Never source the application .env and never use a production-capable
 # listener.
 set -euo pipefail
@@ -15,7 +15,7 @@ case "${1:-rebuild}" in
 esac
 
 [[ "${TEST_DATABASE_ENVIRONMENT:-}" == "isolated_staging" ]] || {
-  echo "REFUSING: SolaStock rebuild requires TEST_DATABASE_ENVIRONMENT=isolated_staging." >&2
+  echo "REFUSING: SolaInv rebuild requires TEST_DATABASE_ENVIRONMENT=isolated_staging." >&2
   exit 2
 }
 TEST_SOCKET="${TEST_DB_SOCKET:-}"
@@ -59,7 +59,7 @@ manage_databases() {
 
 if [ "${1:-rebuild}" = "cleanup" ]; then
   manage_databases cleanup
-  echo "SolaStock disposable test schemas removed."
+  echo "SolaInv disposable test schemas removed."
   exit 0
 fi
 
@@ -68,7 +68,7 @@ manage_databases rebuild
 APP_ENV=testing DB_DATABASE="$CENTRAL" php artisan migrate:fresh \
   --database=mysql --path=database/migrations/landlord --force --no-interaction >/dev/null
 
-# The real User model is pinned to Central. SolaStock owns no Central users
+# The real User model is pinned to Central. SolaInv owns no Central users
 # migration, so the disposable harness supplies only the columns its auth tests
 # consume; production Central remains the source of truth.
 APP_ENV=testing DB_DATABASE="$CENTRAL" php artisan tinker --execute="
@@ -109,7 +109,7 @@ for db in "$TENANT_A" "$TENANT_B"; do
     php artisan migrate:fresh --database=tenant --path=database/migrations/tenant \
       --force --no-interaction >/dev/null
 
-  # The connection wizard compares authoritative SolaStock records with a
+  # The connection wizard compares authoritative SolaInv records with a
   # read-only Finance projection. Production receives these tables from the
   # paired application schema; the isolated Stock suite supplies their minimal
   # shape explicitly so no test reaches a Finance or production database.
@@ -271,4 +271,4 @@ CREATE TABLE IF NOT EXISTS suppliers (
 SQL
 done
 
-echo "SolaStock disposable test schemas rebuilt: ${TENANT_A}, ${TENANT_B}, ${CENTRAL}."
+echo "SolaInv disposable test schemas rebuilt: ${TENANT_A}, ${TENANT_B}, ${CENTRAL}."

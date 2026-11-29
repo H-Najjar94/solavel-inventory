@@ -14,7 +14,7 @@
     ];
     $c = $copy[app()->getLocale()] ?? $copy['en'];
     $appKey = $appKey ?? 'hr';
-    $appName = $appName ?? (['hr'=>'SolaHR','finance'=>'SolaCount','inventory'=>'SolaStock','projects'=>'SolaProjects'][$appKey] ?? 'Solavel');
+    $appName = $appName ?? (['hr'=>'SolaStaff','finance'=>'SolaCount','inventory'=>'SolaInv','projects'=>'SolaProj'][$appKey] ?? 'Solavel');
     if (! isset($organizations)) {
         $identity = (int) (auth()->user()?->central_user_id ?? 0);
         $organizations = app(\App\Services\Access\AppOrganizationChoices::class)->forUser($identity, $appKey);

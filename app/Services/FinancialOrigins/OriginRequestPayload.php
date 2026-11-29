@@ -2,7 +2,7 @@
 
 namespace App\Services\FinancialOrigins;
 
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\Validator;
 
@@ -37,6 +37,6 @@ final readonly class OriginRequestPayload
         return new self($origin,$data);
     }
 
-    public function canonicalJson(): string { return SolaStockJournalContract::canonicalJson($this->payload); }
+    public function canonicalJson(): string { return SolaInvJournalContract::canonicalJson($this->payload); }
     public function fingerprint(): string { return hash('sha256',$this->canonicalJson()); }
 }

@@ -1,4 +1,4 @@
-// Sort cycle + client-side comparator shared by every SolaStock table.
+// Sort cycle + client-side comparator shared by every SolaInv table.
 // Cycle: none -> ascending -> descending -> none (page default order).
 export function nextSort(state, key) {
     if (state.key !== key) return { key, dir: 'asc' };

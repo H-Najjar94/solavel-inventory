@@ -1,4 +1,4 @@
-# SolaStock — Database Design
+# SolaInv — Database Design
 
 **Status:** Design only — no migrations yet.
 **Engine:** MySQL/MariaDB, InnoDB, utf8mb4.
@@ -28,7 +28,7 @@ Posted/reversed rows are immutable (model observer + app guard).
 ## 1. Tenant / Context
 
 ### `organizations` (reference only)
-- **Purpose:** local mirror/reference of the central org id (source of truth = Solavel central). SolaStock does not own org lifecycle; it stores `central_organization_id`, `name`, `slug`, settings cache.
+- **Purpose:** local mirror/reference of the central org id (source of truth = Solavel central). SolaInv does not own org lifecycle; it stores `central_organization_id`, `name`, `slug`, settings cache.
 - **Key cols:** `central_organization_id` (unique), `name`, `base_currency`, `settings` (json).
 - **Notes:** all other tables' `organization_id` FK → `organizations.id` (local id), mapped from central at SSO time.
 
@@ -118,7 +118,7 @@ Posted/reversed rows are immutable (model observer + app guard).
 ### `customers`
 - **Key cols:** `central_customer_ref` (nullable), `name`, `code`, `contact` (json), `is_active`.
 - **Unique:** `(organization_id, code)`.
-- **Note:** SolaStock holds operational copies; **accounting balances stay in Finance** (see split doc).
+- **Note:** SolaInv holds operational copies; **accounting balances stay in Finance** (see split doc).
 
 ---
 
@@ -279,10 +279,10 @@ All follow header+lines, status enum, posting to ledger, immutability, `posted_g
 ## 13. Accounting Mapping (refs, not FKs)
 
 ### `accounting_mappings`
-- **Purpose:** map SolaStock concepts → Finance chart-of-accounts refs (per org, with per-item/category override). Port of Finance's `OrgAccountDefaultsContext` idea.
+- **Purpose:** map SolaInv concepts → Finance chart-of-accounts refs (per org, with per-item/category override). Port of Finance's `OrgAccountDefaultsContext` idea.
 - **Key cols:** `organization_id`, `scope` (`org`,`category`,`item`), `scope_id` (nullable), `inventory_account_ref`, `cogs_account_ref`, `income_account_ref`, `purchase_account_ref`, `adjustment_gain_ref`, `adjustment_loss_ref`, `opening_equity_ref`.
 - **Unique:** `(organization_id, scope, scope_id)`.
-- **Notes:** `*_ref` are opaque Finance account identifiers (code or central account id); SolaStock never owns the chart of accounts.
+- **Notes:** `*_ref` are opaque Finance account identifiers (code or central account id); SolaInv never owns the chart of accounts.
 
 ### `finance_posting_outbox`  (integration reliability)
 - **Purpose:** transactional outbox; every ledger post that needs accounting enqueues a row here in the same transaction.
@@ -301,9 +301,9 @@ All follow header+lines, status enum, posting to ledger, immutability, `posted_g
 
 ---
 
-## 15. Mapping: requested tables → SolaStock tables
+## 15. Mapping: requested tables → SolaInv tables
 
-| Requested | SolaStock table(s) |
+| Requested | SolaInv table(s) |
 |---|---|
 | organizations | `organizations` (+ `inventory_settings`) |
 | warehouses / zones / bins | `warehouses`, `warehouse_zones`, `warehouse_bins` |
@@ -343,4 +343,4 @@ All follow header+lines, status enum, posting to ledger, immutability, `posted_g
 | No expiry | `lots.expiry_date` + expiry report indexes |
 | Mixed tenancy | `organization_id` NOT NULL on all tables + one global scope |
 | Idempotency optional | `idempotency_key`/`posted_guard_key` are required, unique columns |
-| Accounting coupling | `*_ref` mappings + outbox; SolaStock never writes the GL directly |
+| Accounting coupling | `*_ref` mappings + outbox; SolaInv never writes the GL directly |

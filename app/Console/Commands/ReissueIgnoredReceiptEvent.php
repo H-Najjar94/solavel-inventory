@@ -11,9 +11,9 @@ class ReissueIgnoredReceiptEvent extends Command
 {
     protected $signature = 'integration:reissue-ignored-receipt
         {--client= : Central client id (tenant)}
-        {--organization= : SolaStock organization id}
+        {--organization= : SolaInv organization id}
         {--event= : Ignored grn.posted outbox event id}
-        {--actor= : SolaStock user id recorded in the audit}
+        {--actor= : SolaInv user id recorded in the audit}
         {--apply : Commit; without it the rebuild is validated and rolled back}';
 
     protected $description = 'Re-issue ONE ignored grn.posted accounting event under the current contract (same key, audited, retry-safe)';

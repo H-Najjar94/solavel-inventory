@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| SolaStock Inventory Permissions
+| SolaInv Inventory Permissions
 |--------------------------------------------------------------------------
 | Follows the Solavel permission naming convention (module.action). Applied to
 | routes (middleware), policies, and UI navigation gating. Seeded into the
@@ -31,7 +31,7 @@ return [
         'inventory.view_stock' => 'View stock balances',
         'inventory.manage_opening_stock' => 'Create / post / reverse opening stock',
         'inventory.manage_adjustments' => 'Create / post / reverse stock adjustments',
-        // Q12.6: not in any default role bundle -> owner / SolaStock Administrator only unless granted in a custom role.
+        // Q12.6: not in any default role bundle -> owner / SolaInv Administrator only unless granted in a custom role.
         'inventory.adjustments.write_off_inactive' => 'Approve and post write-offs of remaining stock of inactive items',
         'inventory.view_ledger' => 'View the stock ledger',
         'inventory.view_reports' => 'View inventory reports',

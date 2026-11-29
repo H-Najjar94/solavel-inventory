@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\Schema;
 class InventoryTenantReadinessAudit extends Command
 {
     protected $signature = 'inventory:tenant-readiness-audit
-        {--all : Audit all discovered SolaStock tenant databases}
+        {--all : Audit all discovered SolaInv tenant databases}
         {--json : Print machine-readable JSON}';
 
-    protected $description = 'Read-only all-tenant SolaStock readiness audit';
+    protected $description = 'Read-only all-tenant SolaInv readiness audit';
 
     public function handle(
         TenantSchemaAuditService $schemaAudit,

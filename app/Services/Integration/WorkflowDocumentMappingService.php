@@ -19,7 +19,7 @@ final class WorkflowDocumentMappingService
         $organization = IntegrationOrganizationMapping::query()
             ->where('solastock_organization_id', (int) $event->organization_id)
             ->where('tenant_database_identity', (string) DB::connection('tenant')->getDatabaseName())
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->whereIn('status', ['verified_hold', 'verified'])
             ->whereIn('activation_state', ['maintenance_hold', 'active'])
             ->first();
@@ -97,7 +97,7 @@ final class WorkflowDocumentMappingService
         $organization = IntegrationOrganizationMapping::query()
             ->where('solastock_organization_id', (int) $event->organization_id)
             ->where('tenant_database_identity', (string) DB::connection('tenant')->getDatabaseName())
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->whereIn('status', ['verified_hold', 'verified'])
             ->whereIn('activation_state', ['maintenance_hold', 'active'])
             ->first();

@@ -1,4 +1,4 @@
-# SolaStock — feature map & implementation roadmap
+# SolaInv — feature map & implementation roadmap
 
 Audit date: 2026-06-14. Method: read services / models / controllers / routes /
 React pages / tests directly. Where depth wasn't fully read, it's marked

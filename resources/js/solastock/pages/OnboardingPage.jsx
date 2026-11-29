@@ -9,7 +9,7 @@ import { Breadcrumbs, QuickCreateSelect } from '../components/ui.jsx';
 import { t } from '../i18n/index.js';
 
 /**
- * SolaStock first-run onboarding — the Solavel-app setup flow. Steps:
+ * SolaInv first-run onboarding — the Solavel-app setup flow. Steps:
  *   1. Organization detected
  *   2. Tenant tables check
  *   3. Provision inventory tables (admin only)
@@ -19,7 +19,7 @@ import { t } from '../i18n/index.js';
  *   7. Opening stock
  *   8. Finish → dashboard
  *
- * Provisioning runs ONLY SolaStock migrations (never Finance). No sample data is
+ * Provisioning runs ONLY SolaInv migrations (never Finance). No sample data is
  * inserted unless the user explicitly chooses "Load demo starter data".
  */
 export default function OnboardingPage() {

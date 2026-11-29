@@ -4,7 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Models\Tenant\Item;
 use App\Services\Integration\FinanceConnectionClient;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +63,7 @@ final class StockUnitProjection
         }
         $data = ['organization_mapping_uuid' => $map->mapping_uuid, 'source_item_id' => $item->id, 'from_unit_id' => (int) $item->base_unit_id, 'to_unit_id' => $target, 'ratio_numerator' => $numerator, 'ratio_denominator' => $denominator];
         try {
-            $reply = app(FinanceConnectionClient::class)->command(['client_id' => $map->central_client_id, 'organization_id' => $map->central_organization_id, 'finance_organization_id' => $map->finance_organization_id, 'actor_id' => (int) auth()->id(), 'action' => 'catalog.unit_transition.preflight', 'idempotency_key' => 'unit-preflight:'.SolaStockJournalContract::payloadHash($data), 'data' => $data]);
+            $reply = app(FinanceConnectionClient::class)->command(['client_id' => $map->central_client_id, 'organization_id' => $map->central_organization_id, 'finance_organization_id' => $map->finance_organization_id, 'actor_id' => (int) auth()->id(), 'action' => 'catalog.unit_transition.preflight', 'idempotency_key' => 'unit-preflight:'.SolaInvJournalContract::payloadHash($data), 'data' => $data]);
         } catch (\Throwable $e) {
             throw ValidationException::withMessages(['base_unit_conversion' => __('inventory.base_unit.finance_check_unavailable')]);
         }

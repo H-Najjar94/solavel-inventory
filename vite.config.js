@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
     plugins: [
         laravel({
-            // SolaStock SPA entry + the ported design-system CSS. Built assets are
+            // SolaInv SPA entry + the ported design-system CSS. Built assets are
             // referenced via @viteReactRefresh + @vite in the solastock Blade shell.
             input: [
                 'resources/js/solastock/app.jsx',

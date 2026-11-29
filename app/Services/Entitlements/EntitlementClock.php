@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
  *
  * This class exists because `now()` is timezone-dependent: these apps run with
  * `app.timezone = Asia/Amman`, so `now()` returned +03:00 wall-clock while
- * central's `pushed_at`/`valid_until` arrived as UTC. SolaStock then went one
+ * central's `pushed_at`/`valid_until` arrived as UTC. SolaInv then went one
  * step further (commit d0ea747, "store snapshot timestamps in app time, not
  * UTC") and coerced central's UTC instants into Asia/Amman wall clock before
  * writing them to a UTC column — leaving every live row three hours in the

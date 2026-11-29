@@ -1,4 +1,4 @@
-# Runbook — Enable SolaStock Derived Tenant DB User
+# Runbook — Enable SolaInv Derived Tenant DB User
 
 > **GATED — DO NOT EXECUTE WITHOUT APPROVAL.**
 > This runbook is documentation only. Do not run any step until the owner
@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Flip SolaStock's runtime DB identity from the shared `mysql` superuser to the
+Flip SolaInv's runtime DB identity from the shared `mysql` superuser to the
 deterministic per-tenant user `t_XXXXXX` (already provisioned by
 Books/Projects/HR on the shared `tenant_XXXXXX` databases). This requires **no
 MySQL user or grant change** — only adding the shared derive secret and flipping
@@ -29,7 +29,7 @@ Code is already merged (default OFF): config flag
 
 ## Steps
 
-### 1. Add the derive secret to SolaStock (must byte-match the other apps)
+### 1. Add the derive secret to SolaInv (must byte-match the other apps)
 Add to `/var/www/html/solavel-inventory/.env`:
 
 ```

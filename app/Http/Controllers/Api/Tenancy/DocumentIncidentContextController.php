@@ -5,7 +5,7 @@ use App\Models\Landlord\Organization;
 use App\Models\Tenant\IntegrationOrganizationMapping;
 use App\Models\User;
 use App\Services\Access\{CentralAppAccess,InventoryPermissionService,WarehouseAccessService};
-use App\Services\Integration\{ApprovedFinanceIntegrationEntitlement,ConnectionManagementPolicy,DocumentIncidentFacts,SolaStockJournalContract,SyncIncidentFacts,SyncIncidentNotificationPublisher};
+use App\Services\Integration\{ApprovedFinanceIntegrationEntitlement,ConnectionManagementPolicy,DocumentIncidentFacts,SolaInvJournalContract,SyncIncidentFacts,SyncIncidentNotificationPublisher};
 use App\Services\Tenancy\TenantManager;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Http\Request;
@@ -45,7 +45,7 @@ final class DocumentIncidentContextController
                 && (int)data_get($payload,'identity.finance_organization_id')===(int)$mapping->finance_organization_id
                 && (int)data_get($payload,'identity.inventory_organization_id')===(int)$org->id
                 && ($payload['event_type']??null)===($sales?'sales.shipment.confirmed':'purchasing.receipt.confirmed')
-                && hash_equals($row->payload_hash,hash('sha256',SolaStockJournalContract::canonicalJson($payload))),404);
+                && hash_equals($row->payload_hash,hash('sha256',SolaInvJournalContract::canonicalJson($payload))),404);
             $native=$db->table($sales?'shipments':'goods_receipts')->where('organization_id',$org->id)->where('id',data_get($payload,$sales?'shipment.id':'receipt.id'))->first();
             abort_unless($native && (int)$native->warehouse_id>0,404);
             $facts=DocumentIncidentFacts::fromRows($data['document_kind'],$row,$native,$mapping->mapping_uuid);

@@ -33,7 +33,7 @@ function describe(summary, tr) {
 
 /**
  * The connection at a glance: organization, connected app, plain status and ONE
- * primary action. The same summary (from SolaStock's backend) drives SolaCount's
+ * primary action. The same summary (from SolaInv's backend) drives SolaCount's
  * Connection Status page, so both apps always say the same thing.
  */
 export default function ConnectionSummaryCard({ summary, tr, busy = false, error = '', onAction, compact = false }) {

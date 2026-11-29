@@ -1,4 +1,4 @@
-# SolaStock — Implementation Roadmap
+# SolaInv — Implementation Roadmap
 
 **Status:** Plan only. No code, no migrations, no Finance changes until you say **"start implementation"**.
 
@@ -18,7 +18,7 @@ This sequences the build so the **canonical stock engine lands first and correct
 
 ## Phase 0 — Foundations (already mostly done)
 - [x] Laravel app scaffolded at `solavel-inventory`, live at `/inventory/dashboard`.
-- [x] SolaStock demo UI running (CDN React) + favicon (amber `#e09921`).
+- [x] SolaInv demo UI running (CDN React) + favicon (amber `#e09921`).
 - [x] Apache subpath mount, `.env` subpath/session config, central SSO env.
 - [ ] Decide DB connection (own tenant DB) + base CI (lint, phpunit, pint).
 - **Exit:** repo builds, app serves, team aligned on the five laws.
@@ -73,14 +73,14 @@ Backend only; provable correctness before any operations UI.
 - [ ] Outbox worker → Finance posting API; round-trip `journal_ref`.
 - [ ] Enable events in order: `opening_stock` → `grn` → `shipment/COGS` → adjustments/counts/returns/landed cost.
 - [ ] Customer/supplier/account ref sync from central/Finance.
-- [ ] Reconciliation job (SolaStock valuation vs Finance GL).
-- **Exit:** SolaStock postings drive Finance GL, exactly-once, reconciled.
+- [ ] Reconciliation job (SolaInv valuation vs Finance GL).
+- **Exit:** SolaInv postings drive Finance GL, exactly-once, reconciled.
 
 ## Phase 8 — Migration & Cutover (per org)
 - [ ] Import master data + current balances from Finance (opening docs); reconcile to Finance valuation totals.
 - [ ] Freeze Finance mini-inventory writes for migrated org.
 - [ ] Go-live, monitor reconciliation.
-- **Exit:** SolaStock is system-of-record for the org.
+- **Exit:** SolaInv is system-of-record for the org.
 
 ## Phase 9 — Differentiators / Later
 - [ ] Standard costing + variance postings; 3D warehouse map; AI smart alerts (reorder forecasting, dead-stock detection, rebalancing suggestions — demo already shows the UI); barcode/label printing; mobile picking; advanced approval workflows.

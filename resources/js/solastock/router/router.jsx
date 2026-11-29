@@ -212,7 +212,7 @@ export const router = createBrowserRouter(
 );
 
 // Navigation telemetry: report one page_view to Central per completed in-app
-// navigation, so every SolaStock SPA move is visible in the admin event log.
+// navigation, so every SolaInv SPA move is visible in the admin event log.
 // De-duplicated + fire-and-forget; never blocks routing.
 router.subscribe((state) => {
     if (state.navigation.state === 'idle') {

@@ -1,7 +1,7 @@
 export const en={
  'planAccess.manageAppsAndPlans':'Manage apps and plans',
  'planAccess.lockedHint':'Not included in your plan — view details', 'planAccess.close':'Close',
- 'planAccess.title':'Plan & access','planAccess.currentPlan':'Current SolaStock plan','planAccess.unknownPlan':'Not confirmed',
+ 'planAccess.title':'Plan & access','planAccess.currentPlan':'Current SolaInv plan','planAccess.unknownPlan':'Not confirmed',
  'planAccess.summary':'See what you can use, which actions are restricted, and how to manage your plan.',
  'planAccess.explanation':'Availability reflects both your organization’s subscription and your assigned permissions. Viewing existing records and creating new transactions can have different access rules.',
  'planAccess.viewPlans':'View plans & upgrade','planAccess.manageSubscription':'Manage subscription','planAccess.newTab':'(opens in a new tab)',
@@ -21,7 +21,7 @@ export const en={
 export const ar={
  'planAccess.manageAppsAndPlans':'إدارة التطبيقات والخطط',
  'planAccess.lockedHint':'غير مشمول في خطتك — عرض التفاصيل', 'planAccess.close':'إغلاق',
- 'planAccess.title':'الخطة والصلاحيات','planAccess.currentPlan':'خطة SolaStock الحالية','planAccess.unknownPlan':'لم يتم تأكيدها',
+ 'planAccess.title':'الخطة والصلاحيات','planAccess.currentPlan':'خطة SolaInv الحالية','planAccess.unknownPlan':'لم يتم تأكيدها',
  'planAccess.summary':'تعرّف على الميزات المتاحة لك، والإجراءات المقيّدة، وطريقة إدارة خطتك.',
  'planAccess.explanation':'يتحدد الوصول بحسب اشتراك المؤسسة والصلاحيات الممنوحة لك. قد يُسمح بعرض السجلات السابقة مع تقييد إنشاء معاملات جديدة.',
  'planAccess.viewPlans':'عرض الخطط والترقية','planAccess.manageSubscription':'إدارة الاشتراك','planAccess.newTab':'(يفتح في تبويب جديد)',

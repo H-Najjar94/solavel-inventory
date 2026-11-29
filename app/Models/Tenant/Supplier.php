@@ -19,8 +19,8 @@ class Supplier extends Model
     use BelongsToOrganization;
     use SoftDeletes;
 
-    // SolaStock's own supplier table — independent of Finance's `suppliers`
-    // (different schema; SolaStock is installable standalone).
+    // SolaInv's own supplier table — independent of Finance's `suppliers`
+    // (different schema; SolaInv is installable standalone).
     protected $table = 'inventory_suppliers';
 
     protected $guarded = ['id'];

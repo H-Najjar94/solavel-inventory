@@ -215,7 +215,7 @@ test('two visible contexts create only one serial pick, pack, shipment and outbo
 
     await pageA.goto('/sso/finance/redirect?organization_id=29');
     await pageA.goto(`/finance/entries/${externalId}`);
-    await expect(pageA.locator('body')).toContainText(/SolaStock shipment\.posted/i);
+    await expect(pageA.locator('body')).toContainText(/SolaInv shipment\.posted/i);
     await expect(pageA.locator('body')).not.toContainText(/out of balance|Server Error|Whoops/i);
 
     await Promise.all([contextA.close(), contextB.close()]);

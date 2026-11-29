@@ -6,7 +6,7 @@ use App\Models\Tenant\IntegrationSetting;
 use App\Models\Tenant\PurchasingDocumentOutbox;
 use App\Services\Integration\ExternalRequestSignature;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -49,14 +49,14 @@ final class PurchasingReturnTransportTest extends TestCase
     private function document(string $event): PurchasingDocumentOutbox
     {
         $payload=['source_app'=>'solastock','schema_version'=>'purchasing.v1',
-            'contract_version'=>SolaStockJournalContract::VERSION,'event_type'=>$event,
+            'contract_version'=>SolaInvJournalContract::VERSION,'event_type'=>$event,
             'event_uuid'=>(string)Str::uuid(),'external_source_key'=>'return:'.Str::uuid(),
             'identity'=>['central_client_id'=>7,'central_organization_id'=>TenantTestManager::ORG_A,
                 'integration_mapping_id'=>1,'organization_mapping_uuid'=>(string)Str::uuid()]];
         return new PurchasingDocumentOutbox(['organization_id'=>TenantTestManager::ORG_A,
             'event_uuid'=>$payload['event_uuid'],'source_key'=>$payload['external_source_key'],
             'status'=>'processing','lease_token'=>(string)Str::uuid(),'lease_expires_at'=>now()->addMinute(),
-            'payload'=>$payload,'payload_hash'=>hash('sha256',SolaStockJournalContract::canonicalJson($payload))]);
+            'payload'=>$payload,'payload_hash'=>hash('sha256',SolaInvJournalContract::canonicalJson($payload))]);
     }
 
     public function test_return_and_receipt_events_use_existing_endpoint_and_signed_immutable_replay(): void
@@ -77,13 +77,13 @@ final class PurchasingReturnTransportTest extends TestCase
             $body=json_decode($request->body(),true,512,JSON_THROW_ON_ERROR);
             $h=fn(string $name):string=>$request->header($name)[0];
             $this->assertSame($body['external_source_key'],$h('Idempotency-Key'));
-            $this->assertSame($body['event_uuid'],$h('X-SolaStock-Event-UUID'));
+            $this->assertSame($body['event_uuid'],$h('X-SolaInv-Event-UUID'));
             $this->assertSame($body['event_type'],$h('X-Solavel-Event-Type'));
             $this->assertSame(hash('sha256',$request->body()),$h('X-Solavel-Content-SHA256'));
             $canonical=ExternalRequestSignature::canonicalString('POST','/api/v1/purchasing/receipts','',
                 'application/json',$h('X-Solavel-Timestamp'),$h('X-Solavel-Nonce'),$h('X-Solavel-Content-SHA256'),
                 (string)TenantTestManager::ORG_A,'14',$body['external_source_key'],$body['event_type'],'v1',
-                SolaStockJournalContract::VERSION,'7',(string)TenantTestManager::ORG_A,'1');
+                SolaInvJournalContract::VERSION,'7',(string)TenantTestManager::ORG_A,'1');
             $this->assertSame(ExternalRequestSignature::sign($canonical,self::SECRET),$h('X-Solavel-Signature'));
         }
         $this->assertSame(0,DB::connection('tenant')->table('purchasing_document_outbox')->count());

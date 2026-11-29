@@ -69,7 +69,7 @@ final class Phase6aStagingStockSeeder extends Seeder
         $this->taxMappings($scope);
         $this->scenarioInventory($scope, $records);
 
-        $this->command?->info("Seeded isolated SolaStock UAT {$database}; organization {$scope['org']}.");
+        $this->command?->info("Seeded isolated SolaInv UAT {$database}; organization {$scope['org']}.");
     }
 
     private function masterData(array $scope): array
@@ -261,7 +261,7 @@ final class Phase6aStagingStockSeeder extends Seeder
         if (! app()->environment('staging') || ! isset(self::SCOPES[$database])
             || (string) DB::connection('mysql')->getDatabaseName() !== 'phase6a_staging_stock_registry'
             || (int) DB::connection('tenant')->selectOne('SELECT @@port AS port')->port !== 0) {
-            throw new RuntimeException('Phase 6A SolaStock seeding requires exact socket-only Staging databases.');
+            throw new RuntimeException('Phase 6A SolaInv seeding requires exact socket-only Staging databases.');
         }
     }
 }

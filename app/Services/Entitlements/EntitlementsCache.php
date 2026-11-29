@@ -69,7 +69,7 @@ class EntitlementsCache
         // Every timestamp we persist is an absolute UTC instant. `now()` is
         // Asia/Amman here and must never reach an entitlement column. This
         // REVERSES d0ea747 ("store snapshot timestamps in app time, not UTC"),
-        // which is what put every live SolaStock row 3h into the future.
+        // which is what put every live SolaInv row 3h into the future.
         $syncedAtUtc = ($syncedAt ? EntitlementClock::parse($syncedAt) : null) ?? EntitlementClock::now();
 
         try {
@@ -200,7 +200,7 @@ class EntitlementsCache
             // silently swallowed write here freezes the snapshot and eventually
             // restricts the customer with nothing in central's failure table to
             // show for it. Rethrow so the sync receiver 500s and central retries.
-            Log::error('Failed to store SolaStock entitlement snapshot', [
+            Log::error('Failed to store SolaInv entitlement snapshot', [
                 'client_id' => $clientId,
                 'project_slug' => $projectSlug,
                 'error' => $e->getMessage(),
@@ -255,7 +255,7 @@ class EntitlementsCache
         } catch (\Throwable $e) {
             // A READ failure is not proof of de-entitlement. Return null and let the
             // gate fail closed on paid features while free permissions keep working.
-            Log::warning('Failed to load SolaStock entitlement snapshot', [
+            Log::warning('Failed to load SolaInv entitlement snapshot', [
                 'client_id' => $clientId,
                 'project_slug' => $projectSlug,
                 'error' => $e->getMessage(),
@@ -326,7 +326,7 @@ class EntitlementsCache
      *
      * A snapshot that HAS a revision always beats a stored row that has none: the
      * revision only exists on snapshots produced by the fixed pusher, so this is
-     * the CUTOVER rule. Without it, SolaStock's existing rows — which carry a
+     * the CUTOVER rule. Without it, SolaInv's existing rows — which carry a
      * local-time `pushed_at` three hours in the FUTURE (d0ea747) — would reject
      * every corrected UTC snapshot as "older" and freeze the tenant permanently.
      *
@@ -368,7 +368,7 @@ class EntitlementsCache
     /**
      * How long after `pushed_at` a snapshot is still VERIFIED.
      *
-     * Falls back to SolaStock's legacy `inventory_entitlements.max_stale_minutes`
+     * Falls back to SolaInv's legacy `inventory_entitlements.max_stale_minutes`
      * so an operator who still sets ENTITLEMENT_SNAPSHOT_MAX_STALE_MINUTES keeps a
      * sane boundary — but that value no longer DENIES, it only opens grace.
      */
@@ -406,7 +406,7 @@ class EntitlementsCache
 
         // A pushed_at in the FUTURE is a clock/timezone defect, not freshness.
         // Clamp it rather than trusting it — and never let it deny anyone. Every
-        // live SolaStock row is future-dated right now (d0ea747), so this clamp is
+        // live SolaInv row is future-dated right now (d0ea747), so this clamp is
         // what keeps today's tenants working while the corrected pushes land.
         if ($ageMinutes < 0) {
             $ageMinutes = 0;

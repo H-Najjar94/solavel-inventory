@@ -59,7 +59,7 @@ final class DeadLetterReviewService
                 'review_note' => mb_substr($note, 0, 500),
                 'reviewed_at' => now(),
                 'event_payload_hash' => $event->payload_hash
-                    ?: hash('sha256', SolaStockJournalContract::canonicalJson((array) $event->payload)),
+                    ?: hash('sha256', SolaInvJournalContract::canonicalJson((array) $event->payload)),
             ]);
 
             return $event->fresh();

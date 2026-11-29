@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\FinancialOrigins;
 use App\Models\Tenant\{FinancialOriginCommand,FinancialOriginRequest,SalesOrder};
-use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaStockJournalContract};
+use App\Services\Integration\{SolaBooksOutboxDeliveryService,SolaInvJournalContract};
 use App\Services\Purchasing\ReceivingRequestService;
 use App\Services\Stock\{StockReservationService};
 use App\Services\Stock\Support\Decimal;
@@ -22,7 +22,7 @@ final class CashRefundDemandService {
    abort_unless($r->source_revision===$data['source_revision']&&(int)$r->source_journal_id===$data['source_journal_id']&&$r->status!=='cancelled',409);
    $intent=$db->table('finance_cash_refund_demands')->where('organization_id',$mapping->finance_organization_id)->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();
    abort_unless($intent&&(int)($data['purpose']==='reverse'?$intent->reverse_actor_id:$intent->actor_id)===$actor&&(int)$intent->refund_receipt_id===(int)$data['refund_receipt_id']&&$intent->request_uuid===$r->request_uuid&&$intent->source_revision===$r->source_revision,409);
-   $payload=json_decode($intent->payload,true,512,JSON_THROW_ON_ERROR);$hash=SolaStockJournalContract::payloadHash($payload);
+   $payload=json_decode($intent->payload,true,512,JSON_THROW_ON_ERROR);$hash=SolaInvJournalContract::payloadHash($payload);
    abort_unless($hash===$intent->payload_hash&&$payload===array_intersect_key($facts,$payload),403);
    $scope=CashDemandScope::admitted($r,$intent,$proof);$org=(int)$r->organization_id;
    $hold=$db->table('stock_cash_refund_demands')->where('organization_id',$org)->where('operation_uuid',$data['operation_uuid'])->lockForUpdate()->first();
@@ -40,8 +40,8 @@ final class CashRefundDemandService {
      if($order){$base=Decimal::mul($q,$source->unit_conversion_factor);abort_unless(Decimal::cmp(Decimal::qty($base),$base)===0,409);$reductions[$source->sales_order_line_id]=$base;}
     }
     if($order&&$reductions)app(StockReservationService::class)->validateExcessReleaseForSalesOrder($order,$reductions,$scope);
-    $fingerprint=SolaStockJournalContract::payloadHash(['organization_mapping_uuid'=>$mapping->mapping_uuid,'request_id'=>$r->id,'operation_uuid'=>$data['operation_uuid'],'payload_hash'=>$hash]);
-    $id=$db->table('stock_cash_refund_demands')->insertGetId(['organization_id'=>$org,'organization_mapping_uuid'=>$mapping->mapping_uuid,'request_id'=>$r->id,'request_uuid'=>$r->request_uuid,'source_document_id'=>$r->source_document_id,'source_journal_id'=>$r->source_journal_id,'source_revision'=>$r->source_revision,'refund_receipt_id'=>$intent->refund_receipt_id,'operation_uuid'=>$data['operation_uuid'],'actor_id'=>$actor,'payload_hash'=>$hash,'hold_fingerprint'=>$fingerprint,'payload'=>SolaStockJournalContract::canonicalJson($payload),'state'=>'prepared','created_at'=>now(),'updated_at'=>now()]);
+    $fingerprint=SolaInvJournalContract::payloadHash(['organization_mapping_uuid'=>$mapping->mapping_uuid,'request_id'=>$r->id,'operation_uuid'=>$data['operation_uuid'],'payload_hash'=>$hash]);
+    $id=$db->table('stock_cash_refund_demands')->insertGetId(['organization_id'=>$org,'organization_mapping_uuid'=>$mapping->mapping_uuid,'request_id'=>$r->id,'request_uuid'=>$r->request_uuid,'source_document_id'=>$r->source_document_id,'source_journal_id'=>$r->source_journal_id,'source_revision'=>$r->source_revision,'refund_receipt_id'=>$intent->refund_receipt_id,'operation_uuid'=>$data['operation_uuid'],'actor_id'=>$actor,'payload_hash'=>$hash,'hold_fingerprint'=>$fingerprint,'payload'=>SolaInvJournalContract::canonicalJson($payload),'state'=>'prepared','created_at'=>now(),'updated_at'=>now()]);
     return$this->result($db->table('stock_cash_refund_demands')->where('id',$id)->first(),$r);
    }
    abort_unless($hold&&hash_equals($hold->hold_fingerprint,$data['hold_fingerprint']??'')&&hash_equals($hold->hold_fingerprint,(string)($facts['hold_fingerprint']??'')),403);

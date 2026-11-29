@@ -2,7 +2,7 @@
 
 namespace App\Services\Integration;
 
-final class SolaStockJournalContract
+final class SolaInvJournalContract
 {
     public const VERSION = 'solastock-journal.v2';
 

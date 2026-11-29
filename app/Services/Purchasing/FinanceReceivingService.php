@@ -13,7 +13,7 @@ use App\Services\Access\InventoryPermissionService;
 use App\Services\Access\OperationalReceiving;
 use App\Services\Access\WarehouseAccessService;
 use App\Services\Documents\GoodsReceiptService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
@@ -85,7 +85,7 @@ final class FinanceReceivingService
     public function prepare(array $data): array
     {
         $source = $this->source($data);
-        $hash = SolaStockJournalContract::payloadHash($data);
+        $hash = SolaInvJournalContract::payloadHash($data);
 
         return DB::connection('tenant')->transaction(function () use ($source, $data, $hash) {
             // Serialize commands on the source before their unique operation insert.
@@ -179,7 +179,7 @@ final class FinanceReceivingService
                     'organization_id' => app(OrganizationContext::class)->idOrFail(),
                     'operation_uuid' => $data['operation_uuid'], 'receiving_request_id' => $source->id,
                     'source_bill_id' => $source->source_bill_id, 'actor_id' => request()->user()->id,
-                    'payload_hash' => SolaStockJournalContract::payloadHash($payload),
+                    'payload_hash' => SolaInvJournalContract::payloadHash($payload),
                     'payload' => $payload, 'status' => 'abandoned',
                 ]);
             }

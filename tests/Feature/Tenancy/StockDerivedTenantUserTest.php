@@ -8,7 +8,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 /**
- * Stage Option A — SolaStock tenant-derived runtime credentials behind a
+ * Stage Option A — SolaInv tenant-derived runtime credentials behind a
  * DEFAULT-OFF flag (tenancy.use_derived_db_user / INVENTORY_USE_DERIVED_TENANT_DB_USER).
  *
  * Uses the reserved safe test tenant (tenant_990010) for connection switches; the

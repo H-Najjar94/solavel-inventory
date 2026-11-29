@@ -2,7 +2,7 @@
 namespace App\Services\FinancialOrigins;
 
 use App\Models\Tenant\{FinancialOriginCommand,FinancialOriginOutbox,FinancialOriginRequest,IntegrationOrganizationMapping};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
 
@@ -77,9 +77,9 @@ final readonly class OriginPhysicalReversalContext
                 ->where('source_key','financial-origin-match-reversal:'.$match->operation_uuid)->where('reverses_entry_id',$match->journal_entry_id)->lockForUpdate()->first();
             abort_unless($inverse && $inverse->status==='posted' && !empty($inverse->posted_at) && empty($inverse->voided_at) && empty($inverse->deleted_at),409);
             $actual[]=['operation_uuid'=>$match->operation_uuid,'position_uuid'=>$match->position_uuid,'closure_state'=>'completed',
-                'closure_snapshot_hash'=>SolaStockJournalContract::payloadHash($snapshot)];
+                'closure_snapshot_hash'=>SolaInvJournalContract::payloadHash($snapshot)];
         }
-        abort_unless($actual!==[] && SolaStockJournalContract::canonicalJson($actual)===SolaStockJournalContract::canonicalJson($presented),409);
+        abort_unless($actual!==[] && SolaInvJournalContract::canonicalJson($actual)===SolaInvJournalContract::canonicalJson($presented),409);
         $mapping=IntegrationOrganizationMapping::query()->where('mapping_uuid',$intent->organization_mapping_uuid)->where('solastock_organization_id',$this->organizationId)
             ->where('finance_organization_id',$financeOrg)->lockForUpdate()->firstOrFail();
         abort_unless($mapping->status==='verified' && $mapping->activation_state==='active' && $mapping->tenant_database_identity===$db->getDatabaseName()
@@ -97,7 +97,7 @@ final readonly class OriginPhysicalReversalContext
             && (int)$command->source_document_id===(int)$expense->id && (int)$command->source_journal_id===(int)$f['source_journal_id'],409);
         $outbox=FinancialOriginOutbox::query()->where('organization_id',$this->organizationId)->where('operation_uuid',$command->operation_uuid)
             ->where('event_type','financial-origin.receipt.confirmed')->where('physical_document_id',$f['physical_document_id'])->firstOrFail();
-        abort_unless($outbox->payload_hash===SolaStockJournalContract::payloadHash($outbox->payload),409);
+        abort_unless($outbox->payload_hash===SolaInvJournalContract::payloadHash($outbox->payload),409);
         foreach(['mapping_uuid'=>'physical_mapping_uuid','journal_key'=>'physical_journal_key','journal_event_uuid'=>'physical_journal_event_uuid','journal_payload_hash'=>'physical_journal_payload_hash']as$native=>$field)
             abort_unless(data_get($outbox->payload,'physical.'.$native)===$f[$field],409);
         $native=\App\Models\Tenant\IntegrationOutboxEvent::query()->where('organization_id',$this->organizationId)

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * SolaStock half of a SolaCount party merge: re-points every Stock-owned reference
+ * SolaInv half of a SolaCount party merge: re-points every Stock-owned reference
  * from the source party to the target and archives the source. Idempotent.
  * Writes only Stock tables (never Finance tables) through the tenant connection.
  */

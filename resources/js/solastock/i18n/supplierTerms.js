@@ -47,7 +47,7 @@ export const en = {
     'supplierTerms.finance.paused': 'SolaCount sync paused',
     'supplierTerms.finance.pausedHint': 'SolaCount bill history stays visible while the connection is paused.',
     'supplierTerms.finance.not_entitled': 'SolaCount link not in plan',
-    'supplierTerms.finance.not_entitledHint': 'The current plans do not include the SolaCount connection, so only SolaStock data is shown.',
+    'supplierTerms.finance.not_entitledHint': 'The current plans do not include the SolaCount connection, so only SolaInv data is shown.',
     'supplierTerms.finance.needs_review': 'SolaCount link needs review',
     'supplierTerms.finance.needs_reviewHint': 'The SolaCount connection needs attention before bill history can be shown.',
 
@@ -327,7 +327,7 @@ export const ar = {
     'supplierTerms.finance.paused': 'المزامنة مع SolaCount متوقفة مؤقتًا',
     'supplierTerms.finance.pausedHint': 'يبقى سجل فواتير SolaCount ظاهرًا أثناء إيقاف الربط مؤقتًا.',
     'supplierTerms.finance.not_entitled': 'الربط مع SolaCount غير مشمول في الباقة',
-    'supplierTerms.finance.not_entitledHint': 'الباقات الحالية لا تشمل الربط مع SolaCount، لذا تُعرض بيانات SolaStock فقط.',
+    'supplierTerms.finance.not_entitledHint': 'الباقات الحالية لا تشمل الربط مع SolaCount، لذا تُعرض بيانات SolaInv فقط.',
     'supplierTerms.finance.needs_review': 'الربط مع SolaCount يحتاج إلى مراجعة',
     'supplierTerms.finance.needs_reviewHint': 'يحتاج الربط مع SolaCount إلى مراجعة قبل عرض سجل الفواتير.',
 

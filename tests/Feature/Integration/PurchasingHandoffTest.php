@@ -30,7 +30,7 @@ use App\Services\Entitlements\InventoryCommercialEntitlementService;
 use App\Services\Integration\FinanceBaseValuation;
 use App\Services\Integration\FinancialLineAllocationService;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\InventoryWorkspace\WorkspaceDispatcher;
 use App\Services\Purchasing\FinanceReceivingService;
 use App\Services\Purchasing\PurchasingBillAuthority;
@@ -128,7 +128,7 @@ final class PurchasingHandoffTest extends TestCase
             'status' => 'posted',
             'posted_at' => now(),
             'metadata' => json_encode(['contract' => [
-                'version' => SolaStockJournalContract::VERSION,
+                'version' => SolaInvJournalContract::VERSION,
                 'currency' => ['money_scale' => 2, 'rate_scale' => 8, 'rounding_mode' => 'HALF_UP', 'base_code' => 'JOD'],
             ]], JSON_THROW_ON_ERROR),
         ]);
@@ -724,7 +724,7 @@ final class PurchasingHandoffTest extends TestCase
             $this->assertSame($event->source_key, $request->header('Idempotency-Key')[0]);
             $this->assertSame('purchasing.receipt.confirmed', $request->header('X-Solavel-Event-Type')[0]);
             $this->assertSame(hash('sha256', $request->body()), $request->header('X-Solavel-Content-SHA256')[0]);
-            $this->assertSame(SolaStockJournalContract::canonicalJson($event->payload), $request->body());
+            $this->assertSame(SolaInvJournalContract::canonicalJson($event->payload), $request->body());
 
             return str_ends_with($request->url(), '/purchasing/receipts');
         });

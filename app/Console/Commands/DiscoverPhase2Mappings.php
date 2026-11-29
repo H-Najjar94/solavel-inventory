@@ -12,7 +12,7 @@ final class DiscoverPhase2Mappings extends Command
     protected $signature = 'integration:phase2-discover
         {--organization-mapping= : Immutable organization mapping UUID}
         {--tenant-database= : Explicit tenant_XXXXXX database for an operator run}
-        {--solastock-organization= : SolaStock organization ID for the tenant context}
+        {--solastock-organization= : SolaInv organization ID for the tenant context}
         {--output= : Absolute JSON report path}
         {--apply : Apply deterministic exact one-to-one mappings}
         {--approved-manifest-hash= : Manifest hash from a reviewed read-only run}

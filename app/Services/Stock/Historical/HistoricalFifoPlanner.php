@@ -2,7 +2,7 @@
 
 namespace App\Services\Stock\Historical;
 
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal as D;
 use RuntimeException;
 
@@ -109,7 +109,7 @@ final class HistoricalFifoPlanner
                 'cogs_delta' => $event['kind'] === 'receipt' ? '0.00' : ($event['kind'] === 'return' ? D::money(D::sub('0', $delta)) : $delta)]);
         }
         $plan = ['version' => self::VERSION, 'events' => $results, 'layers' => $layers, 'blocked_items' => $blocked, 'opening_evidence' => $openings];
-        $plan['plan_sha256'] = SolaStockJournalContract::payloadHash($plan);
+        $plan['plan_sha256'] = SolaInvJournalContract::payloadHash($plan);
         return $plan;
     }
 

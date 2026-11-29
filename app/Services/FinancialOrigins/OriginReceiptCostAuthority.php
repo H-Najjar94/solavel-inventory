@@ -3,7 +3,7 @@
 namespace App\Services\FinancialOrigins;
 
 use App\Models\Tenant\{GoodsReceipt, IntegrationDocumentLifecycleMapping, IntegrationMasterDataMapping, IntegrationOrganizationMapping, IntegrationOutboxEvent};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +41,7 @@ final readonly class OriginReceiptCostAuthority
         $reserved = $db->table('finance_document_matches')->where('organization_id', $mapping->finance_organization_id)->where('request_uuid', $request->request_uuid)->where('position_uuid', $position->position_uuid)->whereNotIn('state', ['abandoned', 'reversed'])->sum('quantity');
         abort_unless(!Decimal::gt((string) $reserved, (string) $position->quantity), 409);
         $snapshot = json_decode($match->snapshot, true, 512, JSON_THROW_ON_ERROR);
-        abort_unless(hash_equals(SolaStockJournalContract::payloadHash($snapshot), (string) ($proof['snapshot_hash'] ?? '')), 409);
+        abort_unless(hash_equals(SolaInvJournalContract::payloadHash($snapshot), (string) ($proof['snapshot_hash'] ?? '')), 409);
         $scale = $snapshot['finance_money_scale'] ?? null;
         abort_unless(is_int($scale) && $scale >= 0 && $scale <= 6 && $scale === ($proof['finance_money_scale'] ?? null), 409);
         $source = $snapshot['source'] ?? []; $receipt = $snapshot['receipt'] ?? []; $price = $snapshot['price'] ?? [];
@@ -91,7 +91,7 @@ final readonly class OriginReceiptCostAuthority
         abort_unless(Decimal::cmp($expectedAtReceipt, (string) $price['desired_acquisition_at_receipt_base'], 8) === 0 && Decimal::cmp($nativeReceiptBase, (string) $receipt['original_receipt_base_amount'], 8) === 0 && Decimal::cmp((string) $match->physical_cost_base, $nativeReceiptBase, 8) === 0, 409);
         abort_unless(isset($price['booked_fx_difference_base']) && Decimal::cmp(Decimal::sub((string) $match->booked_base, $expectedAtReceipt, 8), (string) $price['booked_fx_difference_base'], $scale) === 0, 409);
         $plan = json_decode($match->value_plan ?? 'null', true, 512, JSON_THROW_ON_ERROR);
-        abort_unless(($plan === null && ($proof['value_plan_hash'] ?? null) === null) || ($plan !== null && hash_equals(SolaStockJournalContract::payloadHash($plan), (string) ($proof['value_plan_hash'] ?? ''))), 409);
+        abort_unless(($plan === null && ($proof['value_plan_hash'] ?? null) === null) || ($plan !== null && hash_equals(SolaInvJournalContract::payloadHash($plan), (string) ($proof['value_plan_hash'] ?? ''))), 409);
         $generation = $direction === 'reverse' && ($match->reversal_generation ?? null) !== null
             ? OriginReceiptReverseGeneration::lock($db, $match, $request, $identity, $proof, $action) : null;
         if ($generation) $generation->assertPredecessorsReleased($db, $match, $request, $org, $mapping->mapping_uuid, (int) $line->item_id, (int) $grn->warehouse_id, (int) $grn->id);

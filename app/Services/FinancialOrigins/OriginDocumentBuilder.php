@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\FinancialOrigins;
 use App\Models\Tenant\{FinancialOriginCommand,FinancialOriginOutbox,FinancialOriginRequest,GoodsReceipt,IntegrationDocumentLifecycleMapping,IntegrationOrganizationMapping,IntegrationOutboxEvent,IntegrationSetting,Shipment};
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Stock\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,7 +21,7 @@ final class OriginDocumentBuilder
             && (int)$inverse->source_id===(int)$document->id && (int)$document->reversal_id===(int)$inverse->id),409);
         $original=FinancialOriginOutbox::query()->where('organization_id',$request->organization_id)->where('operation_uuid',$command->operation_uuid)
             ->where('physical_document_id',$document->id)->where('event_type',$shipment?'financial-origin.shipment.confirmed':'financial-origin.receipt.confirmed')->firstOrFail();
-        abort_unless(SolaStockJournalContract::payloadHash($original->payload)===$original->payload_hash,409);
+        abort_unless(SolaInvJournalContract::payloadHash($original->payload)===$original->payload_hash,409);
         $key=$original->external_source_key.':reversed:'.$inverse->id;
         if($existing=FinancialOriginOutbox::query()->where('organization_id',$request->organization_id)->where('external_source_key',$key)->first())return $existing;
         $journal=IntegrationOutboxEvent::query()->where('organization_id',$request->organization_id)->where('aggregate_id',$inverse->id)
@@ -49,7 +49,7 @@ final class OriginDocumentBuilder
             'event_uuid'=>$uuid,'operation_uuid'=>$command->operation_uuid,'event_type'=>$event,'source_document_type'=>$request->source_document_type,
             'source_document_id'=>$request->source_document_id,'source_journal_id'=>$request->source_journal_id,
             'physical_document_type'=>$original->physical_document_type,'physical_document_id'=>$document->id,'external_source_key'=>$key,
-            'payload_hash'=>SolaStockJournalContract::payloadHash($payload),'payload'=>$payload,'status'=>'pending']);
+            'payload_hash'=>SolaInvJournalContract::payloadHash($payload),'payload'=>$payload,'status'=>'pending']);
     }
 
     public function record(FinancialOriginRequest $request,FinancialOriginCommand $command,GoodsReceipt|Shipment $document):FinancialOriginOutbox
@@ -86,7 +86,7 @@ final class OriginDocumentBuilder
         abort_unless(count($lines)===$native->count(),409);
         $uuid=(string)Str::uuid();$setting=IntegrationSetting::query()->where('organization_id',$request->organization_id)->where('integration','solabooks')->firstOrFail();
         $event=$shipment?'financial-origin.shipment.confirmed':'financial-origin.receipt.confirmed';
-        $payload=['source_app'=>'solastock','schema_version'=>'financial-origin.v1','contract_version'=>SolaStockJournalContract::VERSION,
+        $payload=['source_app'=>'solastock','schema_version'=>'financial-origin.v1','contract_version'=>SolaInvJournalContract::VERSION,
             'event_type'=>$event,'event_uuid'=>$uuid,'external_source_key'=>$key,'inventory_organization_id'=>$request->organization_id,'finance_organization_id'=>$mapping->finance_organization_id,
             'identity'=>['central_client_id'=>$mapping->central_client_id,'central_organization_id'=>$mapping->central_organization_id,
                 'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,
@@ -101,19 +101,19 @@ final class OriginDocumentBuilder
             'request'=>app(OriginRequestService::class)->summary($request)];
         return FinancialOriginOutbox::create(['organization_id'=>$request->organization_id,'organization_mapping_uuid'=>$mapping->mapping_uuid,'event_uuid'=>$uuid,'operation_uuid'=>$command->operation_uuid,
             'event_type'=>$event,'source_document_type'=>$request->source_document_type,'source_document_id'=>$request->source_document_id,'source_journal_id'=>$request->source_journal_id,
-            'physical_document_type'=>$type,'physical_document_id'=>$document->id,'external_source_key'=>$key,'payload_hash'=>SolaStockJournalContract::payloadHash($payload),'payload'=>$payload,'status'=>'pending']);
+            'physical_document_type'=>$type,'physical_document_id'=>$document->id,'external_source_key'=>$key,'payload_hash'=>SolaInvJournalContract::payloadHash($payload),'payload'=>$payload,'status'=>'pending']);
     }
 
     /** Hash of the canonical signed journal envelope Finance receives (SolaBooksOutboxDeliveryService::sendClaimed), not of the raw outbox payload. */
     public static function journalHash(\App\Models\Tenant\IntegrationOutboxEvent $journal): string
     {
-        return SolaStockJournalContract::payloadHash(app(\App\Services\Integration\SolaStockJournalContractBuilder::class)->build($journal));
+        return SolaInvJournalContract::payloadHash(app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($journal));
     }
 
     /** Proofs emitted before the canonical envelope binding carried the raw outbox hash; both are bound to the same native event identity. */
     public static function journalHashMatches(\App\Models\Tenant\IntegrationOutboxEvent $journal, string $hash): bool
     {
-        return strlen($hash) === 64 && (hash_equals(SolaStockJournalContract::payloadHash($journal->payload), $hash)
+        return strlen($hash) === 64 && (hash_equals(SolaInvJournalContract::payloadHash($journal->payload), $hash)
             || hash_equals(self::journalHash($journal), $hash));
     }
 }

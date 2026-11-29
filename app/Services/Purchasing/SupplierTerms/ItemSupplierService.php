@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 /**
- * Owns supplier-item purchasing terms in SolaStock. Prices and quantities are kept
+ * Owns supplier-item purchasing terms in SolaInv. Prices and quantities are kept
  * as decimal strings; tiers are in purchase units, priced per purchase unit.
  */
 final class ItemSupplierService

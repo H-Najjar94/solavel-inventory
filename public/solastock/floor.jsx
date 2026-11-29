@@ -1,4 +1,4 @@
-/* SolaStock — Stock Floor: immersive 3D warehouse */
+/* SolaInv — Stock Floor: immersive 3D warehouse */
 const { useState: fUseState, useRef: fUseRef, useMemo: fUseMemo } = React;
 
 /* ---- build a rack grid for a warehouse ---- */

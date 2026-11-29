@@ -15,7 +15,7 @@ use App\Services\Integration\ConnectionWizardService;
 use App\Services\Integration\DefaultStockConnection;
 use App\Services\Integration\FinanceOnboardingReadiness;
 use App\Services\Integration\SolaBooksOutboxDeliveryService;
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use App\Services\InventoryWorkspace\FinanceDocumentLifecycleAuthority;
 use App\Services\InventoryWorkspace\WorkspaceContext;
 use App\Services\InventoryWorkspace\WorkspaceDispatcher;
@@ -84,7 +84,7 @@ final class FinanceWorkspaceController
             ->where('organization_id', $org->id)->where(fn ($q) => $q->whereNull('status')->orWhere('status', 'active'))->exists(),
             403, 'workspace_membership_required');
         // The organization must hold both products for any integration call. The acting
-        // member always needs SolaCount; SolaStock assignment is waived only for the
+        // member always needs SolaCount; SolaInv assignment is waived only for the
         // closed follow-through scope of an already reviewed financial document.
         $lifecycle = FinanceDocumentLifecycleAuthority::covers($input['action']);
         $catalogSource = in_array($input['action'], ['catalog.source-authorize', 'catalog.reconcile', 'catalog.status'], true) && ($input['authority_kind'] ?? null) === 'stock_catalog_source';
@@ -280,7 +280,7 @@ final class FinanceWorkspaceController
                     $facts = (array) ($authority['receiving_payload'] ?? []);
                     abort_unless($facts !== [], 503);
                     $provided = array_intersect_key((array) ($input['data'] ?? []), $facts);
-                    abort_unless(hash_equals(SolaStockJournalContract::payloadHash($facts), SolaStockJournalContract::payloadHash($provided)), 409, __('inventory.purchasing.source_mismatch'));
+                    abort_unless(hash_equals(SolaInvJournalContract::payloadHash($facts), SolaInvJournalContract::payloadHash($provided)), 409, __('inventory.purchasing.source_mismatch'));
                 }
                 $request->attributes->set('purchasing_authority', $authority);
                 if (str_starts_with($input['action'], 'purchasing.bill.')) {
@@ -325,7 +325,7 @@ final class FinanceWorkspaceController
             }
             if ($input['action'] === 'workspace.context') {
                 $context = app(WorkspaceContext::class)->read($request, (int) $org->id, $mapping !== null, $mapping?->status === 'verified' && $mapping?->activation_state === 'active');
-                // The same connection answer SolaStock's own page shows, for SolaCount's Connection Status.
+                // The same connection answer SolaInv's own page shows, for SolaCount's Connection Status.
                 $context['connection_summary'] = app(ConnectionSummary::class)->forOrganization((int) $org->id);
 
                 return response()->json(['success' => true, 'data' => $context]);

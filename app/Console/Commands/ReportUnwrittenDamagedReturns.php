@@ -14,7 +14,7 @@ use Illuminate\Console\Command;
  */
 final class ReportUnwrittenDamagedReturns extends Command
 {
-    protected $signature = 'returns:report-unwritten-damaged {--organization= : Exact SolaStock organization id}';
+    protected $signature = 'returns:report-unwritten-damaged {--organization= : Exact SolaInv organization id}';
 
     protected $description = 'Read-only: posted returns with damaged/retired lines and no DMG- write-off';
 

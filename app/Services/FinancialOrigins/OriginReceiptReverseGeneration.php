@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\FinancialOrigins;
 
-use App\Services\Integration\SolaStockJournalContract;
+use App\Services\Integration\SolaInvJournalContract;
 use Ramsey\Uuid\Uuid;
 
 /** A locked canonical Finance generation, never a caller-selected hold rearm. */
@@ -23,9 +23,9 @@ final readonly class OriginReceiptReverseGeneration
             && $number===($proof['reversal_generation']??null)
             && $row->state===($proof['reverse_generation_state']??null),409);
         $snapshot=json_decode($row->snapshot,true,512,JSON_THROW_ON_ERROR);
-        abort_unless(is_array($snapshot) && hash_equals(SolaStockJournalContract::payloadHash($snapshot),(string)($proof['reverse_snapshot_hash']??''))
+        abort_unless(is_array($snapshot) && hash_equals(SolaInvJournalContract::payloadHash($snapshot),(string)($proof['reverse_snapshot_hash']??''))
             && is_array($proof['reverse_generation_snapshot']??null)
-            && SolaStockJournalContract::canonicalJson($snapshot)===SolaStockJournalContract::canonicalJson($proof['reverse_generation_snapshot']),409);
+            && SolaInvJournalContract::canonicalJson($snapshot)===SolaInvJournalContract::canonicalJson($proof['reverse_generation_snapshot']),409);
         foreach(['phase'=>'match_inverse_before_expense_unpost','original_source_journal_id'=>(int)$request->source_journal_id,
             'original_match_journal_id'=>(int)$match->journal_entry_id,'request_uuid'=>$request->request_uuid,'source_revision'=>$request->source_revision,
             'reverse_actor_id'=>(int)$row->actor_id,'reverse_central_actor_id'=>(int)$row->central_actor_id,'closure_permission'=>'unpost',
@@ -39,7 +39,7 @@ final readonly class OriginReceiptReverseGeneration
         abort_unless(in_array($row->state,$states,true),409);
         $quote=$row->reverse_quote===null?null:json_decode($row->reverse_quote,true,512,JSON_THROW_ON_ERROR);
         abort_unless(($quote===null && ($proof['reverse_quote_hash']??null)===null)
-            || (is_array($quote) && hash_equals(SolaStockJournalContract::payloadHash($quote),(string)($proof['reverse_quote_hash']??''))
+            || (is_array($quote) && hash_equals(SolaInvJournalContract::payloadHash($quote),(string)($proof['reverse_quote_hash']??''))
                 && ($quote['reversal_generation']??null)===$number && ($quote['reversal_operation_uuid']??null)===$row->reversal_operation_uuid
                 && ($quote['plan_fingerprint']??null)===$row->plan_fingerprint),409);
         if($action==='release'){
@@ -75,7 +75,7 @@ final readonly class OriginReceiptReverseGeneration
                 && ($quote['plan_fingerprint'] ?? null) === $prior->plan_fingerprint
                 && ($release['quote']['abandoned'] ?? null) === true, 409);
             $abandoned = $release['quote']; unset($abandoned['abandoned']);
-            abort_unless(SolaStockJournalContract::canonicalJson($abandoned) === SolaStockJournalContract::canonicalJson($quote), 409);
+            abort_unless(SolaInvJournalContract::canonicalJson($abandoned) === SolaInvJournalContract::canonicalJson($quote), 409);
             $ack = $release['acknowledgement'] ?? null;
             foreach (['state' => 'abandoned', 'operation_uuid' => $match->operation_uuid,
                 'reversal_generation' => (int) $prior->generation, 'reversal_operation_uuid' => $prior->reversal_operation_uuid,

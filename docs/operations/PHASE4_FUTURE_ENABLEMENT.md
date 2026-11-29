@@ -3,7 +3,7 @@
 Do not use this runbook before rollout approval.
 
 1. Resolve reviewed mapping conflicts and capture an approved manifest hash.
-2. Verify Finance and SolaStock served commits, health, SSO, EN/AR/RTL, and
+2. Verify Finance and SolaInv served commits, health, SSO, EN/AR/RTL, and
    additive schema.
 3. Confirm the Finance receiver remains blocked while selecting only newly
    approved v2 events for `ready`; never promote historical pending/ignored rows.

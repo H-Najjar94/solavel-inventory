@@ -1,4 +1,4 @@
-/* SolaStock — app shell: routing, theme, mount */
+/* SolaInv — app shell: routing, theme, mount */
 const { useState: aUseState, useEffect: aUseEffect } = React;
 
 function App() {

@@ -2,7 +2,7 @@
 
 // صفحات الأخطاء الموحدة (resources/views/errors/_branded*.blade.php).
 return [
-    'app_name' => 'SolaStock',
+    'app_name' => 'SolaInv',
     'app_subtitle' => 'إدارة المخزون',
 
     'link' => ['back' => 'العودة إلى الصفحة السابقة', 'home' => 'العودة إلى لوحة التحكم'],

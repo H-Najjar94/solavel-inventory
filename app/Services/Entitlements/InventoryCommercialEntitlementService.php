@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 /**
- * SolaStock's commercial gate.
+ * SolaInv's commercial gate.
  *
  * It answers one question — "may this tenant use this permission?" — and it
  * delegates the actual decision to EntitlementAccessDecision, which enforces the
@@ -154,7 +154,7 @@ class InventoryCommercialEntitlementService
             null,
             [
                 'evaluated_at' => $row->evaluated_at ?? null,
-                // Central's per-app plan check (SolaCount Premium+ and SolaStock Premium+).
+                // Central's per-app plan check (SolaCount Premium+ and SolaInv Premium+).
                 'delivery_entitled' => ($capabilities['connection_activation_delivery_entitled'] ?? false) === true,
                 'plan_requirements' => is_array($capabilities['plan_requirements'] ?? null) ? $capabilities['plan_requirements'] : null,
             ]
@@ -264,7 +264,7 @@ class InventoryCommercialEntitlementService
             return;
         }
 
-        Log::warning('SolaStock entitlement snapshot is stale; serving it anyway (age does not gate access)', [
+        Log::warning('SolaInv entitlement snapshot is stale; serving it anyway (age does not gate access)', [
             'verification_state' => $state,
             'age_minutes' => $meta['age_minutes'] ?? null,
             'pushed_at_utc' => $meta['pushed_at'] ?? null,

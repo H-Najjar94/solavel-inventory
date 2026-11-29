@@ -122,7 +122,7 @@ class CustomerItemIdentityTest extends TestCase
         $ids = [$unmappedItem->id, $conflictItem->id, $foreignItem->id];
 
         $this->assertSame([], $this->reader()->forCustomerItems(TenantTestManager::ORG_A, $customer->id, $ids));
-        // Asking on behalf of another SolaStock organization never resolves.
+        // Asking on behalf of another SolaInv organization never resolves.
         $this->assertSame([], $this->reader()->forCustomerItems(TenantTestManager::ORG_B, $customer->id, $ids));
 
         // An unmapped customer resolves nothing even for a mapped item.

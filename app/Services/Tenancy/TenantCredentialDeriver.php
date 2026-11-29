@@ -6,7 +6,7 @@ use InvalidArgumentException;
 
 /**
  * Deterministic Tenant Credential Deriver (ported verbatim from solavel-finance
- * so SolaStock derives the SAME per-tenant credentials the other apps already
+ * so SolaInv derives the SAME per-tenant credentials the other apps already
  * provisioned on the shared tenant_XXXXXX databases).
  *
  * Generates consistent, reproducible database credentials from a tenant id.

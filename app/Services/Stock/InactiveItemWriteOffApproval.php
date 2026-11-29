@@ -13,10 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Q12.6 (owner decision 2026-10-18, Finance NF-1198-03 counterpart): the ONE controlled workflow that reduces /
- * writes off existing stock of an INACTIVE item in SolaStock.
+ * writes off existing stock of an INACTIVE item in SolaInv.
  *
  *   1. draft stock adjustment with DECREASE lines (InactiveItemPolicy::guardDocumentLine: within positive stock);
- *   2. approve(): a second person holding inventory.adjustments.write_off_inactive (owner / SolaStock
+ *   2. approve(): a second person holding inventory.adjustments.write_off_inactive (owner / SolaInv
  *      Administrator by default: only full app authority holds it unless an owner grants it in a custom role)
  *      records an immutable approval (inventory_audit_logs "stock_adjustment.inactive_write_off_approved") bound to
  *      a sha256 snapshot of the draft's lines; editing the draft afterwards voids it. The approver can never be
@@ -29,7 +29,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Every write-off path ends in the ledger check, so the HTTP route, the signed Finance workspace action and any
  * direct service caller are held to the same rule. Same-direction Finance approval target:
- * inventory.inactive_item_write_off (Finance-side only; SolaStock has no generic approval engine).
+ * inventory.inactive_item_write_off (Finance-side only; SolaInv has no generic approval engine).
  */
 final class InactiveItemWriteOffApproval
 {

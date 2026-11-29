@@ -151,7 +151,7 @@ class InventoryCommercialEntitlementTest extends TestCase
      * and asserted the exact opposite of what it asserts now.
      *
      * It encoded the OLD contract: once a snapshot aged past 24h + 72h of grace,
-     * SolaStock dropped the tenant into "restricted safe mode" and denied every
+     * SolaInv dropped the tenant into "restricted safe mode" and denied every
      * write with `entitlement_verification_stale`.
      *
      * That contract was wrong. `beyond_max_stale` says our PUSH PIPELINE has been

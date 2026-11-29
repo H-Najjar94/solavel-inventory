@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'subject' => 'تقرير SolaStock المجدول: :report',
+    'subject' => 'تقرير SolaInv المجدول: :report',
     'rows' => 'الصفوف',
     'summary' => 'الملخص',
 ];

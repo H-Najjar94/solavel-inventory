@@ -1,6 +1,6 @@
 // Client-side SPA navigation reporter.
 //
-// SolaStock is a React single-page app, so react-router navigations never reach
+// SolaInv is a React single-page app, so react-router navigations never reach
 // the server. This posts one page_view per in-app navigation to the
 // api.v1.spa-view endpoint, which forwards it to the central event log
 // (source_app=inventory) so every "move" is visible in the admin event log.

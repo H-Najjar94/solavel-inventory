@@ -20,7 +20,7 @@ class SolaBooksOutboxDeliveryService
     public function __construct(
         private OrganizationContext $context,
         private AccountingJournalBuilder $journals,
-        private SolaStockJournalContractBuilder $contracts,
+        private SolaInvJournalContractBuilder $contracts,
         private IntegrationOutboxService $outbox,
         private IntegrationSafetyHold $safety,
     ) {}
@@ -57,7 +57,7 @@ class SolaBooksOutboxDeliveryService
 
             try {
                 $payload = $this->journalPayload($event, $orgId);
-                $body = SolaStockJournalContract::canonicalJson($payload);
+                $body = SolaInvJournalContract::canonicalJson($payload);
                 $response = $this->signedClient($event, $payload, $body)
                     ->withBody($body, 'application/json')
                     ->post($this->journalEndpoint());
@@ -166,7 +166,7 @@ class SolaBooksOutboxDeliveryService
                 'X-Client-Id' => $clientId,
                 'X-Organization-Id' => $orgId,
                 'Idempotency-Key' => $event->idempotency_key,
-                'X-SolaStock-Event-UUID' => $event->event_uuid,
+                'X-SolaInv-Event-UUID' => $event->event_uuid,
             ]);
     }
 
@@ -226,8 +226,8 @@ class SolaBooksOutboxDeliveryService
         $setting=IntegrationSetting::query()->where('organization_id',$mapping->solastock_organization_id)->where('integration','solabooks')->firstOrFail();
         abort_unless($setting->mode==='active',409);
         $key='party:'.hash('sha256',$mapping->mapping_uuid.'|'.$state->entity_type.'|stock|'.$state->source_id.'|'.$state->source_revision);
-        $payload=['source_app'=>'solastock','schema_version'=>'purchasing.parties.v1','contract_version'=>SolaStockJournalContract::VERSION,'event_type'=>'purchasing.party.changed','event_uuid'=>(string)Str::uuid(),'external_source_key'=>$key,'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,'identity'=>['central_client_id'=>$mapping->central_client_id,'central_organization_id'=>$mapping->central_organization_id,'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,'integration_mapping_id'=>$mapping->id,'signing_key_id'=>(string)data_get($setting->meta,'signing_key_id'),'organization_mapping_uuid'=>$mapping->mapping_uuid],'party'=>['source_app'=>'stock','entity_type'=>$state->entity_type,'source_id'=>(int)$state->source_id,'source_revision'=>$state->source_revision]];
-        $body=SolaStockJournalContract::canonicalJson($payload);
+        $payload=['source_app'=>'solastock','schema_version'=>'purchasing.parties.v1','contract_version'=>SolaInvJournalContract::VERSION,'event_type'=>'purchasing.party.changed','event_uuid'=>(string)Str::uuid(),'external_source_key'=>$key,'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,'identity'=>['central_client_id'=>$mapping->central_client_id,'central_organization_id'=>$mapping->central_organization_id,'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,'integration_mapping_id'=>$mapping->id,'signing_key_id'=>(string)data_get($setting->meta,'signing_key_id'),'organization_mapping_uuid'=>$mapping->mapping_uuid],'party'=>['source_app'=>'stock','entity_type'=>$state->entity_type,'source_id'=>(int)$state->source_id,'source_revision'=>$state->source_revision]];
+        $body=SolaInvJournalContract::canonicalJson($payload);
         $endpoint=preg_replace('~/journal-entries(?:\\?.*)?$~','/purchasing/parties',$this->journalEndpoint());
         if(!$endpoint||$endpoint===$this->journalEndpoint())throw new RuntimeException('party_connection_pending');
         $event=new IntegrationOutboxEvent(['organization_id'=>$mapping->solastock_organization_id,'idempotency_key'=>$key,'event_uuid'=>$payload['event_uuid']]);
@@ -246,12 +246,12 @@ class SolaBooksOutboxDeliveryService
         $mapping = app(ReceivingRequestService::class)->mapping();
         $setting = IntegrationSetting::query()->where('organization_id', $this->context->idOrFail())->where('integration', 'solabooks')->firstOrFail();
         $key = 'purchasing:authorize:'.Str::uuid();
-        $payload = ['source_app' => 'solastock', 'schema_version' => 'purchasing.v1', 'contract_version' => SolaStockJournalContract::VERSION, 'event_type' => 'purchasing.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'integration_mapping_id' => $mapping->id, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id'), 'organization_mapping_uuid' => $mapping->mapping_uuid], 'actor_id' => $actorId, 'source_bill_id' => $billId, 'permission' => $permission];
+        $payload = ['source_app' => 'solastock', 'schema_version' => 'purchasing.v1', 'contract_version' => SolaInvJournalContract::VERSION, 'event_type' => 'purchasing.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'integration_mapping_id' => $mapping->id, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id'), 'organization_mapping_uuid' => $mapping->mapping_uuid], 'actor_id' => $actorId, 'source_bill_id' => $billId, 'permission' => $permission];
         if(isset($closureFacts['party_command']))$payload+=array_intersect_key($closureFacts,array_flip(['party_command','party_supplier_id']));
         if (in_array($permission, ['unpost', 'void'], true) || ($closureFacts['command']??null)==='cancel') {
             $payload += array_intersect_key($closureFacts, array_flip(['closing_bill_journal_id', 'request_uuid', 'source_revision','expected_revision','command']));
         }
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/purchasing/authorize', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -273,7 +273,7 @@ class SolaBooksOutboxDeliveryService
         $setting = IntegrationSetting::query()->where('organization_id', $this->context->idOrFail())->where('integration', 'solabooks')->firstOrFail();
         $key = 'sales:authorize:'.Str::uuid();
         $payload = [
-            'source_app' => 'solastock', 'schema_version' => 'sales.v1', 'contract_version' => SolaStockJournalContract::VERSION,
+            'source_app' => 'solastock', 'schema_version' => 'sales.v1', 'contract_version' => SolaInvJournalContract::VERSION,
             'event_type' => 'sales.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key,
             'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id,
             'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id,
@@ -282,7 +282,7 @@ class SolaBooksOutboxDeliveryService
             'actor_id' => $actorId, 'source_invoice_id' => $invoiceId, 'permission' => $permission,
         ];
         $payload += array_intersect_key($reviewFacts, array_flip(['party_command', 'party_customer_id', 'request_uuid', 'source_revision', 'expected_revision', 'command', 'closing_invoice_journal_id', 'purpose', 'credit_note_id', 'operation_uuid', 'credit_revision', 'hold_fingerprint', 'reversal_operation_uuid', 'closure_permission', 'original_credit_journal_id']));
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/sales/authorize', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -316,7 +316,7 @@ class SolaBooksOutboxDeliveryService
         $mapping=app(ReceivingRequestService::class)->mapping();
         $setting=IntegrationSetting::query()->where('organization_id',$this->context->idOrFail())->where('integration','solabooks')->firstOrFail();
         $key='origin:physical-reversal:'.Str::uuid();
-        $payload=['source_app'=>'solastock','schema_version'=>'financial-origin.v1','contract_version'=>SolaStockJournalContract::VERSION,
+        $payload=['source_app'=>'solastock','schema_version'=>'financial-origin.v1','contract_version'=>SolaInvJournalContract::VERSION,
             'event_type'=>'financial-origin.physical-reversal.authorize','event_uuid'=>(string)Str::uuid(),'external_source_key'=>$key,
             'authority_kind'=>'posted_financial_origin_physical_reversal','actor_id'=>0,
             'source_document_type'=>$facts['source_document_type'],
@@ -325,7 +325,7 @@ class SolaBooksOutboxDeliveryService
                 'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,
                 'organization_mapping_uuid'=>$mapping->mapping_uuid,'integration_mapping_id'=>$mapping->id,
                 'signing_key_id'=>(string)data_get($setting->meta,'signing_key_id')],'physical_reversal'=>$facts];
-        $body=SolaStockJournalContract::canonicalJson($payload);
+        $body=SolaInvJournalContract::canonicalJson($payload);
         $endpoint=preg_replace('~/journal-entries(?:\\?.*)?$~','/financial-origins/physical-reversals/authorize',$this->journalEndpoint());
         abort_unless($endpoint && $endpoint!==$this->journalEndpoint(),503);
         $event=new IntegrationOutboxEvent(['organization_id'=>$mapping->solastock_organization_id,'idempotency_key'=>$key,'event_uuid'=>$payload['event_uuid']]);
@@ -349,7 +349,7 @@ class SolaBooksOutboxDeliveryService
         $sales = $origin->domain() === 'sales';
         $key = 'origin:authorize:'.Str::uuid();
         $payload = [
-            'source_app' => 'solastock', 'schema_version' => 'financial-origin.v1', 'contract_version' => SolaStockJournalContract::VERSION,
+            'source_app' => 'solastock', 'schema_version' => 'financial-origin.v1', 'contract_version' => SolaInvJournalContract::VERSION,
             'event_type' => $sales ? 'sales.origin.authorize' : 'purchasing.origin.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key,
             'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id,
             'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id,
@@ -358,7 +358,7 @@ class SolaBooksOutboxDeliveryService
             'actor_id' => $actorId, 'source_document_type' => $origin->type, 'source_document_id' => $origin->documentId, 'source_journal_id' => $origin->journalId, 'permission' => $permission,
         ];
         $payload += array_intersect_key($reviewFacts, array_flip(['request_uuid', 'source_revision', 'expected_revision', 'command', 'operation_uuid', 'purpose', 'closure_permission', 'closing_source_journal_id', 'cash_demand']));
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', $sales ? '/sales/origins/authorize' : '/purchasing/origins/authorize', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -381,8 +381,8 @@ class SolaBooksOutboxDeliveryService
         $mapping = app(ReceivingRequestService::class)->mapping();
         $setting = IntegrationSetting::query()->where('organization_id', $this->context->idOrFail())->where('integration', 'solabooks')->firstOrFail();
         $key = 'purchasing:settlement-authorize:'.Str::uuid();
-        $payload = ['source_app' => 'solastock', 'schema_version' => 'purchasing.v2', 'contract_version' => SolaStockJournalContract::VERSION, 'event_type' => 'purchasing.settlement.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'integration_mapping_id' => $mapping->id, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id'), 'organization_mapping_uuid' => $mapping->mapping_uuid], 'operation' => $operation, 'settlement' => $facts];
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $payload = ['source_app' => 'solastock', 'schema_version' => 'purchasing.v2', 'contract_version' => SolaInvJournalContract::VERSION, 'event_type' => 'purchasing.settlement.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id, 'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id, 'integration_mapping_id' => $mapping->id, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id'), 'organization_mapping_uuid' => $mapping->mapping_uuid], 'operation' => $operation, 'settlement' => $facts];
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/purchasing/settlements/authorize', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -409,14 +409,14 @@ class SolaBooksOutboxDeliveryService
         abort_unless($actorId>0&&$returnId>0&&$receiptId>0&&DB::connection('tenant')->transactionLevel()===0,403);
         $setting=IntegrationSetting::query()->where('organization_id',$this->context->idOrFail())->where('integration','solabooks')->firstOrFail();
         $key='purchasing:returns:capabilities:'.Str::uuid();
-        $payload=['source_app'=>'solastock','schema_version'=>'purchasing.v1','contract_version'=>SolaStockJournalContract::VERSION,
+        $payload=['source_app'=>'solastock','schema_version'=>'purchasing.v1','contract_version'=>SolaInvJournalContract::VERSION,
             'event_type'=>'purchasing.returns.capabilities','event_uuid'=>(string)Str::uuid(),'external_source_key'=>$key,
             'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,
             'identity'=>['central_client_id'=>$mapping->central_client_id,'central_organization_id'=>$mapping->central_organization_id,
                 'inventory_organization_id'=>$mapping->solastock_organization_id,'finance_organization_id'=>$mapping->finance_organization_id,
                 'integration_mapping_id'=>$mapping->id,'organization_mapping_uuid'=>$mapping->mapping_uuid,'signing_key_id'=>(string)data_get($setting->meta,'signing_key_id')],
             'actor_id'=>$actorId,'source_return_id'=>$returnId,'source_receipt_id'=>$receiptId];
-        $body=SolaStockJournalContract::canonicalJson($payload);
+        $body=SolaInvJournalContract::canonicalJson($payload);
         $endpoint=preg_replace('~/journal-entries(?:\\?.*)?$~','/purchasing/returns/capabilities',$this->journalEndpoint());
         if(!$endpoint||$endpoint===$this->journalEndpoint())throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         $event=new IntegrationOutboxEvent(['organization_id'=>$mapping->solastock_organization_id,'idempotency_key'=>$key,'event_uuid'=>$payload['event_uuid']]);
@@ -439,11 +439,11 @@ class SolaBooksOutboxDeliveryService
         if (! $document->lease_expires_at || $document->lease_expires_at->isPast()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         }
-        if (! hash_equals((string) $document->payload_hash, hash('sha256', SolaStockJournalContract::canonicalJson($payload)))) {
+        if (! hash_equals((string) $document->payload_hash, hash('sha256', SolaInvJournalContract::canonicalJson($payload)))) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         }
         app(PartyDocumentDependency::class)->ensure($payload, (int) $document->organization_id, (string) ($payload['identity']['organization_mapping_uuid'] ?? ''));
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/purchasing/receipts', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -468,11 +468,11 @@ class SolaBooksOutboxDeliveryService
             || ($payload['event_uuid'] ?? null) !== $document->event_uuid
             || (int) ($payload['inventory_organization_id'] ?? 0) !== (int) $document->organization_id
             || ($payload['identity']['organization_mapping_uuid'] ?? null) !== $document->organization_mapping_uuid
-            || ! hash_equals((string) $document->payload_hash, hash('sha256', SolaStockJournalContract::canonicalJson($payload)))) {
+            || ! hash_equals((string) $document->payload_hash, hash('sha256', SolaInvJournalContract::canonicalJson($payload)))) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         }
         app(PartyDocumentDependency::class)->ensure($payload, (int) $document->organization_id, (string) ($payload['identity']['organization_mapping_uuid'] ?? ''));
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/sales/documents', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -497,12 +497,12 @@ class SolaBooksOutboxDeliveryService
             || ($payload['event_uuid'] ?? null) !== $document->event_uuid
             || (int) ($payload['inventory_organization_id'] ?? 0) !== (int) $document->organization_id
             || ($payload['identity']['organization_mapping_uuid'] ?? null) !== $document->organization_mapping_uuid
-            || ! hash_equals((string) $document->payload_hash, hash('sha256', SolaStockJournalContract::canonicalJson($payload)))) {
+            || ! hash_equals((string) $document->payload_hash, hash('sha256', SolaInvJournalContract::canonicalJson($payload)))) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         }
         abort_unless(($payload['source_document_type'] ?? null) === $document->source_document_type && (int) ($payload['source_document_id'] ?? 0) === (int) $document->source_document_id && (int) ($payload['source_journal_id'] ?? 0) === (int) $document->source_journal_id
             && (($document->source_document_type === 'sales_receipt' && str_starts_with($document->event_type, 'financial-origin.shipment.')) || ($document->source_document_type === 'expense' && str_starts_with($document->event_type, 'financial-origin.receipt.'))), 403);
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/financial-origins/documents', $this->journalEndpoint());
         if (! $endpoint || $endpoint === $this->journalEndpoint()) {
             throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
@@ -521,7 +521,7 @@ class SolaBooksOutboxDeliveryService
         $setting = IntegrationSetting::query()->where('organization_id', $this->context->idOrFail())->where('integration', 'solabooks')->firstOrFail();
         $key = 'purchasing:return-request-authorize:'.Str::uuid();
         $facts = (array) ($data['canonical_payload'] ?? $data);
-        $payload = ['source_app'=>'solastock', 'schema_version'=>'purchasing.return_request.v1', 'contract_version'=>SolaStockJournalContract::VERSION,
+        $payload = ['source_app'=>'solastock', 'schema_version'=>'purchasing.return_request.v1', 'contract_version'=>SolaInvJournalContract::VERSION,
             'event_type'=>'purchasing.return_request.authorize', 'event_uuid'=>(string) Str::uuid(), 'external_source_key'=>$key,
             'inventory_organization_id'=>$mapping->solastock_organization_id, 'finance_organization_id'=>$mapping->finance_organization_id,
             'identity'=>['central_client_id'=>$mapping->central_client_id, 'central_organization_id'=>$mapping->central_organization_id,
@@ -536,7 +536,7 @@ class SolaBooksOutboxDeliveryService
             \Illuminate\Support\Facades\Validator::make(['operation_uuid'=>$uuid], ['operation_uuid'=>'required|uuid'])->validate();
             $payload['operation_uuid']=$uuid;
         }
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/purchasing/return-requests/authorize', $this->journalEndpoint());
         if (!$endpoint || $endpoint === $this->journalEndpoint()) throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         $event = new IntegrationOutboxEvent(['organization_id'=>$mapping->solastock_organization_id,'idempotency_key'=>$key,'event_uuid'=>$payload['event_uuid']]);
@@ -563,7 +563,7 @@ class SolaBooksOutboxDeliveryService
             ->where('finance_organization_id', (int) $setting->solabooks_organization_id)
             ->where('central_client_id', (int) ($setting->meta['client_id'] ?? 0))
             ->where('tenant_database_identity', (string) DB::connection('tenant')->getDatabaseName())
-            ->where('contract_version', SolaStockJournalContract::VERSION)
+            ->where('contract_version', SolaInvJournalContract::VERSION)
             ->whereIn('status', ['verified_hold', 'verified'])
             ->whereIn('activation_state', ['maintenance_hold', 'active'])
             ->firstOrFail();
@@ -589,7 +589,7 @@ class SolaBooksOutboxDeliveryService
         }
         $data = $response->json('data') ?? [];
         if (empty($data['key_id']) || empty($data['secret']) || ($data['protocol_version'] ?? null) !== ExternalRequestSignature::VERSION
-            || ($data['contract_version'] ?? null) !== SolaStockJournalContract::VERSION) {
+            || ($data['contract_version'] ?? null) !== SolaInvJournalContract::VERSION) {
             throw new RuntimeException(__('inventory.integration.invalid_signing_response'));
         }
         $meta = $setting->meta ?? [];
@@ -690,11 +690,11 @@ class SolaBooksOutboxDeliveryService
         if ($event->status !== 'processing' || ! $event->lease_token) {
             throw new RuntimeException('A current processing lease is required.');
         }
-        if ($event->contract_version !== SolaStockJournalContract::VERSION) {
+        if ($event->contract_version !== SolaInvJournalContract::VERSION) {
             throw new RuntimeException('Only solastock-journal.v2 may use the durable transport.');
         }
         $payload = $this->journalPayload($event, (int) $event->organization_id);
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $response = $this->signedClient($event, $payload, $body)
             ->withBody($body, 'application/json')
             ->post($this->journalEndpoint());
@@ -744,7 +744,7 @@ class SolaBooksOutboxDeliveryService
         $mapping = app(ReceivingRequestService::class)->mapping();
         $setting = IntegrationSetting::query()->where('organization_id', $this->context->idOrFail())->where('integration', 'solabooks')->firstOrFail();
         $key = 'financial-origin:settlement-authorize:'.Str::uuid();
-        $payload = ['source_app' => 'solastock', 'schema_version' => 'financial-origin.v1', 'contract_version' => SolaStockJournalContract::VERSION,
+        $payload = ['source_app' => 'solastock', 'schema_version' => 'financial-origin.v1', 'contract_version' => SolaInvJournalContract::VERSION,
             'event_type' => 'financial-origin.settlement.authorize', 'event_uuid' => (string) Str::uuid(), 'external_source_key' => $key,
             'inventory_organization_id' => $mapping->solastock_organization_id, 'finance_organization_id' => $mapping->finance_organization_id,
             'identity' => ['central_client_id' => $mapping->central_client_id, 'central_organization_id' => $mapping->central_organization_id,
@@ -752,7 +752,7 @@ class SolaBooksOutboxDeliveryService
                 'integration_mapping_id' => $mapping->id, 'signing_key_id' => (string) data_get($setting->meta, 'signing_key_id'), 'organization_mapping_uuid' => $mapping->mapping_uuid],
             'authority_kind' => 'posted_financial_origin_settlement', 'source_document_type' => 'expense',
             'actor_id' => $actor, 'operation' => $operation, 'settlement' => $facts];
-        $body = SolaStockJournalContract::canonicalJson($payload);
+        $body = SolaInvJournalContract::canonicalJson($payload);
         $endpoint = preg_replace('~/journal-entries(?:\\?.*)?$~', '/financial-origins/settlements/authorize', $this->journalEndpoint());
         if (!$endpoint || $endpoint === $this->journalEndpoint()) throw new RuntimeException(__('inventory.purchasing.connection_review_required'));
         $event = new IntegrationOutboxEvent(['organization_id' => $mapping->solastock_organization_id, 'idempotency_key' => $key, 'event_uuid' => $payload['event_uuid']]);
