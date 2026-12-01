@@ -1,3 +1,5 @@
+import './ScanAttachmentAction.css';
+import scannerLogo from './SolaScanner.svg';
 import React, { useEffect, useRef, useState } from 'react';
 
 const labels: Record<string, [string, string, string]> = {
@@ -88,7 +90,7 @@ export function ScanAttachmentAction({ app, company, record, disabled, onFile }:
             accept.current(file);
         });
     }
-    return <span>
+    return <span className="solascanner-attachment">
         <button ref={target} type="button" disabled={disabled} onClick={open} onPaste={event => {
             if (!pending.current || disabled) return;
             event.preventDefault();
@@ -98,7 +100,7 @@ export function ScanAttachmentAction({ app, company, record, disabled, onFile }:
             transfer.current?.abort();
             setMessage('');
             onFile(file);
-        }}>{copy[0]}</button>
+        }}><img src={scannerLogo} alt="" />{copy[0]}</button>
         {message && <small role="status"> {message}</small>}
     </span>;
 }
