@@ -1,3 +1,4 @@
+import { SolaScannerDownload } from '../../shared/SolaScannerDownload';
 import {ConfirmedActionButton} from './ConfirmedActionButton';
 import {text as feedbackText} from '../../shared/feedback/messages';
 import React, { useRef, useState } from 'react';
@@ -60,6 +61,7 @@ export default function ItemAttachments({ itemId, canManage }) {
     const action = canManage && (
         <>
             {validation&&<p className="field-error" role="alert">{validation}</p>}
+            <SolaScannerDownload />
             <input ref={fileRef} type="file" hidden onChange={upload} />
             <button type="button" className="btn btn--primary item-media-upload" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {busy ? t('media.uploading', 'Uploading…') : t('media.uploadAttachment')}
