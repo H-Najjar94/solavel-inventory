@@ -37,3 +37,7 @@ These rules apply to every agent (Claude, Codex, others) working on the Solavel 
 - For every new task keep temporary work under a unique `/var/tmp/solavel/` directory (rule 2); save anything important in its durable location, then remove the task directory and worktree when the task ends.
 - Report the exact paths removed, remaining blockers, and actual free disk space before and after (`df -B1 /`).
 - When the owner asks to save a rule permanently: update the shared policy (H-Najjar94/solavel `docs/agents/SOLAVEL_AGENT_RULES.md`), the applicable repo `AGENTS.md`/`CLAUDE.md` and the host-level instruction files; commit the changes; and verify rule discovery in fresh Codex and Claude Code sessions.
+
+## Localization release review
+
+Before releasing changed user-facing text, run `python3 scripts/check-changed-localization.py <live-source-commit>`. Review each affected surface in every selectable language, including shared components, messages and generated documents. Verify terminology, unexpected fallback, placeholders, plurals, formatting, mobile layouts and both reading directions. Verify that switching languages preserves entered data and identifiers. Record per-language results with release evidence. Track pre-existing gaps in untouched features separately.
