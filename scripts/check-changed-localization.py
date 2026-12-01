@@ -8,15 +8,20 @@ import subprocess
 import sys
 
 base = sys.argv[1]
+target = sys.argv[2] if len(sys.argv) > 2 else None
+def git(*args):
+    return subprocess.check_output(['git', *args], text=True)
+def read_candidate(path):
+    if target:
+        r = subprocess.run(['git', 'show', f'{target}:{path}'], capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
+    return path.read_text() if path.is_file() else None
 root = pathlib.Path.cwd()
 catalog = pathlib.Path('resources/lang' if (root / 'resources/lang/en').is_dir() else 'lang')
 SOURCE, PATTERN = ('app/Services/Preferences/AccountPreferenceSync.php', 'LOCALES\\s*=\\s*\\[(.*?)\\]')
-config = pathlib.Path(SOURCE).read_text()
+config = read_candidate(pathlib.Path(SOURCE))
 locales = re.findall(r"'([a-z]{2})'", re.search(PATTERN, config, re.S)[1])
 assert 'en' in locales and len(locales) == len(set(locales))
-def git(*args):
-    return subprocess.check_output(['git', *args], text=True)
-
 def flatten(value, prefix=()):
     if isinstance(value, dict):
         for key, child in value.items():
@@ -53,10 +58,10 @@ def messages(path, previous=False):
         if result.returncode:
             return {}
         source = result.stdout
-    elif path.is_file():
-        source = path.read_text()
     else:
-        return {}
+        source = read_candidate(path)
+        if source is None:
+            return {}
     if path.suffix == '.php':
         return php_entries(source)
     return dict(flatten(json.loads(source)))
@@ -66,7 +71,7 @@ def placeholders(value):
 
 groups = collections.defaultdict(set)
 errors = []
-for name in git('diff','--name-only',base,'--',str(catalog)).splitlines():
+for name in git('diff','--name-only',base,*([target] if target else []),'--',str(catalog)).splitlines():
     p = pathlib.Path(name)
     relative = p.relative_to(catalog)
     locale = relative.parts[0].removesuffix('.json')
@@ -92,7 +97,24 @@ for group, keys in groups.items():
             if not isinstance(value,str) or not value.strip() or placeholders(reference) != placeholders(value):
                 errors.append(f'{path(locale)} {".".join(key)}: missing, empty, or mismatched placeholders')
 
-diff = git('diff','--unified=0',base,'--','*.blade.php','*.tsx','*.vue')
+frontend = pathlib.Path('resources/js/solastock/i18n/locales')
+changed = set()
+for file in git('diff','--name-only',base,*([target] if target else []),'--',str(frontend)).splitlines():
+    p = pathlib.Path(file)
+    if p.suffix != '.json' or p.stem not in locales:
+        continue
+    before, after = messages(p, True), messages(p)
+    changed.update(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+for key in changed:
+    reference = messages(frontend/'en.json').get(key)
+    if isinstance(reference,str):
+        for locale in locales:
+            p = frontend/(locale+'.json')
+            value = messages(p).get(key)
+            if not isinstance(value,str) or not value.strip() or placeholders(value) != placeholders(reference):
+                errors.append(f'{p} {".".join(key)}: missing, empty, or mismatched placeholders')
+
+diff = git('diff','--unified=0',base,*([target] if target else []),'--','*.blade.php','*.tsx','*.jsx','*.vue')
 for line in diff.splitlines():
     if line.startswith('+++ '):
         file = line[4:]

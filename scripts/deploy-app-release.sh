@@ -35,6 +35,9 @@ assert_live(){
 assert_live; old=$(readlink -f "$root/current")
 [[ $(git_repo rev-parse HEAD) == "$sha" && -z $(git_repo status --porcelain --untracked-files=all) ]] || fail 'Source must be clean at the requested commit.'
 git_repo merge-base --is-ancestor "$baseline" "$sha" || fail 'Reviewed live baseline is not an ancestor.'
+if ! ((test_mode)); then
+ (cd "$repo" && git_repo show "$sha:scripts/check-changed-localization.py" | runuser -u "$app_user" -- python3 - "$expected_sha" "$sha") || fail 'Changed localization checks failed.'
+fi
 remote_sha=$(git_repo ls-remote --exit-code origin "refs/heads/$branch" | awk 'NR==1{print $1}')
 [[ "$remote_sha" == "$sha" ]] || fail 'Candidate is not the exact pushed branch commit.'
 [[ ! $(git_repo ls-tree --name-only "$sha" .env) ]] || fail 'Secrets must not be exported from Git.'
