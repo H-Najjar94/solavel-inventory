@@ -89,6 +89,8 @@ for group, keys in groups.items():
         if not isinstance(reference,str):
             if group or not key or not isinstance(key[-1],str):
                 continue
+            if not any(key in messages(path(locale)) for locale in locales):
+                continue
             reference = key[-1]
         for locale in locales:
             value = messages(path(locale)).get(key)
