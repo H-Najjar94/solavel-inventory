@@ -1,0 +1,26 @@
+.solascanner-attachment {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+}
+.solascanner-attachment button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2rem;
+    padding: .3rem .65rem;
+    border: 1px solid #c7b5aa;
+    border-radius: .4rem;
+    background: #fffaf7;
+    color: #29282d;
+    font: inherit;
+    cursor: pointer;
+}
+.solascanner-attachment button:hover,
+.solascanner-attachment button:focus-visible {
+    border-color: #b35329;
+    outline-color: #b35329;
+}
+.solascanner-attachment button:disabled { opacity: .6; cursor: default; }
+.solascanner-attachment img { width: 1.4rem; height: 1.4rem; }

@@ -77,35 +77,49 @@ class ItemAttachmentController extends ApiController
                 throw ValidationException::withMessages(['attachment' => __('inventory.validation.attachment_active_pdf')]);
             }
         }
-        $path = "inventory/item-attachments/{$orgId}/{$item->id}/".Str::uuid()->toString().'.'.$ext;
-        Storage::disk(self::DISK)->putFileAs(dirname($path), $file, basename($path));
+        $persist = function () use ($item, $orgId, $name, $file, $ext, $mime) {
+            $path = "inventory/item-attachments/{$orgId}/{$item->id}/".Str::uuid()->toString().'.'.$ext;
+            Storage::disk(self::DISK)->putFileAs(dirname($path), $file, basename($path));
 
-        try {
-            $attachment = ItemAttachment::query()->create([
-                'organization_id' => $orgId,
-                'item_id' => $item->id,
-                'name' => $name,
-                'path' => $path,
-                'mime_type' => $mime,
-                'size_bytes' => $file->getSize() ?: 0,
-            ]);
-            InventoryAuditLog::create([
-                'organization_id' => $orgId,
-                'actor_user_id' => auth()->id(),
-                'action' => 'item.attachment.created',
-                'entity_type' => 'item_attachment',
-                'entity_id' => $attachment->id,
-                'after' => ['item_id' => $item->id, 'name' => $name, 'mime_type' => $mime, 'size_bytes' => $file->getSize() ?: 0],
-                'document_ref' => $item->sku,
-                'created_at' => now(),
-            ]);
-        } catch (Throwable $exception) {
-            Storage::disk(self::DISK)->delete($path);
+            try {
+                $attachment = ItemAttachment::query()->create([
+                    'organization_id' => $orgId,
+                    'item_id' => $item->id,
+                    'name' => $name,
+                    'path' => $path,
+                    'mime_type' => $mime,
+                    'size_bytes' => $file->getSize() ?: 0,
+                ]);
+                InventoryAuditLog::create([
+                    'organization_id' => $orgId,
+                    'actor_user_id' => auth()->id(),
+                    'action' => 'item.attachment.created',
+                    'entity_type' => 'item_attachment',
+                    'entity_id' => $attachment->id,
+                    'after' => ['item_id' => $item->id, 'name' => $name, 'mime_type' => $mime, 'size_bytes' => $file->getSize() ?: 0],
+                    'document_ref' => $item->sku,
+                    'created_at' => now(),
+                ]);
+            } catch (Throwable $exception) {
+                Storage::disk(self::DISK)->delete($path);
 
-            throw $exception;
+                throw $exception;
+            }
+
+            return $this->success($this->present($attachment), 201);
+        };
+        if (! preg_match('/^SolaScanner-[a-f0-9]{32}\.pdf$/D', $file->getClientOriginalName()) || $name !== $file->getClientOriginalName()) {
+            return $persist();
         }
-
-        return $this->success($this->present($attachment), 201);
+        return $item->getConnection()->transaction(function () use ($item, $orgId, $name, $file, $persist) {
+            $item->newQuery()->whereKey($item->id)->lockForUpdate()->firstOrFail();
+            $existing = ItemAttachment::query()->where('organization_id', $orgId)->where('item_id', $item->id)->where('name', $name)->first();
+            if ($existing) {
+                abort_unless((int) $existing->size_bytes === $file->getSize(), 409);
+                return $this->success($this->present($existing));
+            }
+            return $persist();
+        });
     }
 
     public function show(ItemAttachment $attachment): StreamedResponse

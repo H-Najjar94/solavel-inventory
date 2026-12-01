@@ -1,3 +1,5 @@
+import { ScanAttachmentAction } from '../../shared/ScanAttachmentAction';
+import { useTenant } from '../stores/tenant.jsx';
 import {ConfirmedActionButton} from './ConfirmedActionButton';
 import {text as feedbackText} from '../../shared/feedback/messages';
 import React, { useRef, useState } from 'react';
@@ -11,6 +13,7 @@ import { t } from '../i18n/index.js';
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export default function ItemAttachments({ itemId, canManage }) {
+    const tenant = useTenant();
     const qc = useQueryClient();
     const toast = useToast();
     const fileRef = useRef(null);
@@ -19,9 +22,7 @@ export default function ItemAttachments({ itemId, canManage }) {
     const { data, isLoading, refetch } = useApiQuery(['item-attachments', String(itemId)], () => api.itemAttachments(itemId), { fallback: [] });
     const rows = Array.isArray(data) ? data : (data?.data ?? []);
 
-    async function upload(e) {
-        const file = e.target.files?.[0];
-        e.target.value = '';
+    async function upload(file) {
         if (!file) return;
         if (file.size > MAX_BYTES) {
             setValidation(t('media.attachmentSizeError', 'Attachment must be 10 MB or smaller.'));
@@ -60,7 +61,8 @@ export default function ItemAttachments({ itemId, canManage }) {
     const action = canManage && (
         <>
             {validation&&<p className="field-error" role="alert">{validation}</p>}
-            <input ref={fileRef} type="file" hidden onChange={upload} />
+            <ScanAttachmentAction app="SolaInv" company={tenant.organization_name} record={`#${itemId}`} disabled={busy} onFile={upload} />
+            <input ref={fileRef} type="file" hidden onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void upload(file); }} />
             <button type="button" className="btn btn--primary item-media-upload" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {busy ? t('media.uploading', 'Uploading…') : t('media.uploadAttachment')}
             </button>
