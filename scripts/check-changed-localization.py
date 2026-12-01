@@ -87,9 +87,10 @@ for group, keys in groups.items():
     for key in keys:
         reference = english.get(key)
         if not isinstance(reference,str):
-            if group or not key or not isinstance(key[-1],str):
-                continue
             if not any(key in messages(path(locale)) for locale in locales):
+                continue
+            if group:
+                errors.append(f'{path("en")} {".".join(key)}: missing English source entry')
                 continue
             reference = key[-1]
         for locale in locales:
@@ -109,12 +110,44 @@ for file in git('diff','--name-only',base,*([target] if target else []),'--',str
     changed.update(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
 for key in changed:
     reference = messages(frontend/'en.json').get(key)
+    if reference is None and any(key in messages(frontend/(locale+'.json')) for locale in locales):
+        errors.append(f'{frontend}/en.json {".".join(key)}: missing English source entry')
     if isinstance(reference,str):
         for locale in locales:
             p = frontend/(locale+'.json')
             value = messages(p).get(key)
             if not isinstance(value,str) or not value.strip() or placeholders(value) != placeholders(reference):
                 errors.append(f'{p} {".".join(key)}: missing, empty, or mismatched placeholders')
+
+# Check newly referenced Laravel group keys even when no catalog was edited.
+# Composite catalogs can be assembled by PHP at runtime; leave those to the
+# app's runtime tests instead of executing candidate PHP during this check.
+lookup = re.compile(r"""(?:@lang|\b__|\btrans_choice|\btrans)\(\s*['"]([a-z][\w/-]*\.[\w.-]+)['"]\s*[,)]""")
+new_keys = set()
+for filename in git('diff','--name-only',base,*([target] if target else []),'--','app','resources/views','routes').splitlines():
+    p = pathlib.Path(filename)
+    if p.suffix != '.php':
+        continue
+    candidate_source = read_candidate(p)
+    if candidate_source:
+        prior = subprocess.run(['git','show',f'{base}:{p}'],capture_output=True,text=True)
+        new_keys.update(set(lookup.findall(candidate_source)) - set(lookup.findall(prior.stdout)))
+for key in sorted(new_keys):
+    reference = None
+    group, item = key.split('.',1)
+    for locale in locales:
+        p = catalog/locale/(group+'.php')
+        value = messages(p).get(tuple(item.split('.')))
+        if value is None:
+            source = read_candidate(p) or ''
+            if re.search(r'\b(require|include|array_merge|array_replace|json_decode)\b',source):
+                continue
+        if not isinstance(value,str) or not value.strip():
+            errors.append(f'{p} {key}: newly referenced translation is missing or empty')
+        elif locale == 'en':
+            reference = value
+        elif reference is not None and placeholders(reference) != placeholders(value):
+            errors.append(f'{p} {key}: mismatched placeholders')
 
 diff = git('diff','--unified=0',base,*([target] if target else []),'--','*.blade.php','*.tsx','*.jsx','*.vue')
 for line in diff.splitlines():
