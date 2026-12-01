@@ -14,6 +14,7 @@ test "$cur" = "$base/releases/$expected"
 test "$(df --output=avail -B1 / | tail -1 | tr -d ' ')" -ge 3221225472
 # The application, dependency lockfiles and all asset sources must already be
 # exactly the qualified current release. Only tooling/identity can change.
+(cd "$repo" && runuser -u hnajjar -- python3 scripts/check-changed-localization.py "$(cat "$cur/RELEASE_SHA")" "$sha")
 count=0
 while IFS= read -r -d '' path; do
   case "$path" in app/*|config/*|database/*|resources/*|routes/*|composer.json|composer.lock|package.json|package-lock.json|vite.config.*)
@@ -30,6 +31,8 @@ test "$before_home" = 301; test "$before_settings" = 302
 new="$base/releases/$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:8}"
 test ! -e "$new"
 cp -a "$cur" "$new"
+install -m 644 -o hnajjar -g sharedgroup "$repo/scripts/check-changed-localization.py" "$new/scripts/check-changed-localization.py"
+install -m 644 -o hnajjar -g sharedgroup "$repo/AGENTS.md" "$new/AGENTS.md"
 install -m 755 -o hnajjar -g sharedgroup "$repo/scripts/reconcile-verified-release.sh" "$new/scripts/reconcile-verified-release.sh"
 install -m 755 -o hnajjar -g sharedgroup "$repo/scripts/refresh-verified-stock-pool.py" "$new/scripts/refresh-verified-stock-pool.py"
 install -m 755 -o hnajjar -g sharedgroup "$repo/scripts/refresh-dedicated-worker.sh" "$new/scripts/refresh-dedicated-worker.sh"
