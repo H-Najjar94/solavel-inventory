@@ -4,6 +4,13 @@
     class SolavelBot extends HTMLElement {
         connectedCallback() {
             if (!this.shadowRoot) {
+                const labels = {
+                    en: 'Open SolaBot', ar: 'فتح SolaBot', de: 'SolaBot öffnen', es: 'Abrir SolaBot',
+                    fr: 'Ouvrir SolaBot', it: 'Apri SolaBot', pt: 'Abrir SolaBot', ru: 'Открыть SolaBot',
+                    tr: 'SolaBot’u aç', ur: 'SolaBot کھولیں', zh: '打开 SolaBot'
+                };
+                const label = labels[document.documentElement.lang.split('-')[0]] || labels.en;
+                const product = 'SolaBot';
                 this.attachShadow({mode:'open'}).innerHTML = `
                     <style>
                         :host { position:fixed;inset-inline-end:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1040 }
@@ -23,12 +30,12 @@
                         }
                         @media print { :host { display:none } }
                     </style>
-                    <button type="button" aria-label="SolaBot" aria-haspopup="dialog">
+                    <button type="button" aria-label="${label}" aria-haspopup="dialog">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <rect x="3" y="6" width="18" height="14" rx="6"/><path d="M12 2v4M8 11v4m8-4v4" stroke-linecap="round"/>
                         </svg><span>SolaBot</span>
                     </button>
-                    <dialog aria-label="SolaBot"><iframe title="SolaBot" referrerpolicy="no-referrer"></iframe></dialog>`;
+                    <dialog aria-label="${product}"><iframe title="${product}" referrerpolicy="no-referrer"></iframe></dialog>`;
             }
             const dialog = this.shadowRoot.querySelector('dialog');
             const frame = dialog.querySelector('iframe');
