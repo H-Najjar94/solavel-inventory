@@ -49,5 +49,6 @@
 @if(isset($memberManagement))
 <script id="member-management-context" type="application/json">@json($memberManagement)</script>
 @endif
+@include('solabot-host')
 </body>
 </html>
