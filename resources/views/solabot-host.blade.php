@@ -51,8 +51,14 @@
             };
             dialog.onclose = () => button.focus();
             dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
-            this.onMessage = event => {
-                if (event.origin === origin && event.source === frame.contentWindow && event.data === 'solabot:close') dialog.close();
+            this.onMessage = async event => {
+                if (event.origin !== origin || event.source !== frame.contentWindow) return;
+                if (event.data === 'solabot:close') dialog.close();
+                if (event.data !== 'solabot:identity') return;
+                // The help window asks who is signed in. The answer is a short-lived signed note, never a password or session.
+                const note = await fetch({!! json_encode(parse_url(route('solabot.identity'), PHP_URL_PATH), JSON_UNESCAPED_SLASHES) !!}, {credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}})
+                    .then(response => response.ok && !response.redirected ? response.json() : {}).catch(() => ({}));
+                frame.contentWindow?.postMessage({...note, type:'solabot:identity'}, origin);
             };
             window.addEventListener('message', this.onMessage);
         }
