@@ -52,6 +52,8 @@ Route::get('/', fn () => redirect()->route('inventory.dashboard'));
 // The Vite React SPA. Catch-all sub-paths so React Router handles client routes
 // (dashboard, items, warehouses, …) on deep links / refresh.
 Route::middleware('inv.access')->group(function () {
+Route::get('/solabot/identity', \App\Http\Controllers\SolaBotIdentityController::class)
+    ->middleware('throttle:30,1,solabot-identity')->name('solabot.identity');
 Route::view('/dashboard', 'solastock-app')->name('inventory.dashboard');
 Route::view('/dashboard/{any}', 'solastock-app')->where('any', '.*');
 Route::view('/items/{any?}', 'solastock-app')->where('any', '.*');
