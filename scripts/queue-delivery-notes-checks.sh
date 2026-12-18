@@ -13,7 +13,7 @@ if [[ "${1:-}" != --inner ]]; then
 fi
 
 [[ -z "${LANE_ENV:-}" ]] || { set +u; source "$LANE_ENV"; set -u; }
-free_mb=$(awk '/MemAvailable/ {print int($1/1024)}' /proc/meminfo)
+free_mb=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
 (( free_mb >= 2500 )) || { echo "MemAvailable ${free_mb} MB < 2500: not running" >&2; exit 3; }
 export APP_ENV=testing
 declare -a names codes
