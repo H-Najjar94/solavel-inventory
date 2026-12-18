@@ -251,4 +251,34 @@ final class DeliveryNoteWorkspaceTest extends TestCase
         $this->assertSame('shipped', $order->status);
         $this->assertSame('0.0000', (string) $order->lines->first()->unit_price);
     }
+
+    public function test_lot_and_serial_codes_are_found_for_the_item_and_an_unknown_code_posts_nothing(): void
+    {
+        $this->boot('lot');
+        $command = $this->command();
+        $command['lines'][0]['lot_code'] = 'NO-SUCH-LOT';
+        $before = StockLedger::count();
+        try {
+            $this->act('delivery.dispatch', $command);
+            $this->fail('An unknown lot was shipped.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertArrayHasKey('lines.0.lot_id', $e->errors());
+        }
+        $this->assertSame($before, StockLedger::count());
+
+        $command['lines'][0]['lot_code'] = 'QA-DISPATCH-LOT';
+        $this->assertSame('posted', $this->act('delivery.dispatch', $command)['status']);
+        $this->assertTrue($this->act('delivery.dispatch', $command)['replayed']);
+        $this->assertSame($before + 1, StockLedger::count());
+    }
+
+    public function test_serial_codes_ship_exactly_those_serials(): void
+    {
+        $this->boot('serial');
+        $command = $this->command('2');
+        $command['lines'][0]['serial_codes'] = ['QA-DISPATCH-S-3', 'QA-DISPATCH-S-5'];
+        $shipment = $this->act('delivery.dispatch', $command)['shipment_id'];
+        $serials = \App\Models\Tenant\ShipmentLine::query()->where('shipment_id', $shipment)->pluck('serial_id');
+        $this->assertEqualsCanonicalizing(['QA-DISPATCH-S-3', 'QA-DISPATCH-S-5'], \App\Models\Tenant\SerialNumber::query()->whereIn('id', $serials)->pluck('serial')->all());
+    }
 }

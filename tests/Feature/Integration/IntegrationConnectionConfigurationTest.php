@@ -132,6 +132,7 @@ class IntegrationConnectionConfigurationTest extends TestCase
     {
         $this->useTenantA();
         config()->set('integration_safety.solabooks_delivery_enabled', true);
+        $this->solaCountAnswers(\Illuminate\Support\Facades\Http::response(['data' => ['allowed' => true]]));
         $plainKey = 'solabooks_test.'.str_repeat('x', 40);
         $response = app(IntegrationController::class)->configure(Request::create('/integration/solabooks/connection', 'PUT', [
             'mode' => 'connected_pending_mapping',
@@ -148,6 +149,42 @@ class IntegrationConnectionConfigurationTest extends TestCase
         $this->assertStringNotContainsString($plainKey, json_encode($payload));
         $this->assertTrue($payload['data']['delivery_configured']);
         $this->assertSame('connected_pending_mapping', $payload['data']['mode']);
+    }
+
+    #[Test]
+    public function delivered_goods_that_are_not_invoiced_stop_the_first_connection_and_nothing_is_written(): void
+    {
+        $this->useTenantA();
+        config()->set('integration_safety.solabooks_delivery_enabled', true);
+        IntegrationSetting::query()->where('integration', IntegrationEvents::INTEGRATION)->delete();
+        $this->solaCountAnswers(\Illuminate\Support\Facades\Http::response(['data' => ['allowed' => false,
+            'open_delivery_notes' => ['count' => 2, 'numbers' => ['DLN-00004', 'DLN-00009']]]]));
+        try {
+            app(IntegrationController::class)->configure(Request::create('/integration/solabooks/connection', 'PUT', [
+                'mode' => 'connected_pending_mapping', 'client_id' => 990002, 'solabooks_organization_id' => 14, 'api_key' => str_repeat('x', 40)]));
+            $this->fail('Connected with open delivery notes.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertStringContainsString('DLN-00004, DLN-00009', $e->errors()['connection'][0]);
+        }
+        $this->assertSame(0, IntegrationSetting::query()->where('integration', IntegrationEvents::INTEGRATION)->count());
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => $request['action'] === 'connection.preflight' && $request['finance_organization_id'] === 14);
+    }
+
+    private function solaCountAnswers(mixed $answer): void
+    {
+        config()->set('services.solabooks.api_base_url', 'https://finance.test/api/v1');
+        config()->set('finance_workspace.secret', str_repeat('k', 40));
+        \Illuminate\Support\Facades\Http::fake(['https://finance.test/api/internal/stock-connection' => $answer]);
+    }
+
+    #[Test]
+    public function an_older_solacount_is_not_blocked_but_an_unreachable_one_is(): void
+    {
+        $this->solaCountAnswers(\Illuminate\Support\Facades\Http::sequence()->push(['message' => 'unknown action'], 422)->push(['message' => 'down'], 503));
+        $check = app(\App\Services\Integration\OpenDeliveryNotes::class);
+        $check->assertSettled(7, 8, 14, 3);
+        $this->expectExceptionMessage('down');
+        $check->assertSettled(7, 8, 14, 3);
     }
 
     #[Test]
