@@ -1,6 +1,6 @@
 <?php
 
-$read = ['inventory.view_dashboard', 'inventory.view_items', 'inventory.view_warehouses', 'inventory.view_stock', 'inventory.view_sales', 'inventory.consumption.view'];
+$read = ['inventory.view_dashboard', 'inventory.view_items', 'inventory.view_warehouses', 'inventory.view_stock', 'inventory.view_sales', 'inventory.consumption.view', 'inventory.view_financials'];
 $operate = array_merge($read, ['inventory.consumption.create', 'inventory.receive_goods', 'inventory.transfer_stock', 'inventory.manage_picking', 'inventory.manage_packing', 'inventory.manage_shipments', 'inventory.manage_reservations']);
 $warehouse = array_merge($operate, ['inventory.manage_warehouse_structure','inventory.consumption.approve','inventory.consumption.post','inventory.consumption.return']);
 

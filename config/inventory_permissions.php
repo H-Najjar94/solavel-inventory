@@ -48,6 +48,9 @@ return [
 
         // ── Sales fulfillment ──
         'inventory.view_sales' => 'View sales orders & fulfillment',
+        // Prices, costs and values. Granted by default to every role that sees money today;
+        // removing it masks money in orders, shipments, returns, items and reports.
+        'inventory.view_financials' => 'View prices, costs and values',
         'inventory.manage_sales_orders' => 'Create / edit / confirm / cancel sales orders',
         'inventory.manage_reservations' => 'Reserve / release stock for sales orders',
         'inventory.manage_picking' => 'Create pick lists & record picks',
@@ -82,18 +85,18 @@ return [
             'inventory.manage_shipments', 'inventory.manage_returns',
             'inventory.view_traceability', 'inventory.manage_lots', 'inventory.manage_serials',
             'inventory.manage_recalls', 'inventory.override_quarantine', 'inventory.override_expired_lot',
-            'inventory.override_supplier_terms',
+            'inventory.override_supplier_terms', 'inventory.view_financials',
         ],
         'inventory_viewer' => [
             'inventory.view_dashboard', 'inventory.view_items', 'inventory.view_warehouses',
             'inventory.view_stock', 'inventory.view_ledger', 'inventory.view_reports',
-            'inventory.view_settings', 'inventory.view_sales', 'inventory.view_traceability','inventory.consumption.view',
+            'inventory.view_settings', 'inventory.view_sales', 'inventory.view_traceability','inventory.consumption.view', 'inventory.view_financials',
         ],
         'inventory_accountant' => [
             'inventory.consumption.view',
             'inventory.view_dashboard', 'inventory.view_items', 'inventory.view_stock',
             'inventory.view_ledger', 'inventory.view_reports', 'inventory.view_settings',
-            'inventory.integration.view', 'inventory.integration.accounting_review',
+            'inventory.integration.view', 'inventory.integration.accounting_review', 'inventory.view_financials',
         ],
     ],
 ];

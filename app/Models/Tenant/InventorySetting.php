@@ -16,6 +16,7 @@ class InventorySetting extends Model
 
     protected $casts = [
         'allow_negative_stock' => 'boolean',
+        'protect_reserved_stock' => 'boolean',
         'numbering' => 'array',
         'barcode' => 'array',
         'approvals' => 'array',

@@ -72,6 +72,7 @@ class SettingsController extends ApiController
         $data = $request->validate([
             'default_costing_method' => ['nullable', 'in:average,fifo,standard'],
             'allow_negative_stock' => ['boolean'],
+            'protect_reserved_stock' => ['boolean'],
             'picking_policy' => ['nullable', 'in:manual,fifo,fefo'],
             'value_tolerance' => ['nullable', 'numeric', 'min:0'],
             'expiry_warning_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
@@ -91,6 +92,10 @@ class SettingsController extends ApiController
             unset($data['expiry_warning_days']);
         }
 
+        if (array_key_exists('protect_reserved_stock', $data)
+            && ! Schema::connection(config('tenancy.tenant_connection', 'tenant'))->hasColumn('inventory_settings', 'protect_reserved_stock')) {
+            unset($data['protect_reserved_stock']); // tenant awaits the additive migration
+        }
         $settings = InventorySetting::query()->updateOrCreate(['organization_id' => $orgId], $data);
         InventoryAuditLog::create([
             'organization_id' => $orgId,

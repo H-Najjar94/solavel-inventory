@@ -171,6 +171,9 @@ class ShipmentService
                 throw new RuntimeException(__('inventory.errors.post_not_allowed', ['doc' => \App\Support\Msg::doc('shipment'), 'ref' => (string) $s->shipment_number, 'status' => \App\Support\Msg::status($s->status)]));
             }
 
+            foreach ($s->lines as $line) {
+                $this->assertSingleWarehouse($s, $line->warehouse_id);
+            }
             app(\App\Services\Sales\FulfillmentRequestService::class)->validateShipment($s);
             $this->assertOrderCapacity($s);
             $this->workflowValidation->assertOperationalDocumentReady($s, 'shipment.posted');
@@ -313,15 +316,26 @@ class ShipmentService
                 $soLine->save();
             }
         }
-        $allShipped = $so->lines->every(fn ($l) => Decimal::gte((string) $l->shipped_qty, (string) $l->ordered_qty));
+        // A remainder credited (cancelled) on the order is no longer owed: shipped >= ordered - cancelled.
+        $allShipped = $so->lines->every(fn ($l) => Decimal::gte((string) $l->shipped_qty, Decimal::sub((string) $l->ordered_qty, (string) ($l->cancelled_qty ?? '0'))))
+            && $so->lines->contains(fn ($l) => Decimal::gt((string) $l->shipped_qty, '0'));
         $anyShipped = $so->lines->contains(fn ($l) => Decimal::gt((string) $l->shipped_qty, '0'));
         $so->status = $allShipped ? 'shipped' : ($anyShipped ? 'partially_shipped' : $so->status);
         $so->save();
     }
 
+    /** The OUT always uses the header warehouse, so a line naming another warehouse must be refused, not silently moved. */
+    private function assertSingleWarehouse(Shipment $s, $lineWarehouseId, string $field = 'lines'): void
+    {
+        if ($lineWarehouseId !== null && $lineWarehouseId !== '' && (int) $lineWarehouseId !== (int) $s->warehouse_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([$field => __('inventory.documents.shipment_line_warehouse_mismatch')]);
+        }
+    }
+
     private function syncLines(Shipment $s, array $lines, int $orgId): void
     {
         foreach ($lines as $line) {
+            $this->assertSingleWarehouse($s, $line['warehouse_id'] ?? null);
             $sourceLine = ! empty($line['sales_order_line_id'])
                 ? SalesOrderLine::query()->where('organization_id', $orgId)->where('sales_order_id', $s->sales_order_id)->where('item_id', (int) ($line['item_id'] ?? 0))->find((int) $line['sales_order_line_id'])
                 : null;
