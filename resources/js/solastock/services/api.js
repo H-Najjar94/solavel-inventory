@@ -359,6 +359,7 @@ export const api = {
     createShipment: (body) => request('/shipments', { method: 'POST', body }),
     updateShipment: (id, body) => request(`/shipments/${id}`, { method: 'PUT', body }),
     postShipment: (id, body = {}) => request(`/shipments/${id}/post`, { method: 'POST', body }),
+    issueDeliveryNote: (shipmentId) => request(`/shipments/${shipmentId}/delivery-note`, { method: 'POST', body: {} }),
     shipmentRates: (id) => request(`/shipments/${id}/rates`),
     shipmentLabel: (id, body = {}) => request(`/shipments/${id}/label`, { method: 'POST', body }),
     shipmentTracking: (id) => request(`/shipments/${id}/tracking`),

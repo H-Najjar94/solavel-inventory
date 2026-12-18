@@ -102,7 +102,8 @@ class ShipmentController extends ApiController
         $this->nameLines($shipment->lines);
 
         return $this->success(['shipment' => $shipment, 'ledger' => $ledger,
-            'delivery_note' => \App\Services\Delivery\DeliveryShipmentReader::createNoteLink($shipment)]);
+            'delivery_note' => \App\Services\Delivery\DeliveryShipmentReader::createNoteLink($shipment),
+            'standalone_delivery_note' => \App\Services\Delivery\DeliveryNoteService::offer($shipment)]);
     }
 
     public function rates(Shipment $shipment): JsonResponse

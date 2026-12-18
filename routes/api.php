@@ -548,6 +548,14 @@ Route::prefix('v1')->middleware(['inv.access', 'inv.tenant', 'feature', \App\Htt
         ->middleware('perm:inventory.view_sales')->name('api.v1.shipments.tracking');
     Route::get('/sales-orders/{sales_order}/shipment-draft', [ShipmentController::class, 'fromSalesOrder'])
         ->middleware('perm:inventory.view_sales')->name('api.v1.shipments.from-so');
+    Route::post('/shipments/{shipment}/delivery-note', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'issue'])
+        ->middleware('perm:inventory.manage_shipments')->name('api.v1.delivery-notes.issue');
+    Route::get('/delivery-notes/{note}', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'show'])
+        ->middleware('perm:inventory.view_sales')->name('api.v1.delivery-notes.show');
+    Route::post('/delivery-notes/{note}/receipt', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'receipt'])
+        ->middleware('perm:inventory.manage_shipments')->name('api.v1.delivery-notes.receipt');
+    Route::post('/delivery-notes/{note}/cancel', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'cancel'])
+        ->middleware('perm:inventory.manage_shipments')->name('api.v1.delivery-notes.cancel');
     Route::post('/shipments', [ShipmentController::class, 'store'])
         ->middleware('perm:inventory.manage_shipments')->name('api.v1.shipments.store');
     Route::put('/shipments/{shipment}', [ShipmentController::class, 'update'])

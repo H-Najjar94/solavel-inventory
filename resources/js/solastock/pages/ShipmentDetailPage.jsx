@@ -274,6 +274,15 @@ export default function ShipmentDetailPage() {
                 {isDraft && <button className="btn" disabled={!gate.allowed || savingPicks || anyQtyProblem || nothingToShip} onClick={savePicks}>{savingPicks ? t('fulfillment.common.saving', 'Saving…') : t('fulfillment.shipmentDetail.saveTraceability', 'Save lot/serial')}</button>}
                 {isDraft && <button className="btn btn--primary" disabled={!gate.allowed || !captureComplete || anyQtyProblem || nothingToShip} title={captureComplete ? '' : t('fulfillment.shipmentDetail.captureFirst', 'Complete lot/serial capture first')} onClick={() => setConfirmPost(true)}>{t('fulfillment.shipmentDetail.postShipment', 'Post shipment')}</button>}
                 {s.reversed_at && <span className="badge badge--demo">{t('fulfillment.shipmentDetail.reversedByReturn', 'Reversed by return #:reference', { reference: s.reversal_sales_return_id })}</span>}
+                {data?.standalone_delivery_note && (
+                    <button className="btn" disabled={!gate.allowed} onClick={async () => {
+                        try {
+                            const r = await api.issueDeliveryNote(s.id);
+                            qc.invalidateQueries({ queryKey: ['shipment', id] });
+                            window.open(r?.data?.print_url ?? r?.print_url, '_blank', 'noopener');
+                        } catch (e) { toast.push(e.message, 'error'); }
+                    }}>{t('fulfillment.shipmentDetail.deliveryNote', 'Delivery note')}</button>
+                )}
                 {data?.delivery_note?.url && <a className="btn" href={data.delivery_note.url} target="_blank" rel="noopener noreferrer">{t('fulfillment.shipmentDetail.deliveryNote', 'Delivery note')}</a>}
                 {s.status === 'posted' && !s.reversed_at && <button className="btn" disabled={!canReturn.allowed} onClick={() => nav(`/sales-returns/new?shipment_id=${s.id}`)}>{t('fulfillment.shipmentDetail.createReversal', 'Create source reversal')}</button>}
             </div>

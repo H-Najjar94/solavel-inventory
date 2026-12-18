@@ -11,6 +11,9 @@ return [
     // setting inventory_settings.protect_reserved_stock does the same for one organization).
     'protect_reserved_stock' => (bool) env('INVENTORY_PROTECT_RESERVED_STOCK', false),
 
+    // SolaInv's own delivery note for organizations without SolaCount. Off by default.
+    'delivery_note_standalone' => (bool) env('INVENTORY_DELIVERY_NOTE_STANDALONE', false),
+
     // Path (under the SolaCount URL) of the create-from-shipment delivery note page.
     'delivery_note_create_path' => env('INVENTORY_DELIVERY_NOTE_CREATE_PATH', 'ar/delivery-notes/create-from-shipment'),
 

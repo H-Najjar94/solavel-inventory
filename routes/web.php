@@ -92,6 +92,7 @@ Route::get('/settings/{any?}', [\App\Http\Controllers\MemberManagementController
     ->middleware('inv.tenant')->where('any', '.*')->name('inventory.settings');
 Route::view('/integrations/{any?}', 'solastock-app')->where('any', '.*');
 Route::view('/ledger', 'solastock-app');
+Route::get('/delivery-notes/{note}/print', \App\Http\Controllers\DeliveryNotePrintController::class)->middleware('inv.tenant')->whereNumber('note')->name('inventory.delivery-notes.print');
 
 // NOTE: Onboarding/activation is owned entirely by the CENTRAL app
 // (https://solavel.com/inventory/onboarding — a full multi-step wizard that
