@@ -805,3 +805,9 @@ html[dir="rtl"] .drawer { animation-name: c-drawer-rtl; }
 :where(.content) .item-parts-card .card-head, :where(.content) .item-parts-card .card-body { padding-block: 8px; }
 :where(.content) .item-partof-secondary { display: block; font-size: 12px; color: var(--text-2); }
 @media (max-width: 640px) { :where(.content) .item-parts-popover { max-width: none; width: 100%; } }
+
+/* Partial shipment quantity input: wide enough to tap on a phone, stacked hint under it. */
+.qty-cell { min-width: 9rem; }
+.qty-input { width: 100%; max-width: 8rem; min-height: 2.5rem; text-align: end; }
+.qty-cell .field-error { font-size: .85em; }
+@media (max-width: 640px) { .qty-cell { min-width: 7rem; } .qty-input { max-width: none; } }

@@ -143,4 +143,36 @@ final class DeliveryShipmentReader
 
         return $v === null ? null : (string) $v;
     }
+
+    /**
+     * "Delivery note" action of a posted shipment: a link to SolaCount's create-from-shipment page, offered only when the
+     * organization is connected AND SolaCount has advertised delivery.v1 support. Real shipments only.
+     */
+    public static function createNoteLink(Shipment $s): ?array
+    {
+        if ($s->status !== 'posted' || $s->reversed_at || $s->delivery_note_uuid) {
+            return null;
+        }
+        try {
+            $mapping = IntegrationOrganizationMapping::query()->where('solastock_organization_id', $s->organization_id)
+                ->whereIn('status', ['verified'])->where('activation_state', 'active')->first();
+            $setting = \App\Models\Tenant\IntegrationSetting::query()->where('organization_id', $s->organization_id)->where('integration', 'solabooks')->first();
+            if (! $mapping || $setting?->mode !== 'active' || (new DeliveryFinanceSupport)->stored($setting) === null) {
+                return null;
+            }
+            $order = $s->sales_order_id ? SalesOrder::query()->find($s->sales_order_id) : null;
+            if (self::isHistorical($s, $order)) {
+                return null;
+            }
+            $base = rtrim((string) config('supplier_terms.finance_url'), '/');
+            if ($base === '') {
+                return null;
+            }
+
+            return ['url' => $base.'/'.ltrim((string) config('inventory.delivery_note_create_path', 'ar/delivery-notes/create-from-shipment'), '/')
+                .'?'.http_build_query(['shipment_uuid' => self::shipmentUuid($s), 'shipment_id' => $s->id])];
+        } catch (\Throwable) {
+            return null;
+        }
+    }
 }

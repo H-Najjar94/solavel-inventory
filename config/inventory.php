@@ -11,6 +11,9 @@ return [
     // setting inventory_settings.protect_reserved_stock does the same for one organization).
     'protect_reserved_stock' => (bool) env('INVENTORY_PROTECT_RESERVED_STOCK', false),
 
+    // Path (under the SolaCount URL) of the create-from-shipment delivery note page.
+    'delivery_note_create_path' => env('INVENTORY_DELIVERY_NOTE_CREATE_PATH', 'ar/delivery-notes/create-from-shipment'),
+
     // Dev fallback role used by InventoryPermissionService until central
     // permission sync lands.
     'dev_default_role' => env('INVENTORY_DEV_DEFAULT_ROLE', 'inventory_admin'),

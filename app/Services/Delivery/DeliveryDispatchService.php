@@ -34,14 +34,19 @@ final class DeliveryDispatchService
         abort_unless(app(\App\Services\Entitlements\InventoryCommercialEntitlementService::class)->checkPermission($permission)['allowed'] ?? false, 403, 'workspace_permission_required');
     }
 
-    public function capabilities(): array
+    /** A capabilities call may carry SolaCount's own advertisement; it is stored (never required here). */
+    public function capabilities(array $data = [], ?IntegrationSetting $setting = null): array
     {
+        if (isset($data['finance_capabilities']) && DeliveryFinanceSupport::normalise($data['finance_capabilities']) !== null) {
+            $this->support->assertAndStore($setting, $data['finance_capabilities']);
+        }
         $user = $this->actor();
         $can = fn (string $p) => $user && app(InventoryPermissionService::class)->can($user, $p)
             && (app(\App\Services\Entitlements\InventoryCommercialEntitlementService::class)->checkPermission($p)['allowed'] ?? false);
 
         return ['delivery_notes' => 1, 'contract' => DeliveryFinanceSupport::CONTRACT, 'features' => DeliveryFinanceSupport::SERVER_FEATURES,
             'can_dispatch' => (bool) $can('inventory.manage_shipments'), 'can_reverse' => (bool) $can('inventory.manage_shipments'),
+            'finance_supported' => $this->support->stored($setting) !== null,
             'can_view_financials' => $user ? app(InventoryPermissionService::class)->can($user, 'inventory.view_financials') : false];
     }
 

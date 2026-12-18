@@ -15,7 +15,7 @@ final class DeliveryWorkspace
         $d = app(DeliveryDispatchService::class);
 
         return match ($action) {
-            'delivery.capabilities' => $d->capabilities(),
+            'delivery.capabilities' => $d->capabilities($data, $setting),
             'delivery.dispatch' => $d->dispatch($data, $setting),
             'delivery.status' => $d->status($data),
             'delivery.reverse' => $d->reverse($data, $setting),
