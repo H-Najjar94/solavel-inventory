@@ -25,7 +25,8 @@ final class DocumentHandoffOutcome
                 default=>false,
             },
             'purchasing.return.reversed'=>($data['state']??null)==='reversed' && (int)($data['source_id']??0)>0,
-            'sales.return.confirmed'=>(int)($data['credit_note_id']??0)>0,
+            // Goods of a delivery note that were never invoiced come back without a credit note; the note recorded them.
+            'sales.return.confirmed'=>(int)($data['credit_note_id']??0)>0 || (($data['state']??null)==='delivery_return_recorded' && (int)($data['source_id']??0)>0 && (int)($data['delivery_note_id']??0)>0),
             'sales.shipment.confirmed'=>(int)($data['invoice_id']??0)>0 || (($data['state']??null)==='delivery_linked' && (int)($data['delivery_note_id']??0)>0 && ($data['operation_uuid']??'')!==''),
             default=>true,
         };
