@@ -24,6 +24,12 @@ final class ReturnHandoffService
     {
         if (app(ReturnSourceOwnership::class)->cash($return)) return null;
 
+        // A full reversal made by delivery.reverse is ONE physical action with ONE event:
+        // sales.shipment.reversed. The return event is never sent as well.
+        if (\App\Services\Delivery\DeliveryDispatchService::reversalForReturn((int) $return->id)) {
+            return $reverse ? null : app(ShipmentHandoffService::class)->record(\App\Models\Tenant\Shipment::query()->findOrFail($return->shipment_id), true);
+        }
+
         // Typed origins (including cash) have their own financial closure. Only
         // native invoice shipment handoffs establish this commercial ownership.
         $original = SalesDocumentOutbox::query()->where('organization_id', $return->organization_id)

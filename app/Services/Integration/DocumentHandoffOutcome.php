@@ -26,7 +26,7 @@ final class DocumentHandoffOutcome
             },
             'purchasing.return.reversed'=>($data['state']??null)==='reversed' && (int)($data['source_id']??0)>0,
             'sales.return.confirmed'=>(int)($data['credit_note_id']??0)>0,
-            'sales.shipment.confirmed'=>(int)($data['invoice_id']??0)>0,
+            'sales.shipment.confirmed'=>(int)($data['invoice_id']??0)>0 || (($data['state']??null)==='delivery_linked' && (int)($data['delivery_note_id']??0)>0 && ($data['operation_uuid']??'')!==''),
             default=>true,
         };
         $accepted=($response['successful']??false)===true;
