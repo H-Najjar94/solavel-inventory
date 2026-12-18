@@ -92,7 +92,7 @@ final class SalesFulfillmentCapabilitiesTest extends TestCase
         $this->mock(\App\Services\Integration\FinanceOnboardingReadiness::class)->shouldReceive('assertComplete')->andReturnNull();
         $this->mock(\App\Services\Integration\FinanceInventoryCapability::class)->shouldReceive('allows')->with(7,$org)->andReturnTrue();
         $body=['client_id'=>7,'organization_id'=>$org,'finance_organization_id'=>14,'actor_id'=>335,'action'=>'sales.fulfillment.capabilities','data'=>['source_invoice_id'=>987654]];$before=$this->counts();
-        $this->signed($body)->assertOk()->assertExactJson(['success'=>true,'data'=>['can_dispatch_operation'=>true,'can_approve'=>false]]);
+        $this->signed($body)->assertOk()->assertExactJson(['success'=>true,'data'=>['can_dispatch_operation'=>true,'can_approve'=>false,'delivery_notes'=>1]]);
         $this->stockAccess=false;$this->signed($body)->assertStatus(403);
         $this->stockAccess=true;$bad=$body;$bad['actor_id']=0;$this->signed($bad)->assertStatus(403);
         $this->postJson(WorkspaceSignature::PATH,$body)->assertStatus(403);
