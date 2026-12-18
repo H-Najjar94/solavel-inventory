@@ -248,6 +248,8 @@ return array (
     'event_no_value' => '集成事件没有可过账的金额。',
     'reversal_aggregate_unsupported' => '此冲销事件早于链接的库存冲销，并且没有原始日记帐链接。检查它而不是重试。',
     'api_key_required' => '连接需要 SolaCount API 密钥。',
+    'open_delivery_notes' => '以下送货单的货物在 SolaCount 中已送达但未开票：:notes（共 :count 张）。请先过账发票或登记退货，然后再连接。',
+    'connection_check_unavailable' => '无法向 SolaCount 查询未结送货单。未做任何更改。请稍后重试。',
     'tax_mapping_code' => '每个税务映射都必须引用组织税务代码。',
     'mapped_tax_id' => '映射税收需要稳定的 SolaCount 税收 ID 和代码。',
     'standard_tax_accounts' => '标准税收映射需要进项税和销项税科目。',

@@ -248,6 +248,8 @@ return array (
     'event_no_value' => 'O evento de integração não tem valor para postar.',
     'reversal_aggregate_unsupported' => 'Este evento de reversão é anterior às reversões de estoque vinculadas e não possui vínculo de diário original. Revise-o em vez de tentar novamente.',
     'api_key_required' => 'Uma chave de API SolaCount é necessária para conectar.',
+    'open_delivery_notes' => 'Estas notas de entrega têm mercadoria entregue e não faturada no SolaCount: :notes (:count no total). Lance primeiro as faturas ou registe as devoluções e depois faça a ligação.',
+    'connection_check_unavailable' => 'Não foi possível consultar o SolaCount sobre as notas de entrega abertas. Nada foi alterado. Tente novamente daqui a pouco.',
     'tax_mapping_code' => 'Todo mapeamento tributário deve fazer referência a um código tributário da organização.',
     'mapped_tax_id' => 'Os impostos mapeados exigem um código e ID fiscal SolaCount estáveis.',
     'standard_tax_accounts' => 'Os mapeamentos de impostos padrão exigem contas de impostos suportados e liquidados.',

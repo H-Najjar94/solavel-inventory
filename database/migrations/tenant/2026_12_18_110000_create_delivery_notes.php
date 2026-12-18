@@ -18,7 +18,10 @@ return new class extends Migration {
             $t->uuid('uuid');
             $t->string('owning_app', 16)->default('solainv');
             $t->string('number', 64);
-            $t->unsignedBigInteger('shipment_id');
+            $t->unsignedBigInteger('shipment_id')->index();
+            // Set only while the note is active (= shipment_id); cleared on cancel so the shipment can get a new note.
+            $t->unsignedBigInteger('live_key')->nullable();
+            $t->unsignedBigInteger('replaced_by_id')->nullable();
             $t->date('note_date');
             $t->string('status', 16)->default('issued'); // issued | cancelled
             $t->json('content'); // frozen at issue; never any price or cost
@@ -32,8 +35,8 @@ return new class extends Migration {
             $t->unsignedBigInteger('cancelled_by')->nullable();
             $t->timestamp('cancelled_at')->nullable();
             $t->timestamps();
-            // One document per shipment, one number per organization: the backstops under the row lock.
-            $t->unique(['organization_id', 'shipment_id'], 'delivery_notes_org_shipment_uniq');
+            // One ACTIVE document per shipment (live_key), one number per organization: the backstops under the row lock.
+            $t->unique(['organization_id', 'live_key'], 'delivery_notes_org_live_uniq');
             $t->unique(['organization_id', 'number'], 'delivery_notes_org_number_uniq');
             $t->unique(['organization_id', 'uuid'], 'delivery_notes_org_uuid_uniq');
         });

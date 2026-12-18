@@ -248,6 +248,8 @@ return array (
     'event_no_value' => 'L’événement d’intégration ne comporte aucun montant à comptabiliser.',
     'reversal_aggregate_unsupported' => 'Cet événement d\'annulation est antérieur aux annulations de stock liées et n\'a pas de lien de journal d\'origine. Vérifiez-le au lieu de réessayer.',
     'api_key_required' => 'Une clé API SolaCount est requise pour se connecter.',
+    'open_delivery_notes' => 'Ces bons de livraison contiennent des marchandises livrées mais non facturées dans SolaCount : :notes (:count au total). Comptabilisez d’abord leurs factures ou enregistrez les retours, puis connectez.',
+    'connection_check_unavailable' => 'Impossible d’interroger SolaCount sur les bons de livraison ouverts. Rien n’a été modifié. Réessayez dans un instant.',
     'tax_mapping_code' => 'Chaque mappage fiscal doit faire référence à un code fiscal d’organisation.',
     'mapped_tax_id' => 'Les taxes mappées nécessitent un identifiant et un code fiscal SolaCount stables.',
     'standard_tax_accounts' => 'Les mappages de taxes standard nécessitent des comptes de taxes en amont et en aval.',

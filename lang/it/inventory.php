@@ -248,6 +248,8 @@ return array (
     'event_no_value' => 'L’evento di integrazione non contiene un importo da contabilizzare.',
     'reversal_aggregate_unsupported' => 'Questo evento di storno precede gli storni di inventario collegati e non ha alcun collegamento originale al giornale di registrazione. Esaminarlo invece di riprovare.',
     'api_key_required' => 'È necessaria una chiave API SolaCount per connettersi.',
+    'open_delivery_notes' => 'Queste bolle di consegna hanno merce consegnata ma non fatturata in SolaCount: :notes (:count in totale). Registra prima le fatture o i resi, poi esegui il collegamento.',
+    'connection_check_unavailable' => 'Non è stato possibile chiedere a SolaCount le bolle di consegna aperte. Nulla è stato modificato. Riprova tra poco.',
     'tax_mapping_code' => 'Ogni mapping fiscale deve fare riferimento a un codice fiscale dell\'organizzazione.',
     'mapped_tax_id' => 'I mapping fiscali richiedono un ID e un codice fiscale SolaCount stabili.',
     'standard_tax_accounts' => 'I mapping fiscali standard richiedono conti fiscali di input e output.',

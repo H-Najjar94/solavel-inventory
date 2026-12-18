@@ -62,6 +62,7 @@ final class DeliveryDispatchService
             'lines.*.entered_quantity' => 'required|numeric|gt:0', 'lines.*.entered_unit_id' => 'required|integer|min:1',
             'lines.*.base_quantity' => 'required|numeric|gt:0', 'lines.*.conversion_version' => 'nullable', 'lines.*.conversion_hash' => 'nullable|string',
             'lines.*.bin_id' => 'nullable|integer|min:1', 'lines.*.lot_id' => 'nullable|integer|min:1', 'lines.*.variant_id' => 'nullable|integer|min:1',
+            'lines.*.lot_code' => 'nullable|string|max:191', 'lines.*.serial_codes' => 'nullable|array', 'lines.*.serial_codes.*' => 'string|max:191|distinct',
             'lines.*.serial_ids' => 'nullable|array', 'lines.*.serial_ids.*' => 'integer|min:1|distinct',
         ])->validate();
         // Money has no place in this contract: refuse it rather than ignore it.
@@ -103,6 +104,7 @@ final class DeliveryDispatchService
             $active = DeliveryDispatchOperation::query()->where('delivery_note_uuid', $data['delivery_note_uuid'])->whereNotNull('active_note_key')->lockForUpdate()->first();
             abort_if($active, 409, 'delivery_already_dispatched');
 
+            $data = $this->trackingIds($data);
             [$order, $orderLineIds, $reused] = $this->resolveOrder($data);
             $shipments = app(ShipmentService::class);
             $lines = $this->shipmentLines($data, $order, $orderLineIds);
@@ -131,6 +133,26 @@ final class DeliveryDispatchService
 
             return $this->present($op->fresh());
         }, 3);
+    }
+
+    /** SolaCount sends the codes a person typed. They are looked up for exactly this item; an unknown code refuses the line. */
+    private function trackingIds(array $data): array
+    {
+        foreach ($data['lines'] as $i => $line) {
+            if (empty($line['lot_id']) && ! empty($line['lot_code'])) {
+                $data['lines'][$i]['lot_id'] = \App\Models\Tenant\Lot::query()->where('item_id', $line['item_id'])->where('lot_code', $line['lot_code'])->value('id')
+                    ?? throw ValidationException::withMessages(["lines.$i.lot_id" => __('inventory.sales_handoff.tracking_required')]);
+            }
+            if (empty($line['serial_ids']) && ! empty($line['serial_codes'])) {
+                $ids = \App\Models\Tenant\SerialNumber::query()->where('item_id', $line['item_id'])->whereIn('serial', $line['serial_codes'])->pluck('id')->map(fn ($id) => (int) $id)->all();
+                if (count($ids) !== count($line['serial_codes'])) {
+                    throw ValidationException::withMessages(["lines.$i.serial_ids" => __('inventory.sales_handoff.tracking_required')]);
+                }
+                $data['lines'][$i]['serial_ids'] = $ids;
+            }
+        }
+
+        return $data;
     }
 
     /** @return array{0:SalesOrder,1:int[],2:bool} order, sales-order line id per note line index, reused? */

@@ -360,6 +360,8 @@ export const api = {
     updateShipment: (id, body) => request(`/shipments/${id}`, { method: 'PUT', body }),
     postShipment: (id, body = {}) => request(`/shipments/${id}/post`, { method: 'POST', body }),
     issueDeliveryNote: (shipmentId) => request(`/shipments/${shipmentId}/delivery-note`, { method: 'POST', body: {} }),
+    deliveryNoteReceipt: (id, body) => request(`/delivery-notes/${id}/receipt`, { method: 'POST', body }),
+    deliveryNoteCancel: (id, body) => request(`/delivery-notes/${id}/cancel`, { method: 'POST', body }),
     shipmentRates: (id) => request(`/shipments/${id}/rates`),
     shipmentLabel: (id, body = {}) => request(`/shipments/${id}/label`, { method: 'POST', body }),
     shipmentTracking: (id) => request(`/shipments/${id}/tracking`),

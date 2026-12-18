@@ -83,7 +83,7 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $svc = app(DeliveryNoteService::class);
         $a = $svc->issue($s->id);
         $this->assertFalse($a['replayed']);
-        $this->assertSame('DLN-000001', $a['note']->number);
+        $this->assertSame('DLN-00001', $a['note']->number);
         $this->assertSame('solainv', $a['note']->owning_app);
         $this->assertEquals(4, $a['note']->content['lines'][0]['quantity']);
 
@@ -102,7 +102,7 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $this->assertNotSame('Renamed later', DeliveryNote::query()->find($a['note']->id)->content['lines'][0]['name']);
 
         $b = $svc->issue($this->shipment('2')->id);
-        $this->assertSame('DLN-000002', $b['note']->number);
+        $this->assertSame('DLN-00002', $b['note']->number);
     }
 
     public function test_unique_index_backstops_a_concurrent_second_note_for_one_shipment(): void
@@ -113,7 +113,7 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $row = $n->getAttributes();
         unset($row['id']);
         $row['uuid'] = (string) Str::uuid();
-        $row['number'] = 'DLN-999999';
+        $row['number'] = 'DLN-99999';
         $row['content'] = json_encode($n->content);
         $this->expectException(QueryException::class);
         DB::connection('tenant')->table('delivery_notes')->insert($row);
@@ -156,6 +156,27 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $this->assertSame('wrong customer', $c->cancel_reason);
         $this->refused(fn () => $svc->receipt($m->id, ['receiver_name' => 'X', 'received_at' => '2026-12-18']), 409, 'delivery_note_cancelled');
         $this->refused(fn () => $svc->cancel($m->id, 'again'), 409, 'delivery_note_cancelled');
+    }
+
+    public function test_cancelled_note_keeps_number_and_the_shipment_gets_a_new_active_note(): void
+    {
+        $this->boot();
+        $svc = app(DeliveryNoteService::class);
+        $s = $this->shipment();
+        $old = $svc->issue($s->id)['note'];
+        $svc->cancel($old->id, 'wrong address');
+        $this->assertTrue(DeliveryNoteService::offer($s->fresh())['can_issue']);
+        $new = $svc->issue($s->id);
+        $this->assertFalse($new['replayed']);
+        $this->assertSame('DLN-00002', $new['note']->number);
+        $old = $old->fresh();
+        $this->assertSame('DLN-00001', $old->number);
+        $this->assertSame('cancelled', $old->status);
+        $this->assertSame($new['note']->id, $old->replaced_by_id);
+        $this->assertSame('DLN-00002', $svc->present($old)['replaced_by_number']);
+        $this->assertSame(2, DeliveryNote::query()->where('shipment_id', $s->id)->count());
+        $this->assertTrue($svc->issue($s->id)['replayed']); // still only one active note
+        $this->assertSame(2, DeliveryNote::query()->where('shipment_id', $s->id)->count());
     }
 
     public function test_print_page_renders_declaration_and_blank_signature_space_without_money(): void

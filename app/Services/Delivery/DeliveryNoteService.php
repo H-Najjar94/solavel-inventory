@@ -4,7 +4,6 @@ namespace App\Services\Delivery;
 
 use App\Models\Tenant\{DeliveryNote, IntegrationOrganizationMapping, Shipment};
 use App\Services\Access\InventoryPermissionService;
-use App\Services\Documents\Support\DocumentNumber;
 use App\Support\MoneyVisibility;
 use App\Tenancy\OrganizationContext;
 use Illuminate\Database\QueryException;
@@ -40,9 +39,10 @@ final class DeliveryNoteService
         if (DeliveryShipmentReader::isHistorical($s, $order)) {
             return null;
         }
-        $note = DeliveryNote::query()->where('shipment_id', $s->id)->first();
+        $note = DeliveryNote::query()->where('shipment_id', $s->id)->orderByDesc('id')->first(); // latest: active, or the cancelled one awaiting a replacement
+        $self = new self;
 
-        return ['id' => $note?->id, 'status' => $note?->status, 'print_url' => $note ? url('/delivery-notes/'.$note->id.'/print') : null];
+        return ['note' => $note ? $self->present($note) : null, 'can_issue' => ! $note || $note->status === 'cancelled'];
     }
 
     private function allow(string $permission): void
@@ -57,6 +57,15 @@ final class DeliveryNoteService
         abort_if(self::financeConnected(), 409, 'delivery_note_owned_by_solacount');
     }
 
+    /** DLN-00001 (five digits). Runs inside the issue transaction; the tail row lock serializes concurrent issues. */
+    private function nextNumber(int $org): string
+    {
+        $latest = DeliveryNote::query()->where('organization_id', $org)->where('number', 'like', 'DLN-%')->orderByDesc('id')->lockForUpdate()->value('number');
+        $seq = $latest && preg_match('/(\d+)$/', (string) $latest, $m) ? (int) $m[1] + 1 : 1;
+
+        return sprintf('DLN-%05d', $seq);
+    }
+
     public function issue(int $shipmentId): array
     {
         $this->gate();
@@ -67,7 +76,7 @@ final class DeliveryNoteService
         try {
             return DB::connection('tenant')->transaction(function () use ($shipmentId, $org, $actor) {
                 $shipment = Shipment::query()->lockForUpdate()->findOrFail($shipmentId);
-                if ($existing = DeliveryNote::query()->where('shipment_id', $shipment->id)->first()) {
+                if ($existing = DeliveryNote::query()->where('live_key', $shipment->id)->first()) {
                     return ['note' => $existing, 'replayed' => true];
                 }
                 abort_unless($shipment->status === 'posted' && ! $shipment->reversed_at, 422, 'delivery_note_shipment_not_deliverable');
@@ -77,16 +86,17 @@ final class DeliveryNoteService
                 $content = $this->content($facts);
                 $note = DeliveryNote::create([
                     'uuid' => (string) Str::uuid(), 'owning_app' => 'solainv',
-                    'number' => DocumentNumber::next('DLN', DeliveryNote::class, 'number', $org, 'tenant'),
-                    'shipment_id' => $shipment->id, 'note_date' => $shipment->ship_date, 'status' => 'issued',
+                    'number' => $this->nextNumber($org),
+                    'shipment_id' => $shipment->id, 'live_key' => $shipment->id, 'note_date' => $shipment->ship_date, 'status' => 'issued',
                     'content' => $content, 'issued_by' => $actor, 'issued_at' => now(),
                 ]);
+                DeliveryNote::query()->where('shipment_id', $shipment->id)->where('status', 'cancelled')->whereNull('replaced_by_id')->update(['replaced_by_id' => $note->id]);
 
                 return ['note' => $note, 'replayed' => false];
             });
         } catch (QueryException $e) {
             // Unique-index backstop: a concurrent session issued the same shipment first.
-            $existing = DeliveryNote::query()->where('shipment_id', $shipmentId)->first();
+            $existing = DeliveryNote::query()->where('live_key', $shipmentId)->first();
             if ($existing) {
                 return ['note' => $existing, 'replayed' => true];
             }
@@ -153,7 +163,7 @@ final class DeliveryNoteService
             $note = DeliveryNote::query()->lockForUpdate()->findOrFail($id);
             abort_unless($note->status === 'issued', 409, 'delivery_note_cancelled');
             abort_if($note->received_at, 409, 'delivery_note_already_received');
-            $note->forceFill(['status' => 'cancelled', 'cancel_reason' => $reason, 'cancelled_by' => (int) request()->user()->id, 'cancelled_at' => now()])->save();
+            $note->forceFill(['status' => 'cancelled', 'cancel_reason' => $reason, 'live_key' => null, 'cancelled_by' => (int) request()->user()->id, 'cancelled_at' => now()])->save();
 
             return $note;
         });
@@ -164,7 +174,9 @@ final class DeliveryNoteService
     {
         return MoneyVisibility::strip(['id' => $n->id, 'uuid' => $n->uuid, 'number' => $n->number, 'status' => $n->status, 'shipment_id' => $n->shipment_id,
             'note_date' => $n->note_date?->format('Y-m-d'), 'content' => $n->content, 'receiver_name' => $n->receiver_name, 'receiver_mobile' => $n->receiver_mobile,
-            'received_at' => $n->received_at?->format('Y-m-d'), 'exceptions' => $n->exceptions, 'cancel_reason' => $n->cancel_reason,
+            'received_at' => $n->received_at?->format('Y-m-d'), 'exceptions' => $n->exceptions, 'cancel_reason' => $n->cancel_reason, 'replaced_by_id' => $n->replaced_by_id,
+            'replaced_by_number' => $n->replaced_by_id ? DeliveryNote::query()->whereKey($n->replaced_by_id)->value('number') : null,
+            'can_receive' => $n->status === 'issued' && ! $n->received_at, 'can_cancel' => $n->status === 'issued' && ! $n->received_at,
             'print_url' => url('/delivery-notes/'.$n->id.'/print')]);
     }
 }

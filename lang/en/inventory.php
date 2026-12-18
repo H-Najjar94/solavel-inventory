@@ -262,6 +262,8 @@ return array (
     'event_no_value' => 'Integration event has no value to post.',
     'reversal_aggregate_unsupported' => 'This reversal event predates linked inventory reversals and has no original journal link. Review it instead of retrying.',
     'api_key_required' => 'A SolaCount API key is required to connect.',
+    'open_delivery_notes' => 'These delivery notes have goods that are delivered but not invoiced in SolaCount: :notes (:count in total). Post their invoices or record the returns first, then connect.',
+    'connection_check_unavailable' => 'SolaCount could not be asked about open delivery notes. Nothing was changed. Try again in a moment.',
     'tax_mapping_code' => 'Every tax mapping must reference an organization tax code.',
     'mapped_tax_id' => 'Mapped taxes require a stable SolaCount tax ID and code.',
     'standard_tax_accounts' => 'Standard tax mappings require input and output tax accounts.',

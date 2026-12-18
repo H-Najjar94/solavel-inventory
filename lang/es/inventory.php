@@ -248,6 +248,8 @@ return array (
     'event_no_value' => 'El evento de integración no tiene valor que contabilizar.',
     'reversal_aggregate_unsupported' => 'Este evento de reversión es anterior a las reversiones de inventario vinculadas y no tiene un enlace de diario original. Revíselo en lugar de reintentar.',
     'api_key_required' => 'Se requiere una clave API de SolaCount para conectar.',
+    'open_delivery_notes' => 'Estos albaranes tienen mercancía entregada y sin facturar en SolaCount: :notes (:count en total). Contabilice antes sus facturas o registre las devoluciones y después conecte.',
+    'connection_check_unavailable' => 'No se pudo consultar a SolaCount por los albaranes abiertos. No se cambió nada. Inténtelo de nuevo en un momento.',
     'tax_mapping_code' => 'Cada mapeo de impuesto debe referenciar un código de impuesto de la organización.',
     'mapped_tax_id' => 'Los impuestos mapeados requieren un ID y código de impuesto de SolaCount estables.',
     'standard_tax_accounts' => 'Los mapeos de impuestos estándar requieren cuentas de impuesto de entrada y salida.',

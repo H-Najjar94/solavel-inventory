@@ -322,6 +322,15 @@ class IntegrationController extends ApiController
             'integration' => IntegrationEvents::INTEGRATION,
         ]);
         $meta = $setting->meta ?? [];
+        if ($activating) {
+            try {
+                app(\App\Services\Integration\OpenDeliveryNotes::class)->assertSettled((int) $data['client_id'], $orgId, (int) $data['solabooks_organization_id'], (int) auth()->id());
+            } catch (\RuntimeException $exception) {
+                report($exception);
+
+                return $this->error('connection_check_unavailable', __('inventory.integration.connection_check_unavailable'), 503);
+            }
+        }
         if (! empty($data['api_key'])) {
             $meta['api_key_encrypted'] = Crypt::encryptString($data['api_key']);
         }

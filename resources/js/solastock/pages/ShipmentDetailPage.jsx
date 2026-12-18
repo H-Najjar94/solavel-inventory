@@ -31,6 +31,8 @@ export default function ShipmentDetailPage() {
 
     const { data, isLoading, isMock } = useApiQuery(['shipment', id], () => api.shipment(id), { fallback: null });
     const s = data?.shipment;
+    const [rc, setRc] = useState({ receiver_name: '', receiver_mobile: '', received_at: new Date().toISOString().slice(0, 10), exceptions: '' });
+    const [cancelReason, setCancelReason] = useState('');
     const ledger = data?.ledger ?? [];
     const tracking = useItemTracking();
     const { data: ratesData } = useApiQuery(['shipment-rates', id], () => api.shipmentRates(id), { fallback: null, enabled: !!id });
@@ -61,6 +63,24 @@ export default function ShipmentDetailPage() {
     if (!s) return <section className="page"><Breadcrumbs items={[{ label: t('fulfillment.shipments.title', 'Shipments'), to: '/shipments' }, { label: t('fulfillment.common.notFound', 'Not found') }]} /><EmptyState title={t('fulfillment.common.unavailable', 'Unavailable')} hint={t('fulfillment.common.selectOrganization', 'Select an organization to load data.')} /></section>;
 
     const isDraft = s.status === 'draft';
+    const offer = data?.standalone_delivery_note ?? null;
+    const refreshNote = () => qc.invalidateQueries({ queryKey: ['shipment', id] });
+    async function issueNote() {
+        try {
+            const r = await api.issueDeliveryNote(s.id);
+            refreshNote();
+            window.open(r?.data?.print_url ?? r?.print_url, '_blank', 'noopener');
+        } catch (e) { toast.push(e.message, 'error'); }
+    }
+    async function saveReceipt(e) {
+        e.preventDefault();
+        try { await api.deliveryNoteReceipt(offer.note.id, rc); refreshNote(); } catch (err) { toast.push(err.message, 'error'); }
+    }
+    async function cancelNote(e) {
+        e.preventDefault();
+        try { await api.deliveryNoteCancel(offer.note.id, { reason: cancelReason.trim() }); setCancelReason(''); refreshNote(); } catch (err) { toast.push(err.message, 'error'); }
+    }
+
     const lines = s.lines ?? [];
 
     // Partial shipment: quantity is editable per line; the server keeps the order cap (ordered - shipped - cancelled).
@@ -274,18 +294,37 @@ export default function ShipmentDetailPage() {
                 {isDraft && <button className="btn" disabled={!gate.allowed || savingPicks || anyQtyProblem || nothingToShip} onClick={savePicks}>{savingPicks ? t('fulfillment.common.saving', 'Saving…') : t('fulfillment.shipmentDetail.saveTraceability', 'Save lot/serial')}</button>}
                 {isDraft && <button className="btn btn--primary" disabled={!gate.allowed || !captureComplete || anyQtyProblem || nothingToShip} title={captureComplete ? '' : t('fulfillment.shipmentDetail.captureFirst', 'Complete lot/serial capture first')} onClick={() => setConfirmPost(true)}>{t('fulfillment.shipmentDetail.postShipment', 'Post shipment')}</button>}
                 {s.reversed_at && <span className="badge badge--demo">{t('fulfillment.shipmentDetail.reversedByReturn', 'Reversed by return #:reference', { reference: s.reversal_sales_return_id })}</span>}
-                {data?.standalone_delivery_note && (
-                    <button className="btn" disabled={!gate.allowed} onClick={async () => {
-                        try {
-                            const r = await api.issueDeliveryNote(s.id);
-                            qc.invalidateQueries({ queryKey: ['shipment', id] });
-                            window.open(r?.data?.print_url ?? r?.print_url, '_blank', 'noopener');
-                        } catch (e) { toast.push(e.message, 'error'); }
-                    }}>{t('fulfillment.shipmentDetail.deliveryNote', 'Delivery note')}</button>
+                {offer?.can_issue && (
+                    <button className="btn" disabled={!gate.allowed} onClick={issueNote}>{t('fulfillment.shipmentDetail.deliveryNote', 'Delivery note')}</button>
                 )}
                 {data?.delivery_note?.url && <a className="btn" href={data.delivery_note.url} target="_blank" rel="noopener noreferrer">{t('fulfillment.shipmentDetail.deliveryNote', 'Delivery note')}</a>}
                 {s.status === 'posted' && !s.reversed_at && <button className="btn" disabled={!canReturn.allowed} onClick={() => nav(`/sales-returns/new?shipment_id=${s.id}`)}>{t('fulfillment.shipmentDetail.createReversal', 'Create source reversal')}</button>}
             </div>
+            {offer?.note && (
+                <div className="card dn-card" style={{ marginTop: 12 }}>
+                    <div className="doc-actions">
+                        <strong><bdi>{offer.note.number}</bdi></strong>
+                        {offer.note.status === 'cancelled' && <span className="badge badge--demo">{t('fulfillment.shipmentDetail.dn.cancelled', 'Cancelled')}{offer.note.replaced_by_number ? ` · ${t('fulfillment.shipmentDetail.dn.replacedBy', 'Replaced by :number', { number: offer.note.replaced_by_number })}` : ''}</span>}
+                        {offer.note.receiver_name && <span className="muted">{t('fulfillment.shipmentDetail.dn.received', 'Received by :name', { name: offer.note.receiver_name })}</span>}
+                        <a className="btn" href={offer.note.print_url} target="_blank" rel="noopener noreferrer">{t('fulfillment.shipmentDetail.dn.print', 'Print')}</a>
+                    </div>
+                    {offer.note.can_receive && (
+                        <form className="form-grid" style={{ marginTop: 8 }} onSubmit={saveReceipt}>
+                            <label>{t('fulfillment.shipmentDetail.dn.receiverName', 'Receiver name')}<input className="input" required maxLength={160} value={rc.receiver_name} onChange={(e) => setRc({ ...rc, receiver_name: e.target.value })} /></label>
+                            <label>{t('fulfillment.shipmentDetail.dn.receiverMobile', 'Mobile')}<input className="input" type="tel" dir="ltr" maxLength={40} value={rc.receiver_mobile} onChange={(e) => setRc({ ...rc, receiver_mobile: e.target.value })} /></label>
+                            <label>{t('fulfillment.shipmentDetail.dn.receivedAt', 'Date received')}<input className="input" type="date" required value={rc.received_at} onChange={(e) => setRc({ ...rc, received_at: e.target.value })} /></label>
+                            <label>{t('fulfillment.shipmentDetail.dn.exceptions', 'Exceptions, shortages or damaged goods')}<textarea className="input" rows={2} maxLength={2000} value={rc.exceptions} onChange={(e) => setRc({ ...rc, exceptions: e.target.value })} /></label>
+                            <div className="doc-actions"><button className="btn btn--primary" type="submit" disabled={!gate.allowed}>{t('fulfillment.shipmentDetail.dn.save', 'Save receipt')}</button></div>
+                        </form>
+                    )}
+                    {offer.note.can_cancel && (
+                        <form className="form-grid" style={{ marginTop: 8 }} onSubmit={cancelNote}>
+                            <label>{t('fulfillment.shipmentDetail.dn.cancelReason', 'Reason for cancellation')}<input className="input" required minLength={3} maxLength={500} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} /></label>
+                            <div className="doc-actions"><button className="btn" type="submit" disabled={!gate.allowed || cancelReason.trim().length < 3}>{t('fulfillment.shipmentDetail.dn.confirmCancel', 'Confirm cancellation')}</button></div>
+                        </form>
+                    )}
+                </div>
+            )}
             {isDraft && !captureComplete && <p className="muted">{t('fulfillment.shipmentDetail.captureRequired', 'Select lot/serial for every tracked line before posting.')}</p>}
             <ConfirmPostModal open={confirmPost} name={t('fulfillment.shipmentDetail.confirmPostName', 'shipment')}
                 onConfirm={async () => { if (await post()) setConfirmPost(false); }} onCancel={() => setConfirmPost(false)} />

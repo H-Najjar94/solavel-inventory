@@ -248,6 +248,8 @@ return array (
     'event_no_value' => 'Das Posten eines Integrationsereignisses hat keinen Wert.',
     'reversal_aggregate_unsupported' => 'Dieses Stornoereignis liegt vor den verknüpften Bestandsstornierungen und weist keine ursprüngliche Buchungsverknüpfung auf. Überprüfen Sie es, anstatt es noch einmal zu versuchen.',
     'api_key_required' => 'Für die Verbindung ist ein SolaCount-API-Schlüssel erforderlich.',
+    'open_delivery_notes' => 'Diese Lieferscheine enthalten Ware, die in SolaCount geliefert, aber nicht berechnet ist: :notes (insgesamt :count). Buchen Sie zuerst die Rechnungen oder erfassen Sie die Rückgaben, dann verbinden Sie.',
+    'connection_check_unavailable' => 'SolaCount konnte nicht nach offenen Lieferscheinen gefragt werden. Es wurde nichts geändert. Versuchen Sie es gleich noch einmal.',
     'tax_mapping_code' => 'Jede Steuerzuordnung muss auf einen Organisationssteuercode verweisen.',
     'mapped_tax_id' => 'Zugeordnete Steuern erfordern eine stabile Steuer-ID und einen Code SolaCount.',
     'standard_tax_accounts' => 'Standardsteuerzuordnungen erfordern Vor- und Ausgangssteuerkonten.',

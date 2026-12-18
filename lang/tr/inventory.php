@@ -248,6 +248,8 @@ return array (
     'event_no_value' => 'Entegrasyon olayının gönderilecek değeri yok.',
     'reversal_aggregate_unsupported' => 'Bu tersine çevirme olayı, envanter tersine çevirmelerinden önce gerçekleşti ve orijinal journal bağlantısı yok. Yeniden denemek yerine bunu inceleyin.',
     'api_key_required' => 'Bağlanmak için bir SolaCount API anahtarı gereklidir.',
+    'open_delivery_notes' => 'Bu irsaliyelerde SolaCount\'ta teslim edilmiş ama faturalanmamış mal var: :notes (toplam :count). Önce faturalarını kaydedin veya iadeleri girin, sonra bağlayın.',
+    'connection_check_unavailable' => 'Açık irsaliyeler SolaCount\'a sorulamadı. Hiçbir şey değişmedi. Birazdan yeniden deneyin.',
     'tax_mapping_code' => 'Her vergi eşlemesi, bir organizasyon vergi koduna başvurmalıdır.',
     'mapped_tax_id' => 'Eşlenen vergiler, stabil bir SolaCount vergi kimliği ve kodu gerektirir.',
     'standard_tax_accounts' => 'Standart vergi eşlemeleri, giriş ve çıkış vergi hesapları gerektirir.',
