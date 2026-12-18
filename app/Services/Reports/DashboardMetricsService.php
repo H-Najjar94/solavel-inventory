@@ -102,13 +102,13 @@ class DashboardMetricsService
             'pending_counts' => $this->scoped('stock_counts')->whereIn('status', ['draft', 'counting', 'review'])->count(),
             'warehouses' => $this->scoped('warehouses')->where('is_active', true)->count(),
             // ── Sales fulfillment KPIs ──
-            'pending_sales_orders' => $this->scoped('inventory_sales_orders')->whereIn('status', ['draft', 'confirmed', 'partially_reserved', 'reserved'])->count(),
+            'pending_sales_orders' => $this->scoped('inventory_sales_orders')->whereIn('status', ['draft', 'confirmed', 'partially_reserved', 'reserved', 'partially_shipped'])->count(),
             'reserved_stock_qty' => (string) ($this->scoped('reservations')->where('status', 'active')
                 ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
                 ->sum('qty') ?? 0),
             'awaiting_pick' => $this->scoped('inventory_sales_orders')->whereIn('status', ['reserved', 'partially_reserved'])->count(),
             'awaiting_pack' => $this->scoped('inventory_sales_orders')->whereIn('status', ['picked', 'partially_picked'])->count(),
-            'awaiting_ship' => $this->scoped('inventory_sales_orders')->whereIn('status', ['packed', 'packing'])->count(),
+            'awaiting_ship' => $this->scoped('inventory_sales_orders')->whereIn('status', ['packed', 'packing', 'partially_shipped'])->count(),
             'shipments_today' => $this->scoped('shipments')->where('status', 'posted')->whereDate('ship_date', $today)->count(),
             // ── Traceability alerts ──
             'expiring_lots_30d' => $this->scoped('lots')->whereNotNull('expiry_date')

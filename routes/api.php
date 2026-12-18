@@ -86,7 +86,7 @@ Route::prefix('tenancy')->middleware(['sync.signature'])->group(function () {
 // commercial envelope when the plan excludes it. INERT until
 // SOLASTOCK_FEATURE_ENFORCEMENT=true. Runs alongside perm:, never replacing role
 // auth; routes with no mapped feature pass straight through.
-Route::prefix('v1')->middleware(['inv.access', 'inv.tenant', 'feature', \App\Http\Middleware\RequireReadyUnitProjection::class])->group(function () {
+Route::prefix('v1')->middleware(['inv.access', 'inv.tenant', 'feature', \App\Http\Middleware\RequireReadyUnitProjection::class, \App\Http\Middleware\MaskFinancials::class])->group(function () {
     Route::get('/internal-consumptions/options',[\App\Http\Controllers\Api\V1\InternalConsumptionController::class,'options'])->middleware('perm:inventory.consumption.view')->name('api.v1.consumption.options');
     Route::get('/internal-consumptions/report',[\App\Http\Controllers\Api\V1\InternalConsumptionController::class,'report'])->middleware('perm:inventory.consumption.view')->name('api.v1.consumption.report');
     Route::get('/internal-consumptions/preview',[\App\Http\Controllers\Api\V1\InternalConsumptionController::class,'preview'])->middleware('perm:inventory.consumption.view')->name('api.v1.consumption.preview');

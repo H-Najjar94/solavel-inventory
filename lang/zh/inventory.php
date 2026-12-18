@@ -334,6 +334,7 @@ return array (
     'unknown_format' => '未知导出格式：:format',
     'report' => 'SolaInv 报告',
     'generated' => '生成',
+    'truncated' => '仅显示前 :limit 行。请缩小筛选范围以查看其余内容。',
     'summary' => '摘要：:label',
     'sheet' => '报告',
     'titles' =>
@@ -428,6 +429,8 @@ return array (
       'picked_qty' => '挑选数量',
       'packed_qty' => '包装数量',
       'shipped_qty' => '发货数量',
+      'returned_qty' => '退货数量',
+      'net_shipped_qty' => '净发货数量',
       'pick_number' => '拣选清单编号',
       'priority' => '优先级',
       'shipment_number' => '发货编号',

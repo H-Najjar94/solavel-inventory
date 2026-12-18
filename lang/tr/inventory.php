@@ -334,6 +334,7 @@ return array (
     'unknown_format' => 'Bilinmeyen dışa aktarma formatı: :format',
     'report' => 'SolaInv raporu',
     'generated' => 'Oluşturuldu',
+    'truncated' => 'Yalnızca ilk :limit satır gösteriliyor. Kalanını görmek için filtreleri daraltın.',
     'summary' => 'Özet: :label',
     'sheet' => 'Rapor',
     'titles' =>
@@ -428,6 +429,8 @@ return array (
       'picked_qty' => 'Toplanan miktar',
       'packed_qty' => 'Paketlenen miktar',
       'shipped_qty' => 'Gönderilen miktar',
+      'returned_qty' => 'İade edilen miktar',
+      'net_shipped_qty' => 'Net sevk edilen miktar',
       'pick_number' => 'Toplama listesi numarası',
       'priority' => 'Öncelik',
       'shipment_number' => 'Gönderi numarası',

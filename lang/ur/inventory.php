@@ -334,6 +334,7 @@ return array (
     'unknown_format' => 'نامعلوم برآمدی شکل: :format',
     'report' => 'SolaInv رپورٹ',
     'generated' => 'پیدا کیا',
+    'truncated' => 'صرف پہلی :limit قطاریں دکھائی گئی ہیں۔ باقی دیکھنے کے لیے فلٹر محدود کریں۔',
     'summary' => 'خلاصہ: :label',
     'sheet' => 'رپورٹ',
     'titles' =>
@@ -428,6 +429,8 @@ return array (
       'picked_qty' => 'منتخب شدہ مقدار',
       'packed_qty' => 'بھری مقدار',
       'shipped_qty' => 'بھیجی گئی مقدار',
+      'returned_qty' => 'واپس شدہ مقدار',
+      'net_shipped_qty' => 'خالص بھیجی گئی مقدار',
       'pick_number' => 'فہرست نمبر منتخب کریں۔',
       'priority' => 'ترجیح',
       'shipment_number' => 'شپمنٹ نمبر',

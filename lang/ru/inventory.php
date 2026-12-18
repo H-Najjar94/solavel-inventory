@@ -334,6 +334,7 @@ return array (
     'unknown_format' => 'Неизвестный формат экспорта: :format.',
     'report' => 'Отчет SolaInv',
     'generated' => 'Сгенерировано',
+    'truncated' => 'Показаны только первые :limit строк. Сузьте фильтры, чтобы увидеть остальное.',
     'summary' => 'Резюме: :label',
     'sheet' => 'Отчет',
     'titles' =>
@@ -428,6 +429,8 @@ return array (
       'picked_qty' => 'Выбранное количество',
       'packed_qty' => 'Упакованное количество',
       'shipped_qty' => 'Отгруженное количество',
+      'returned_qty' => 'Возвращённое количество',
+      'net_shipped_qty' => 'Чистое отгруженное количество',
       'pick_number' => 'Выберите номер списка',
       'priority' => 'Приоритет',
       'shipment_number' => 'Номер отгрузки',

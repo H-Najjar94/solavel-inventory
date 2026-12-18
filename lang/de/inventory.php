@@ -334,6 +334,7 @@ return array (
     'unknown_format' => 'Unbekanntes Exportformat: :format',
     'report' => 'SolaInv-Bericht',
     'generated' => 'Generiert',
+    'truncated' => 'Es werden nur die ersten :limit Zeilen angezeigt. Grenzen Sie die Filter ein, um den Rest zu sehen.',
     'summary' => 'Zusammenfassung: :label',
     'sheet' => 'Bericht',
     'titles' =>
@@ -428,6 +429,8 @@ return array (
       'picked_qty' => 'Gepflückte Menge',
       'packed_qty' => 'Verpackte Menge',
       'shipped_qty' => 'Gelieferte Menge',
+      'returned_qty' => 'Retournierte Menge',
+      'net_shipped_qty' => 'Netto versandte Menge',
       'pick_number' => 'Nummer der Auswahlliste',
       'priority' => 'Priorität',
       'shipment_number' => 'Sendungsnummer',

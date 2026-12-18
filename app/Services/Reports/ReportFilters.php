@@ -26,6 +26,13 @@ final class ReportFilters
         public readonly int $limit = 1000,
     ) {}
 
+    /** Same filters with another row ceiling (exports lift the preview ceiling). */
+    public function withLimit(int $limit): self
+    {
+        return new self($this->itemId, $this->warehouseId, $this->binId, $this->categoryId, $this->supplierId, $this->status,
+            $this->from, $this->to, $this->asAt, $this->currency, $this->days, max(1, $limit));
+    }
+
     public static function fromRequest(Request $r): self
     {
         $r->validate([

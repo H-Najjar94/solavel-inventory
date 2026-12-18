@@ -348,6 +348,7 @@ return array (
     'unknown_format' => 'صيغة تصدير غير معروفة: :format',
     'report' => 'تقرير SolaInv',
     'generated' => 'تاريخ الإنشاء',
+    'truncated' => 'يعرض أول :limit صف فقط. ضيّق عوامل التصفية لعرض الباقي.',
     'summary' => 'الملخص: :label',
     'sheet' => 'التقرير',
     'titles' =>
@@ -442,6 +443,8 @@ return array (
       'picked_qty' => 'الكمية المجهزة',
       'packed_qty' => 'الكمية المعبأة',
       'shipped_qty' => 'الكمية المشحونة',
+      'returned_qty' => 'الكمية المرتجعة',
+      'net_shipped_qty' => 'صافي الكمية المشحونة',
       'pick_number' => 'رقم قائمة التجهيز',
       'priority' => 'الأولوية',
       'shipment_number' => 'رقم الشحنة',
