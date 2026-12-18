@@ -17,7 +17,7 @@ free_mb=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
 (( free_mb >= 2500 )) || { echo "MemAvailable ${free_mb} MB < 2500: not running" >&2; exit 3; }
 export APP_ENV=testing
 declare -a names codes
-run() { local name="$1"; shift; echo "== $name"; "$@"; names+=("$name"); codes+=("$?"); }
+run() { local name="$1"; shift; echo "== $name"; local code=0; "$@" || code=$?; names+=("$name"); codes+=("$code"); }
 for f in tests/Feature/Sales/StandaloneDeliveryNoteTest.php tests/Feature/Sales/DeliveryNoteWorkspaceTest.php \
   tests/Feature/Sales/ShipmentHardeningTest.php tests/Feature/Sales/ShipmentConcurrencyTest.php \
   tests/Feature/Access/MoneyVisibilityTest.php tests/Feature/Api/RouteRegistrationTest.php \

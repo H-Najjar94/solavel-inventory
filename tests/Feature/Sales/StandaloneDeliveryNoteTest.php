@@ -32,6 +32,7 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $actor->id = 77;
         Auth::setUser($actor);
         request()->setUserResolver(fn () => $actor);
+        $this->mock(\App\Services\Access\CentralAppAccess::class)->shouldReceive('decision')->andReturn(['allowed' => true, 'owner' => true, 'roles' => []]);
         $this->mock(InventoryPermissionService::class)->shouldReceive('can')->andReturn($allowed);
         $this->wh = F::warehouse();
         $this->item = F::averageItem();
