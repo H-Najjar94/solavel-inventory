@@ -10,7 +10,7 @@ final class DeliveryNote extends Model
 {
     use BelongsToOrganization;
 
-    protected $table = 'delivery_notes';
+    protected $table = 'stock_delivery_notes';
 
     protected $guarded = ['id'];
 

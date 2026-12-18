@@ -116,7 +116,7 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $row['number'] = 'DLN-99999';
         $row['content'] = json_encode($n->content);
         $this->expectException(QueryException::class);
-        DB::connection('tenant')->table('delivery_notes')->insert($row);
+        DB::connection('tenant')->table('stock_delivery_notes')->insert($row);
     }
 
     public function test_reposting_one_shipment_never_moves_stock_twice(): void
