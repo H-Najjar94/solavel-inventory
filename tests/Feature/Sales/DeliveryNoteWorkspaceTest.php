@@ -173,6 +173,67 @@ final class DeliveryNoteWorkspaceTest extends TestCase
         $this->assertSame('posted', $this->act('delivery.dispatch', ['operation_uuid' => (string) Str::uuid()] + $cmd)['status']);
     }
 
+    /** @return array{0:int,1:array} status and body of a refusal SolaCount can decide on */
+    private function refusal(callable $work): array
+    {
+        try {
+            $work();
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            return [$e->getResponse()->getStatusCode(), $e->getResponse()->getData(true)];
+        }
+        $this->fail('Not refused');
+    }
+
+    public function test_more_than_in_stock_is_a_clear_refusal_and_posts_nothing(): void
+    {
+        $this->boot();
+        $before = [StockLedger::count(), \App\Models\Tenant\IntegrationOutboxEvent::count()];
+        $cmd = $this->command('9999');
+        [$status, $body] = $this->refusal(fn () => $this->act('delivery.dispatch', $cmd));
+        $this->assertSame(409, $status);
+        $this->assertSame('delivery_insufficient_stock', $body['code']);
+        $this->assertSame(1, $body['line']);
+        $this->assertSame([0, 0, 0, 0], [Shipment::count(), SalesOrder::count(), DeliveryDispatchOperation::count(), SalesDocumentOutbox::count()]);
+        $this->assertSame($before, [StockLedger::count(), \App\Models\Tenant\IntegrationOutboxEvent::count()]);
+        $balance = StockBalance::where('item_id', $this->item->id)->sole();
+        $this->assertSame(['20.000000', '0.000000'], [(string) $balance->on_hand_qty, (string) $balance->reserved_qty]);
+
+        // SolaInv says it holds nothing under that operation, and the corrected note can be dispatched.
+        [$status, $body] = $this->refusal(fn () => $this->act('delivery.status', ['operation_uuid' => $cmd['operation_uuid']]));
+        $this->assertSame([404, 'delivery_operation_unknown'], [$status, $body['code']]);
+        $cmd['lines'][0]['entered_quantity'] = $cmd['lines'][0]['base_quantity'] = '4';
+        $this->assertSame('posted', $this->act('delivery.dispatch', $cmd)['status']);
+    }
+
+    public function test_a_dispatch_is_reversed_at_once_and_its_entry_waits_for_the_original(): void
+    {
+        $this->boot();
+        $cmd = $this->command('3');
+        $sent = $this->act('delivery.dispatch', $cmd);
+        $original = \App\Models\Tenant\IntegrationOutboxEvent::query()->where('event_type', 'shipment.posted')->where('aggregate_id', $sent['shipment_id'])->sole();
+        $this->assertNotSame('sent', $original->status);
+
+        $reverse = ['operation_uuid' => (string) Str::uuid(), 'reverses_operation_uuid' => $cmd['operation_uuid'], 'reason' => 'Wrong truck', 'finance_capabilities' => self::SUPPORT];
+        $this->assertSame('reversed', $this->act('delivery.reverse', $reverse)['status']);
+        $this->assertTrue($this->act('delivery.reverse', $reverse)['replayed']);
+        $this->assertSame('20.000000', (string) StockBalance::where('item_id', $this->item->id)->sole()->on_hand_qty);
+
+        $entries = \App\Models\Tenant\IntegrationOutboxEvent::query()->where('depends_on_event_uuid', $original->event_uuid)->get();
+        $this->assertCount(1, $entries, 'one reversal entry, bound to the original');
+        $this->assertSame(['sales.shipment.confirmed', 'sales.shipment.reversed'], SalesDocumentOutbox::orderBy('id')->pluck('event_type')->all());
+
+        // The worker still refuses to build it until the original is posted, then builds an exact reversal.
+        try {
+            app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($entries[0]);
+            $this->fail('Built before the original was posted');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('posted original Finance journal', $e->getMessage());
+        }
+        $this->journalPosted((int) $sent['shipment_id']);
+        $back = app(\App\Services\Integration\SolaInvJournalContractBuilder::class)->build($entries[0]->fresh());
+        $this->assertSame($original->idempotency_key, $back['source']['reversal']['original_source_key']);
+    }
+
     public function test_capabilities_advertise_delivery_notes_1(): void
     {
         $this->boot();

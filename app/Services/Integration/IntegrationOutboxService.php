@@ -112,7 +112,10 @@ class IntegrationOutboxService
             // Pure local contract construction: no delivery or accounting write.
             // An unrepresentable currency amount rolls back the surrounding
             // document/physical movement transaction instead of stranding it.
-            app(SolaInvJournalContractBuilder::class)->build($event);
+            // Reversing a delivery note's dispatch at once: its entry may still be queued, and this one waits for it.
+            $deliveryReversal = $document instanceof \App\Models\Tenant\SalesReturn
+                && \App\Services\Delivery\DeliveryDispatchService::reversalForReturn((int) $document->id) !== null;
+            app(SolaInvJournalContractBuilder::class)->build($event, awaitOriginal: $deliveryReversal);
         }
 
         return $event;

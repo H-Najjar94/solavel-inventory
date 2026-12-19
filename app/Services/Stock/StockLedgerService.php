@@ -640,8 +640,8 @@ class StockLedgerService
         if ($m->direction === 'out' && ! $isReversal) {
             $newQty = Decimal::sub((string) $balance->on_hand_qty, $qty);
             if (! $allowNegative && Decimal::lt($newQty, '0')) {
-                throw new RuntimeException(
-                    __('inventory.errors.insufficient_stock', ['sku' => (string) $item->sku, 'warehouse' => \App\Support\Msg::warehouse($m->warehouseId), 'have' => (string) $balance->on_hand_qty, 'need' => (string) $qty])
+                throw new InsufficientStockException(
+                    __('inventory.errors.insufficient_stock', ['sku' => (string) $item->sku, 'warehouse' => \App\Support\Msg::warehouse($m->warehouseId), 'have' => (string) $balance->on_hand_qty, 'need' => (string) $qty]), (int) $m->itemId
                 );
             }
         }
@@ -653,8 +653,8 @@ class StockLedgerService
             && ((bool) ($settings->protect_reserved_stock ?? false) || (bool) config('inventory.protect_reserved_stock', false))) {
             $newQty = Decimal::sub((string) $balance->on_hand_qty, $qty);
             if (Decimal::lt($newQty, (string) $balance->reserved_qty)) {
-                throw new RuntimeException(
-                    __('inventory.errors.reserved_for_other_orders', ['sku' => (string) $item->sku, 'warehouse' => \App\Support\Msg::warehouse($m->warehouseId), 'available' => Decimal::qty(Decimal::sub((string) $balance->on_hand_qty, (string) $balance->reserved_qty)), 'need' => (string) $qty])
+                throw new InsufficientStockException(
+                    __('inventory.errors.reserved_for_other_orders', ['sku' => (string) $item->sku, 'warehouse' => \App\Support\Msg::warehouse($m->warehouseId), 'available' => Decimal::qty(Decimal::sub((string) $balance->on_hand_qty, (string) $balance->reserved_qty)), 'need' => (string) $qty]), (int) $m->itemId
                 );
             }
         }

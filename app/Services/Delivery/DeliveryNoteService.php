@@ -26,7 +26,9 @@ final class DeliveryNoteService
 
     public static function financeConnected(): bool
     {
-        return IntegrationOrganizationMapping::query()->whereIn('status', ['verified', 'verified_hold'])->exists();
+        // One client can run several organizations; only this one's own SolaCount connection counts.
+        return IntegrationOrganizationMapping::query()->where('solastock_organization_id', app(OrganizationContext::class)->idOrFail())
+            ->whereIn('status', ['verified', 'verified_hold'])->exists();
     }
 
     /** Whether the shipment screen offers the SolaInv note: feature on, no SolaCount, real posted shipment. */

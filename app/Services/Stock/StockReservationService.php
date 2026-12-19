@@ -177,7 +177,7 @@ class StockReservationService
 
             $allowNegative = (bool) (InventorySetting::query()->first()->allow_negative_stock ?? false);
             if (Decimal::gt($remaining, '0') && ! $allowNegative) {
-                throw new RuntimeException(__('inventory.errors.cannot_reserve', ['requested' => (string) $requested, 'available' => (string) Decimal::sub($requested, $remaining), 'sku' => \App\Support\Msg::sku($itemId), 'warehouse' => \App\Support\Msg::warehouse($warehouseId)]));
+                throw new InsufficientStockException(__('inventory.errors.cannot_reserve', ['requested' => (string) $requested, 'available' => (string) Decimal::sub($requested, $remaining), 'sku' => \App\Support\Msg::sku($itemId), 'warehouse' => \App\Support\Msg::warehouse($warehouseId)]), $itemId);
             }
 
             $result = [];
@@ -280,7 +280,7 @@ class StockReservationService
             $allowNegative = (bool) (InventorySetting::query()->first()->allow_negative_stock ?? false);
             if (! $allowNegative && Decimal::gt($qty, $effectiveAvailable)) {
                 if (! $partial || ! Decimal::gt($effectiveAvailable, '0')) {
-                    throw new RuntimeException(__('inventory.errors.cannot_reserve', ['requested' => (string) $qty, 'available' => (string) $effectiveAvailable, 'sku' => \App\Support\Msg::sku($itemId), 'warehouse' => \App\Support\Msg::warehouse($warehouseId)]));
+                    throw new InsufficientStockException(__('inventory.errors.cannot_reserve', ['requested' => (string) $qty, 'available' => (string) $effectiveAvailable, 'sku' => \App\Support\Msg::sku($itemId), 'warehouse' => \App\Support\Msg::warehouse($warehouseId)]), $itemId);
                 }
                 $qty = Decimal::qty($effectiveAvailable);
             }

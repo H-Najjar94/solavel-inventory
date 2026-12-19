@@ -142,6 +142,17 @@ final class StandaloneDeliveryNoteTest extends TestCase
         $this->assertSame(0, DeliveryNote::query()->count());
     }
 
+    public function test_another_organizations_solacount_connection_does_not_block_this_one(): void
+    {
+        $this->boot();
+        $s = $this->shipment();
+        IntegrationOrganizationMapping::create(['mapping_uuid' => (string) Str::uuid(), 'central_client_id' => 7, 'central_organization_id' => TenantTestManager::ORG_B,
+            'tenant_database_identity' => DB::connection('tenant')->getDatabaseName(), 'finance_organization_id' => 15, 'solastock_organization_id' => TenantTestManager::ORG_B,
+            'contract_version' => 'solastock-journal.v2', 'status' => 'verified', 'activation_state' => 'active', 'base_currency_code' => 'JOD', 'verified_at' => now()]);
+        $this->assertTrue(DeliveryNoteService::offer($s)['can_issue']);
+        $this->assertSame('DLN-00001', app(DeliveryNoteService::class)->issue($s->id)['note']->number);
+    }
+
     public function test_receipt_cancel_rules(): void
     {
         $this->boot();
