@@ -162,7 +162,15 @@ final class ConnectionSummary
         try {
             PristineStockHistory::assertEmpty($financeId, $orgId);
         } catch (RuntimeException $e) {
-            return $e->getMessage();
+            $existing = app(ExistingCompanyConnection::class);
+            if (! $existing->allowed($orgId)) {
+                return $e->getMessage();
+            }
+            try {
+                $existing->assertSafe($financeId, $orgId);
+            } catch (RuntimeException $blocked) {
+                return $blocked->getMessage();
+            }
         }
 
         return null;
