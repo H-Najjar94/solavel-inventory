@@ -143,6 +143,7 @@ final class DefaultStockConnectionTest extends TestCase
                     'organization_id'=>TenantTestManager::ORG_A,'finance_organization_id'=>14,'accounts'=>$this->planAccounts,
                     'currency'=>['base_currency_code'=>'JOD','enabled_currency_codes'=>['JOD'],'money_scale'=>2,'rate_scale'=>8,'inventory_valuation_basis'=>'finance_base.v1']]]);
             }
+            if ($request['action'] === 'connection.preflight') return \Illuminate\Support\Facades\Http::response(['data'=>['allowed'=>true,'open_delivery_notes'=>['count'=>0,'numbers'=>[]]]]);
             if ($this->failPrepare) return \Illuminate\Support\Facades\Http::response(['message'=>'synthetic_retry'],503);
             IntegrationOrganizationMapping::query()->firstOrCreate(['central_organization_id'=>TenantTestManager::ORG_A], [
                 'mapping_uuid'=>(string)Str::uuid(),'central_client_id'=>self::CLIENT,'tenant_database_identity'=>'solastock_test_a',
@@ -304,6 +305,62 @@ final class DefaultStockConnectionTest extends TestCase
         \Tests\Support\StockTestFactory::item();
         $this->send(['action'=>'workspace.initialize'])->assertConflict()->assertJsonPath('message','existing_activity_requires_review:items');
         \Illuminate\Support\Facades\Http::assertNotSent(fn ($request) => str_starts_with($request->url(), 'https://finance.test'));
+    }
+
+    /** SolaCount history as an existing company has it: one item bought and sold again, an invoice, a bill and journals. */
+    private function financeHistory(string $onHand = '0'): void
+    {
+        $db = DB::connection('tenant');
+        foreach (['inventory_units' => ['name' => 'Piece', 'symbol' => 'pcs'], 'inventory_categories' => ['name' => 'Electronics & Appliances']] as $table => $row) {
+            $db->table($table)->insert($row + ['id' => 7101, 'organization_id' => 14]);
+        }
+        $db->table('inventory_items')->insert(['id' => 7201, 'organization_id' => 14, 'name' => 'Generator', 'sku' => null, 'type' => 'inventory', 'item_type' => 'inventory',
+            'is_active' => 1, 'qty_on_hand' => $onHand, 'unit_id' => 7101, 'category_id' => 7101, 'valuation_method' => 'fifo']);
+        foreach (['IN', 'OUT'] as $type) $db->table('inventory_movements')->insert(['organization_id' => 14, 'inventory_item_id' => 7201, 'movement_type' => $type, 'quantity' => 1, 'total_cost' => 120000]);
+    }
+
+    private function agreement(): void
+    {
+        $row = DB::connection('mysql')->table('entitlement_state_snapshots')->where('organization_id', TenantTestManager::ORG_A);
+        $state = json_decode((string) $row->value('state_payload'), true);
+        $state['integration_capabilities']['existing_company_connection'] = true;
+        $row->update(['state_payload' => json_encode($state)]);
+    }
+
+    public function test_an_agreement_company_with_history_connects_and_its_records_stay_the_same(): void
+    {
+        $this->financeHistory();
+        $tables = ['inventory_items', 'inventory_movements', 'inventory_units', 'inventory_categories', 'accounts', 'organizations'];
+        $read = fn () => array_map(fn ($t) => DB::connection('tenant')->table($t)->orderBy('id')->get()->toArray(), $tables);
+        $before = $read();
+        $this->send(['action' => 'workspace.initialize'])->assertConflict()->assertJsonPath('message', 'existing_activity_requires_review:inventory_items');
+        $this->agreement();
+        $this->send(['action' => 'workspace.context'])->assertOk()->assertJsonPath('data.connection_summary.state', 'ready_to_connect');
+        $response = $this->send(['action' => 'workspace.initialize']);
+        $this->assertSame(200, $response->status(), $response->getContent());
+        $this->assertEquals($before, $read());
+        $item = DB::connection('tenant')->table('items')->where('organization_id', TenantTestManager::ORG_A)->get();
+        $this->assertCount(1, $item, json_encode([$response->json(), DB::connection('tenant')->table('inventory_items')->get()]));
+        $item = $item->first();
+        $this->assertSame(['Generator', 'FIN-14-7201', 'fifo'], [$item->name, $item->sku, $item->costing_method]);
+        $this->assertSame('pcs', DB::connection('tenant')->table('units')->where('id', $item->base_unit_id)->value('symbol'));
+        $this->assertSame((string) $item->id, DB::connection('tenant')->table('integration_master_data_mappings')->where('entity_type', 'item')->where('solabooks_record_id', '7201')->value('solastock_record_id'));
+        foreach (['stock_ledger', 'stock_balances', 'integration_outbox_events', 'opening_stock_entries'] as $table) $this->assertSame(0, DB::connection('tenant')->table($table)->count(), $table);
+        $this->assertSame('finance_history_kept_no_replay', data_get(IntegrationSetting::query()->where('organization_id', TenantTestManager::ORG_A)->sole()->meta, 'default_connection.historical_policy'));
+        $this->send(['action' => 'workspace.initialize'])->assertOk()->assertJsonPath('data.changed', false);
+        $this->assertSame(1, DB::connection('tenant')->table('items')->count());
+    }
+
+    public function test_an_agreement_company_that_still_holds_stock_is_left_for_a_person(): void
+    {
+        $this->financeHistory('3');
+        $this->agreement();
+        $this->send(['action' => 'workspace.initialize'])->assertConflict()->assertJsonPath('message', 'existing_activity_requires_review:stock_on_hand');
+        DB::connection('tenant')->table('inventory_items')->update(['qty_on_hand' => 0]);
+        DB::connection('tenant')->table('inventory_movements')->where('movement_type', 'OUT')->delete();
+        $this->send(['action' => 'workspace.initialize'])->assertConflict()->assertJsonPath('message', 'existing_activity_requires_review:stock_on_hand');
+        $this->assertSame(0, DB::connection('tenant')->table('items')->count());
+        $this->assertSame(0, IntegrationSetting::query()->where('organization_id', TenantTestManager::ORG_A)->count());
     }
 
     public function test_viewer_and_cross_organization_requests_cannot_initialize(): void

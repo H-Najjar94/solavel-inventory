@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-/** Configuration only. Custom mappings and organizations with history are never auto-activated. */
+/** Configuration only. Custom mappings are never changed; organizations with history only under the rules of ExistingCompanyConnection. */
 final class DefaultStockConnection
 {
     public const VERSION = 'default-stock-connection.v1';
@@ -43,7 +43,8 @@ final class DefaultStockConnection
             if (($setting || $mapping || $db->table('integration_account_mappings')->where('organization_id',$orgId)->exists()) && ! $owned) {
                 return ['status'=>'manual_review','reason'=>'existing_connection_preserved','organization_id'=>$orgId];
             }
-            PristineStockHistory::assertEmpty($financeId,$orgId);
+            $withHistory = $this->qualify($clientId,$orgId,$financeId);
+            if ($withHistory) app(OpenDeliveryNotes::class)->assertSettled($clientId,$orgId,$financeId,$actorId);
             $payload = ['client_id'=>$clientId,'organization_id'=>$orgId,'finance_organization_id'=>$financeId,
                 'actor_id'=>$actorId,'idempotency_key'=>'default-connection-'.$orgId];
             $plan = app(FinanceConnectionClient::class)->command($payload+['action'=>'connection.default-plan']);
@@ -70,9 +71,10 @@ final class DefaultStockConnection
                 $setting->update(['meta'=>$meta]);
             }
             $credentials = app(FinanceConnectionClient::class)->command($payload+['action'=>'connection.prepare']);
-            return $db->transaction(function () use ($db,$orgId,$financeId,$clientId,$actorId,$plan,$operations,$credentials): array {
+            return $db->transaction(function () use ($db,$orgId,$financeId,$clientId,$actorId,$plan,$operations,$credentials,$withHistory): array {
                 $db->table('organizations')->where('id',$financeId)->lockForUpdate()->first();
-                PristineStockHistory::assertEmpty($financeId,$orgId);
+                // The same answer as before the preparation, now under the lock.
+                if ($this->qualify($clientId,$orgId,$financeId) && ! $withHistory) throw new RuntimeException('default_connection_retry_in_progress');
                 $this->validateAccounts($plan,$financeId);
                 $mapping = IntegrationOrganizationMapping::query()->where('central_client_id',$clientId)
                     ->where('central_organization_id',$orgId)->where('finance_organization_id',$financeId)
@@ -115,11 +117,12 @@ final class DefaultStockConnection
                 $meta['transport_enabled_workflows'] = $operations;
                 $meta['finance_currency_contract'] = $plan['currency'];
                 $meta['default_connection'] = ['version'=>self::VERSION,'state'=>'ready','configured_at'=>now()->toIso8601String(),
-                    'actor_id'=>$actorId,'roles'=>array_keys($plan['accounts']),'historical_policy'=>'no_history_no_replay'];
+                    'actor_id'=>$actorId,'roles'=>array_keys($plan['accounts']),'historical_policy'=>$withHistory ? ExistingCompanyConnection::POLICY : 'no_history_no_replay'];
                 $setting->update(['mode'=>'active','meta'=>$meta]);
                 $mapping->update(['status'=>'verified','activation_state'=>'active']);
                 app(\App\Services\Catalog\FinanceReferenceDefaultsService::class)->sync($orgId,true);
                 app(StandardCatalogMappings::class)->ensure($mapping, $actorId);
+                if ($withHistory) app(ExistingCompanyConnection::class)->mapCatalog($mapping, $actorId);
                 if (app(OrganizationAccountRequirements::class)->missingRoles($orgId) !== []) throw new RuntimeException('default_mapping_validation_failed');
                 return ['status'=>'ready','changed'=>true,'organization_id'=>$orgId,'roles'=>array_keys($plan['accounts'])];
             },3);
@@ -128,6 +131,22 @@ final class DefaultStockConnection
             throw $exception;
         } finally {
             $db->selectOne('SELECT RELEASE_LOCK(?) AS released',[$lock]);
+        }
+    }
+
+    /** False: a company without history. True: an existing company its agreement allows, with nothing left to decide. Otherwise refused. */
+    private function qualify(int $clientId, int $orgId, int $financeId): bool
+    {
+        try {
+            PristineStockHistory::assertEmpty($financeId,$orgId);
+
+            return false;
+        } catch (RuntimeException $history) {
+            $existing = app(ExistingCompanyConnection::class);
+            if (! $existing->allowed($orgId,$clientId)) throw $history;
+            $existing->assertSafe($financeId,$orgId);
+
+            return true;
         }
     }
 
