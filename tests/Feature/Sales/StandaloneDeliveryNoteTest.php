@@ -204,4 +204,44 @@ final class StandaloneDeliveryNoteTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/price|cost|\b7\.00\b/i', $html);
         }
     }
+
+    public function test_the_list_holds_solainv_notes_without_money_and_follows_the_warehouses_of_the_member(): void
+    {
+        $this->boot();
+        $svc = app(DeliveryNoteService::class);
+        $note = $svc->issue($this->shipment()->id)['note'];
+        $row = $svc->list(25)->items()[0];
+        $this->assertSame([$note->id, 'DLN-00001', 'issued'], [$row['id'], $row['number'], $row['status']]);
+        $this->assertSame(['id', 'number', 'note_date', 'shipment_id', 'shipment_number', 'customer', 'status'], array_keys($row));
+        $svc->receipt($note->id, ['receiver_name' => 'Receiver', 'received_at' => now()->toDateString()]);
+        $this->assertSame('received', $svc->list(25)->items()[0]['status']);
+
+        $scope = \Mockery::mock(\App\Services\Access\WarehouseAccessService::class)->makePartial();
+        $scope->shouldReceive('allowedIds')->andReturn([$this->wh->id + 1000]);
+        $this->app->instance(\App\Services\Access\WarehouseAccessService::class, $scope);
+        $this->assertCount(0, $svc->list(25)->items());
+    }
+
+    public function test_the_menu_leads_to_the_owner_of_the_notes(): void
+    {
+        $this->boot();
+        config(['sso.central_app_url' => 'https://central.invalid']);
+        $org = app(\App\Tenancy\OrganizationContext::class)->idOrFail();
+        $this->assertSame(['available' => true, 'url' => null], DeliveryNoteService::menu($org, 77));
+        config(['inventory.delivery_note_standalone' => false]);
+        $this->assertFalse(DeliveryNoteService::menu($org, 77)['available']);
+        config(['inventory.delivery_note_standalone' => true]);
+
+        IntegrationOrganizationMapping::create(['mapping_uuid' => (string) Str::uuid(), 'central_client_id' => 7, 'central_organization_id' => $org,
+            'tenant_database_identity' => DB::connection('tenant')->getDatabaseName(), 'finance_organization_id' => 14, 'solastock_organization_id' => $org,
+            'contract_version' => 'solastock-journal.v2', 'status' => 'verified', 'activation_state' => 'active', 'base_currency_code' => 'JOD', 'verified_at' => now()]);
+        $menu = DeliveryNoteService::menu($org, 77);
+        $this->assertTrue($menu['available']);
+        $this->assertSame('https://central.invalid/sso/finance/redirect?organization_id='.$org.'&intended_url='.rawurlencode('/ar/delivery-notes?nav=inventory'), $menu['url']);
+        $this->refused(fn () => app(DeliveryNoteService::class)->list(25), 409, 'delivery_note_owned_by_solacount');
+
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->mock(\App\Services\Access\CentralAppAccess::class)->shouldReceive('decision')->andReturn(['allowed' => false, 'reason' => 'no_access']);
+        $this->assertSame(['available' => false, 'url' => null], DeliveryNoteService::menu($org, 77));
+    }
 }

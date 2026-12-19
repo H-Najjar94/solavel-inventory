@@ -550,6 +550,8 @@ Route::prefix('v1')->middleware(['inv.access', 'inv.tenant', 'feature', \App\Htt
         ->middleware('perm:inventory.view_sales')->name('api.v1.shipments.from-so');
     Route::post('/shipments/{shipment}/delivery-note', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'issue'])
         ->middleware('perm:inventory.manage_shipments')->name('api.v1.delivery-notes.issue');
+    Route::get('/delivery-notes', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'index'])
+        ->middleware('perm:inventory.view_sales')->name('api.v1.delivery-notes.index');
     Route::get('/delivery-notes/{note}', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'show'])
         ->middleware('perm:inventory.view_sales')->name('api.v1.delivery-notes.show');
     Route::post('/delivery-notes/{note}/receipt', [\App\Http\Controllers\Api\V1\DeliveryNoteController::class, 'receipt'])

@@ -76,16 +76,7 @@ class OtherAppsMenu
 
         $apps = [];
         foreach (self::APPS as $slug => $app) {
-            $key = "inventory.other-apps.{$centralUserId}.{$centralOrganizationId}.{$slug}";
-            $allowed = Cache::get($key);
-            if (! is_bool($allowed)) {
-                $decision = $this->access->decision($centralUserId, $centralOrganizationId, $slug);
-                $allowed = ($decision['allowed'] ?? false) === true;
-                // An indeterminate answer (Central busy) is not remembered as "no".
-                if ($allowed || ($decision['reason'] ?? '') !== 'temporarily_unavailable') {
-                    Cache::put($key, $allowed, now()->addMinutes(5));
-                }
-            }
+            $allowed = $this->allowed($centralUserId, $centralOrganizationId, $slug);
             if (! $allowed) {
                 continue;
             }
@@ -98,5 +89,32 @@ class OtherAppsMenu
         }
 
         return ['portal' => $portal, 'apps' => $apps];
+    }
+
+    /** A page of another app, opened signed in and for this organization; null when the member may not open that app. */
+    public function openUrl(string $slug, int $centralUserId, ?int $centralOrganizationId, string $path): ?string
+    {
+        $central = self::centralBase();
+        if ($central === '' || $centralUserId < 1 || ! $centralOrganizationId || ! isset(self::APPS[$slug]) || ! $this->allowed($centralUserId, $centralOrganizationId, $slug)) {
+            return null;
+        }
+
+        return $central.self::APPS[$slug]['path'].'?'.http_build_query(['organization_id' => $centralOrganizationId, 'intended_url' => $path]);
+    }
+
+    private function allowed(int $centralUserId, int $centralOrganizationId, string $slug): bool
+    {
+        $key = "inventory.other-apps.{$centralUserId}.{$centralOrganizationId}.{$slug}";
+        $allowed = Cache::get($key);
+        if (! is_bool($allowed)) {
+            $decision = $this->access->decision($centralUserId, $centralOrganizationId, $slug);
+            $allowed = ($decision['allowed'] ?? false) === true;
+            // An indeterminate answer (Central busy) is not remembered as "no".
+            if ($allowed || ($decision['reason'] ?? '') !== 'temporarily_unavailable') {
+                Cache::put($key, $allowed, now()->addMinutes(5));
+            }
+        }
+
+        return $allowed;
     }
 }

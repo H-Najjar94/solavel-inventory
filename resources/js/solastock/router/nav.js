@@ -28,6 +28,8 @@ export const NAV = [
     { key: 'pick-lists', label: 'Picking', path: '/pick-lists', icon: 'fa-solid fa-hand', perm: 'inventory.view_sales', group: 'Sales / Fulfillment' },
     { key: 'packs', label: 'Packing', path: '/packs', icon: 'fa-solid fa-box-archive', perm: 'inventory.view_sales', group: 'Sales / Fulfillment' },
     { key: 'shipments', label: 'Shipments', path: '/shipments', icon: 'fa-solid fa-truck-fast', perm: 'inventory.view_sales', group: 'Sales / Fulfillment' },
+    // Connected to SolaCount: opens SolaCount's list, which owns the notes. Not connected: SolaInv's own list.
+    { key: 'delivery-notes', label: 'Delivery Notes', path: '/delivery-notes', icon: 'fa-solid fa-truck', perm: 'inventory.view_sales', group: 'Sales / Fulfillment', availability: 'delivery_notes' },
     { key: 'sales-returns', label: 'Sales Returns', path: '/sales-returns', icon: 'fa-solid fa-rotate-left', perm: 'inventory.view_sales', group: 'Sales / Fulfillment' },
     { key: 'traceability', label: 'Traceability', path: '/traceability', icon: 'fa-solid fa-magnifying-glass-location', perm: 'inventory.view_traceability', group: 'Traceability' },
     { key: 'lots', label: 'Lots / Batches', path: '/traceability/lots', icon: 'fa-solid fa-tags', perm: 'inventory.view_traceability', group: 'Traceability' },
@@ -76,6 +78,7 @@ export function visibleNav(permissions = [], meta = {}) {
             || read.allowed&&!create.allowed&&create.reason==='feature_not_in_plan';
         if(!locked&&(!read.allowed||(n.perm&&!set.has(n.perm))))return [];
         if(n.availability&&!reachable(meta?.[n.availability])&&!locked)return [];
-        return [{...n,planLocked:locked,canViewHistory:read.allowed}];
+        const href=meta?.[n.availability]?.url||null;
+        return [{...n,href,planLocked:locked,canViewHistory:read.allowed}];
     });
 }

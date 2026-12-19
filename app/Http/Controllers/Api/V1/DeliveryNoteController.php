@@ -11,6 +11,11 @@ class DeliveryNoteController extends ApiController
 {
     public function __construct(private DeliveryNoteService $service) {}
 
+    public function index(Request $request): JsonResponse
+    {
+        return $this->paginated($this->service->list(min(max((int) $request->query('per_page', 25), 1), 100)));
+    }
+
     public function issue(int $shipment): JsonResponse
     {
         $r = $this->service->issue($shipment);
