@@ -38,7 +38,7 @@ const NAV_LABELS = {
     ledger: 'stockLedger', opening: 'openingStock', adjustments: 'adjustments', transfers: 'transfers',
     counts: 'counts', scanner: 'scanner', suppliers: 'suppliers', 'purchase-orders': 'purchaseOrders', 'reorder-suggestions': 'supplierTerms.reorder.nav',
     'internal-consumptions':'consumption.title', 'goods-receipts': 'goodsReceipts', 'landed-costs': 'nav.landedCosts', 'receiving-requests':'receiving.requests.nav', customers: 'customers', 'sales-orders': 'salesOrders', 'fulfillment-requests': 'fulfillmentRequests', 'cash-fulfillment-requests':'cashFulfillment',
-    'pick-lists': 'picking', packs: 'packing', shipments: 'shipments', 'sales-returns': 'salesReturns',
+    'pick-lists': 'picking', packs: 'packing', shipments: 'shipments', 'delivery-notes': 'deliveryNotes.title', 'sales-returns': 'salesReturns',
     traceability: 'traceability', lots: 'lots', serials: 'serials', recalls: 'recalls', reports: 'reports',
     integration: 'solabooks', 'team-access': 'nav.teamAccess', settings: 'settings',
 };
@@ -646,7 +646,10 @@ export default function AppShell() {
                                   {items.map((n) => (
                                     n.planLocked ? <button key={n.key} type="button" className="side-link side-link--plan-locked" aria-haspopup="dialog" onClick={()=>setLockedFeature(n)} title={t('planAccess.lockedHint')}>
                                         <i className={`side-link-icon ${n.icon}`} aria-hidden="true"/><span className="side-link-label">{t(NAV_LABELS[n.key],n.label)}</span><span className="ss-visually-hidden">{t('planAccess.lockedHint')}</span><span className="side-plan-lock" aria-hidden="true"><i className="fa-solid fa-lock" /></span>
-                                    </button> : <NavLink
+                                    </button> : n.href ? <a key={n.key} href={n.href} className="side-link" title={t(NAV_LABELS[n.key], n.label)}>
+                                        <i className={`side-link-icon ${n.icon}`} aria-hidden="true" />
+                                        <span className="side-link-label">{t(NAV_LABELS[n.key], n.label)}</span>
+                                    </a> : <NavLink
                                         key={n.key}
                                         to={n.path}
                                         end={n.path === '/dashboard'}
@@ -680,7 +683,10 @@ export default function AppShell() {
                         {groupedNav[flyout.group].map((n) => (
                             n.planLocked ? <button key={n.key} type="button" role="menuitem" className="side-link side-link--plan-locked" aria-haspopup="dialog" onClick={()=>setLockedFeature(n)} title={t('planAccess.lockedHint')}>
                                 <i className={`side-link-icon ${n.icon}`} aria-hidden="true"/><span className="side-link-label">{t(NAV_LABELS[n.key],n.label)}</span><span className="ss-visually-hidden">{t('planAccess.lockedHint')}</span><span className="side-plan-lock" aria-hidden="true"><i className="fa-solid fa-lock" /></span>
-                            </button> : <NavLink
+                            </button> : n.href ? <a key={n.key} href={n.href} role="menuitem" className="side-link" title={t(NAV_LABELS[n.key], n.label)}>
+                                        <i className={`side-link-icon ${n.icon}`} aria-hidden="true" />
+                                        <span className="side-link-label">{t(NAV_LABELS[n.key], n.label)}</span>
+                                    </a> : <NavLink
                                 key={n.key}
                                 to={n.path}
                                 role="menuitem"

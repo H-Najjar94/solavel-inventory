@@ -143,6 +143,41 @@ final class DeliveryNoteService
         return DeliveryNote::query()->findOrFail($id);
     }
 
+    /** SolaInv's own notes, newest first, limited to the warehouses this person works in. */
+    public function list(int $perPage): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    {
+        $this->gate();
+        $this->allow('inventory.view_sales');
+        $warehouses = app(\App\Services\Access\WarehouseAccessService::class);
+        $shipments = $warehouses->scope(Shipment::query()->select('id'));
+        if (($allowed = $warehouses->allowedIds()) !== null) {
+            $shipments->whereDoesntHave('lines', fn ($lines) => $lines->whereNotNull('warehouse_id')->whereNotIn('warehouse_id', $allowed));
+        }
+
+        return DeliveryNote::query()->whereIn('shipment_id', $shipments)->orderByDesc('id')->paginate($perPage)->withQueryString()
+            ->through(fn (DeliveryNote $n) => ['id' => $n->id, 'number' => $n->number, 'note_date' => $n->note_date?->format('Y-m-d'), 'shipment_id' => $n->shipment_id,
+                'shipment_number' => $n->content['shipment_number'] ?? null, 'customer' => $n->content['customer'] ?? null,
+                'status' => $n->status === 'issued' && $n->received_at ? 'received' : $n->status]);
+    }
+
+    /**
+     * Where the Delivery Notes menu entry leads. With an active SolaCount connection SolaCount owns the notes, so the entry
+     * opens its list for this organization; without a connection it opens SolaInv's own list. Never both.
+     *
+     * @return array{available: bool, url: ?string}
+     */
+    public static function menu(int $organizationId, int $centralUserId): array
+    {
+        if (! self::financeConnected()) {
+            return ['available' => self::enabled(), 'url' => null];
+        }
+        $active = IntegrationOrganizationMapping::query()->where('solastock_organization_id', $organizationId)
+            ->where('status', 'verified')->where('activation_state', 'active')->exists();
+        $url = $active ? app(\App\Services\Access\OtherAppsMenu::class)->openUrl('finance', $centralUserId, $organizationId, '/ar/delivery-notes?nav=inventory') : null;
+
+        return ['available' => $url !== null, 'url' => $url];
+    }
+
     public function receipt(int $id, array $data): DeliveryNote
     {
         $this->allow('inventory.manage_shipments');

@@ -7,3 +7,11 @@ test('creation and editing use mutation gates',()=>{assert.equal(routeAccess('/s
 test('traceability routes resolve to their API paths',()=>assert.equal(routeAccess('/traceability/lots?expiring=1',meta).allowed,false));
 test('allowed unrelated stock page remains accessible',()=>assert.equal(routeAccess('/balances',meta).allowed,true));
 test('URI translation does not confuse create and read',()=>{assert.deepEqual(pageRequest('/transfers/new'),{method:'POST',path:'/transfers'});assert.deepEqual(pageRequest('/transfers/1/edit'),{method:'PUT',path:'/transfers/1'});});
+
+const sales=(delivery_notes)=>visibleNav(['inventory.view_sales'],{ui_access:{routes:[]},delivery_notes}).find(n=>n.key==='delivery-notes');
+test('delivery notes open SolaCount when it owns them and stay in SolaInv otherwise',()=>{
+    assert.equal(sales({available:true,url:'https://central.invalid/sso/finance/redirect?organization_id=5'}).href,'https://central.invalid/sso/finance/redirect?organization_id=5');
+    assert.equal(sales({available:true,url:null}).href,null);
+    assert.equal(sales({available:false,url:null}),undefined);
+    assert.equal(visibleNav([],{ui_access:{routes:[]},delivery_notes:{available:true,url:null}}).some(n=>n.key==='delivery-notes'),false);
+});

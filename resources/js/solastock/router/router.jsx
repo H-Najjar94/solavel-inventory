@@ -53,6 +53,7 @@ import PickListsPage from '../pages/PickListsPage.jsx';
 import PickListDetailPage from '../pages/PickListDetailPage.jsx';
 import PacksPage from '../pages/PacksPage.jsx';
 import PackDetailPage from '../pages/PackDetailPage.jsx';
+import DeliveryNotesPage from '../pages/DeliveryNotesPage.jsx';
 import ShipmentsPage from '../pages/ShipmentsPage.jsx';
 import ShipmentDetailPage from '../pages/ShipmentDetailPage.jsx';
 import SalesReturnsPage from '../pages/SalesReturnsPage.jsx';
@@ -179,6 +180,7 @@ export const router = createBrowserRouter(
                 { path: 'pick-lists/:id', element: <PickListDetailPage /> },
                 { path: 'packs', element: <PacksPage /> },
                 { path: 'packs/:id', element: <PackDetailPage /> },
+                { path: 'delivery-notes', element: <DeliveryNotesPage /> },
                 { path: 'shipments', element: <ShipmentsPage /> },
                 { path: 'shipments/:id', element: <ShipmentDetailPage /> },
                 { path: 'sales-returns', element: <SalesReturnsPage /> },

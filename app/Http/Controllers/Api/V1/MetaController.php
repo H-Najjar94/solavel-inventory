@@ -65,8 +65,20 @@ class MetaController extends ApiController
             ],
             // Plan + opt-out availability for the Landed Costs menu and pages.
             'landed_costs' => $this->landedCosts($organizationId),
+            'delivery_notes' => $this->deliveryNotes($request, $organizationId),
             'primary_color' => '#e09921',
         ]);
+    }
+
+    private function deliveryNotes(Request $request, int $organizationId): array
+    {
+        try {
+            return \App\Services\Delivery\DeliveryNoteService::menu($organizationId, (int) ($request->user()?->id ?? 0));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['available' => false, 'url' => null]; // display only: the menu entry is left out
+        }
     }
 
     private function landedCosts(int $organizationId): ?array
