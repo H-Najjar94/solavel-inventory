@@ -150,8 +150,8 @@ class CostingEngine
 
         if (Decimal::gt($remainingToConsume, '0')) {
             if (! $allowNegative) {
-                throw new RuntimeException(
-                    __('inventory.errors.fifo_short', ['sku' => \App\Support\Msg::sku($itemId), 'warehouse' => \App\Support\Msg::warehouse($warehouseId), 'short' => (string) $remainingToConsume, 'requested' => (string) $quantity])
+                throw new InsufficientStockException(
+                    __('inventory.errors.fifo_short', ['sku' => \App\Support\Msg::sku($itemId), 'warehouse' => \App\Support\Msg::warehouse($warehouseId), 'short' => (string) $remainingToConsume, 'requested' => (string) $quantity]), $itemId
                 );
             }
             // Negative allowed: cost the shortfall at last known layer cost or 0.

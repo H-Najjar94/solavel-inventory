@@ -21,8 +21,11 @@ final class SolaInvJournalContractBuilder
     /**
      * Build only. No event, attempt, nonce, usage counter, mapping, or remote
      * state is changed by this method.
+     *
+     * $awaitOriginal: local check of a reversal whose original entry is still on its way to Finance. The reversal is not sent
+     * before it (depends_on_event_uuid), and the worker builds it again then, with the original journal's own contract.
      */
-    public function build(IntegrationOutboxEvent $event): array
+    public function build(IntegrationOutboxEvent $event, bool $awaitOriginal = false): array
     {
         $orgId = (int) $event->organization_id;
         $setting = IntegrationSetting::query()->where('organization_id', $orgId)
@@ -79,16 +82,17 @@ final class SolaInvJournalContractBuilder
         if (!empty($eventPayload['original_source']['event_uuid'])) {
             $originalEvent = IntegrationOutboxEvent::query()->where('organization_id', $orgId)
                 ->where('event_uuid', $eventPayload['original_source']['event_uuid'])->first();
-            if (!$originalEvent || $originalEvent->status !== 'sent'
-                || !Schema::connection($tenantConnection)->hasTable('journal_entries')) {
+            $onItsWay = $awaitOriginal && $originalEvent && in_array($originalEvent->status, ['pending', 'ready', 'processing', 'retry_scheduled'], true);
+            if (!$onItsWay && (!$originalEvent || $originalEvent->status !== 'sent'
+                || !Schema::connection($tenantConnection)->hasTable('journal_entries'))) {
                 throw new RuntimeException('The posted original Finance journal is required for reversal.');
             }
-            $originalJournal = DB::connection($tenantConnection)->table('journal_entries')
+            $originalJournal = $onItsWay ? null : DB::connection($tenantConnection)->table('journal_entries')
                 ->where('organization_id', (int)$setting->solabooks_organization_id)
                 ->where('source_key', 'external-api:'.hash('sha256', (string)$originalEvent->idempotency_key))
                 ->where('status', 'posted')->whereNotNull('posted_at')->first();
             $originalMetadata = $originalJournal ? json_decode((string)$originalJournal->metadata, true) : null;
-            $finance = FinanceMoneyPrecision::reversalContract($finance,
+            if (!$onItsWay) $finance = FinanceMoneyPrecision::reversalContract($finance,
                 is_array($originalMetadata) ? ($originalMetadata['contract'] ?? null) : null,
                 SolaInvJournalContract::VERSION);
         }

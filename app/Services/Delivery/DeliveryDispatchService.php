@@ -7,9 +7,10 @@ use App\Services\Access\{InventoryPermissionService, WarehouseAccessService};
 use App\Services\Documents\{SalesOrderService, SalesReturnService, ShipmentService};
 use App\Services\Integration\SolaInvJournalContract;
 use App\Services\Sales\FulfillmentRequestService;
-use App\Services\Stock\StockReservationService;
+use App\Services\Stock\{InsufficientStockException, StockReservationService};
 use App\Services\Stock\Support\Decimal;
 use App\Tenancy\OrganizationContext;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\{DB, Validator};
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -93,7 +94,7 @@ final class DeliveryDispatchService
         $warehouse = Warehouse::query()->whereKey($data['warehouse_id'])->where('is_active', true)->firstOrFail();
         app(WarehouseAccessService::class)->assertAllowed((int) $warehouse->id);
 
-        return DB::connection('tenant')->transaction(function () use ($data, $hash, $org, $actor, $setting) {
+        return $this->definitely($data, fn () => DB::connection('tenant')->transaction(function () use ($data, $hash, $org, $actor, $setting) {
             $existing = DeliveryDispatchOperation::query()->where('operation_uuid', $data['operation_uuid'])->lockForUpdate()->first();
             if ($existing) {
                 abort_unless($existing->kind === 'dispatch' && hash_equals($existing->payload_hash, $hash), 409, 'delivery_idempotency_conflict');
@@ -132,7 +133,28 @@ final class DeliveryDispatchService
             $op->update(['shipment_id' => $posted->id, 'result' => $result]);
 
             return $this->present($op->fresh());
-        }, 3);
+        }, 3));
+    }
+
+    /**
+     * A business refusal raised inside the transaction has rolled everything back, so it is answered as a refusal.
+     * Only real server faults stay server errors: for those SolaCount must ask whether something was posted.
+     */
+    private function definitely(array $data, \Closure $work): array
+    {
+        try {
+            return $work();
+        } catch (InsufficientStockException $e) {
+            $line = collect($data['lines'] ?? [])->search(fn ($l) => (int) ($l['item_id'] ?? 0) === $e->itemId);
+            throw new HttpResponseException(response()->json(['success' => false, 'code' => 'delivery_insufficient_stock',
+                'message' => $e->getMessage(), 'line' => $line === false ? null : $line + 1], 409));
+        } catch (\RuntimeException $e) {
+            if ($e::class !== \RuntimeException::class) {
+                throw $e; // database faults and HTTP answers are subclasses with their own meaning
+            }
+            report($e);
+            throw new HttpResponseException(response()->json(['success' => false, 'code' => 'delivery_refused', 'message' => $e->getMessage()], 409));
+        }
     }
 
     /** SolaCount sends the codes a person typed. They are looked up for exactly this item; an unknown code refuses the line. */
@@ -293,7 +315,7 @@ final class DeliveryDispatchService
         $hash = $this->hash($data);
         $actor = (int) $this->actor()->getAuthIdentifier();
 
-        return DB::connection('tenant')->transaction(function () use ($data, $hash, $actor) {
+        return $this->definitely($data, fn () => DB::connection('tenant')->transaction(function () use ($data, $hash, $actor) {
             $existing = DeliveryDispatchOperation::query()->where('operation_uuid', $data['operation_uuid'])->lockForUpdate()->first();
             if ($existing) {
                 abort_unless($existing->kind === 'reverse' && hash_equals($existing->payload_hash, $hash), 409, 'delivery_idempotency_conflict');
@@ -326,7 +348,7 @@ final class DeliveryDispatchService
             $target->update(['status' => 'reversed', 'active_note_key' => null]);
 
             return $this->present($op->fresh());
-        }, 3);
+        }, 3));
     }
 
     public static function operationForShipment(int $shipmentId): ?DeliveryDispatchOperation
