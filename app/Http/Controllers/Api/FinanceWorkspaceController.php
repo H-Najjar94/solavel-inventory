@@ -150,7 +150,7 @@ final class FinanceWorkspaceController
                 validator((array) ($input['data'] ?? []), ['source_invoice_id' => 'required|integer|min:1'])->validate();
                 // Both app assignments and canonical membership were checked above.
                 // This read creates no request, approval, reservation, or shipment.
-                return response()->json(['success' => true, 'data' => app(\App\Services\Sales\FinanceDispatchService::class)->capabilities()]);
+                return response()->json(['success' => true, 'data' => app(\App\Services\Sales\FinanceDispatchService::class)->capabilities() + ['delivery_notes' => 1]]);
             }
             if (in_array($input['action'], FinanceDocumentLifecycleAuthority::FINANCIAL_ORIGIN_SETTLEMENT_ACTIONS, true)) {
                 abort_unless(($input['authority_kind'] ?? null) === 'posted_financial_origin_settlement', 403);
@@ -207,6 +207,19 @@ final class FinanceWorkspaceController
                 abort_unless($mapping && $mapping->status==='verified' && $mapping->activation_state==='active' && $setting && $setting->mode==='active',409,'workspace_connection_not_ready');
                 $phase=substr($input['action'],strlen('sales.invoice-amendment.'));
                 return response()->json(['success'=>true,'data'=>app(\App\Services\Sales\InvoiceCommercialAmendmentService::class)->dispatch((array)($input['data']??[]),(int)$actor->id,$phase)]);
+            }
+            // Delivery notes (delivery.v1): own permissions, one shipment per operation_uuid, no money.
+            if (str_starts_with($input['action'], 'delivery.')) {
+                abort_unless($mapping && $mapping->status === 'verified' && $mapping->activation_state === 'active'
+                    && $setting && $setting->mode === 'active', 409, 'workspace_connection_not_ready');
+                abort_unless(Schema::connection('tenant')->hasTable('delivery_dispatch_operations'), 409, 'workspace_schema_not_ready');
+                $result = app(\App\Services\Delivery\DeliveryWorkspace::class)->dispatch($input['action'], (array) ($input['data'] ?? []), $setting);
+                $response = response()->json(['success' => true, 'data' => $result]);
+                if (($result['replayed'] ?? false) === true) {
+                    $response->header('X-Delivery-Replayed', 'true');
+                }
+
+                return $response;
             }
             // Financial demand creation is a closed Finance capability. Physical
             // dispatch separately requires current Stock access and native permissions.

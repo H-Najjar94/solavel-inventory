@@ -646,6 +646,19 @@ class StockLedgerService
             }
         }
 
+        // ── reservation protection: a shipment may not consume stock reserved for OTHER orders.
+        // The shipment's own reservation was consumed before this OUT, so what is still reserved
+        // on the locked balance row belongs to others. Off unless the org (or rollout config) enables it. ──
+        if ($m->direction === 'out' && ! $isReversal && $m->sourceType === \App\Models\Tenant\Shipment::class
+            && ((bool) ($settings->protect_reserved_stock ?? false) || (bool) config('inventory.protect_reserved_stock', false))) {
+            $newQty = Decimal::sub((string) $balance->on_hand_qty, $qty);
+            if (Decimal::lt($newQty, (string) $balance->reserved_qty)) {
+                throw new RuntimeException(
+                    __('inventory.errors.reserved_for_other_orders', ['sku' => (string) $item->sku, 'warehouse' => \App\Support\Msg::warehouse($m->warehouseId), 'available' => Decimal::qty(Decimal::sub((string) $balance->on_hand_qty, (string) $balance->reserved_qty)), 'need' => (string) $qty])
+                );
+            }
+        }
+
         // ── serial uniqueness / status ──
         if ($item->tracksSerials() && $m->serialId !== null) {
             $this->applySerial($orgId, $m, $item);

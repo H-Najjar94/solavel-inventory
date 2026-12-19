@@ -32,7 +32,7 @@ export default function SettingsPage() {
     const toast = useToast();
     const s = data ?? {};
     const intg = integration.data ?? {};
-    const [policy, setPolicy] = useState({ default_costing_method: 'average', allow_negative_stock: false, picking_policy: 'manual', value_tolerance: '0.0100', expiry_warning_days: 30 });
+    const [policy, setPolicy] = useState({ default_costing_method: 'average', allow_negative_stock: false, protect_reserved_stock: false, picking_policy: 'manual', value_tolerance: '0.0100', expiry_warning_days: 30 });
     const [errors, setErrors] = useState({});
     const [saving, setSaving] = useState(false);
     const [calculatingSafety, setCalculatingSafety] = useState(false);
@@ -75,6 +75,7 @@ export default function SettingsPage() {
                 approvals: s.settings.approvals ?? {},
                 default_costing_method: s.settings.default_costing_method ?? 'average',
                 allow_negative_stock: !!s.settings.allow_negative_stock,
+                protect_reserved_stock: !!s.settings.protect_reserved_stock,
                 picking_policy: s.settings.picking_policy ?? 'manual',
                 value_tolerance: s.settings.value_tolerance ?? '0.0100',
                 expiry_warning_days: s.settings.expiry_warning_days ?? 30,
@@ -348,6 +349,9 @@ export default function SettingsPage() {
                     </Field>
                     <Field label={tr('settings.policy.negativeStock')}>
                         <label className="check-inline"><input type="checkbox" checked={policy.allow_negative_stock} onChange={(e) => setPolicy((current) => ({ ...current, allow_negative_stock: e.target.checked }))} /> {tr('settings.policy.allowNegative')}</label>
+                    </Field>
+                    <Field label={tr('settings.policy.reservedStock')}>
+                        <label className="check-inline"><input type="checkbox" checked={!!policy.protect_reserved_stock} onChange={(e) => setPolicy((current) => ({ ...current, protect_reserved_stock: e.target.checked }))} /> {tr('settings.policy.protectReserved')}</label>
                     </Field>
                     <Field label={tr('settings.policy.valueTolerance')}>
                         <input className="input" type="number" min="0" step="0.0001" value={policy.value_tolerance} onChange={(e) => setPolicy((current) => ({ ...current, value_tolerance: e.target.value }))} />

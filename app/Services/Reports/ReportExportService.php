@@ -43,6 +43,9 @@ class ReportExportService
                     is_scalar($v) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE),
                 ]);
             }
+            if (! empty($report['truncated'])) {
+                fputcsv($out, [__('inventory.reports.truncated', ['limit' => $report['row_limit'] ?? '']), '']);
+            }
             fputcsv($out, []); // blank separator
             // Column headers + rows.
             fputcsv($out, array_map(fn ($column) => $columnLabels[$column] ?? InventoryReportService::fieldLabel($column), $columns));
@@ -78,6 +81,9 @@ class ReportExportService
                     is_scalar($v) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE),
                 ]);
             }
+            if (! empty($report['truncated'])) {
+                $this->xmlRow([__('inventory.reports.truncated', ['limit' => $report['row_limit'] ?? '']), '']);
+            }
             $this->xmlRow([]);
             $this->xmlRow(array_map(fn ($column) => $columnLabels[$column] ?? InventoryReportService::fieldLabel($column), $columns));
             foreach ($report['rows'] as $row) {
@@ -111,6 +117,9 @@ class ReportExportService
                     echo '<div><strong>'.e($summaryLabels[$k] ?? InventoryReportService::fieldLabel($k)).'</strong><br><bdi>'.e(is_scalar($v) ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE)).'</bdi></div>';
                 }
                 echo '</div>';
+            }
+            if (! empty($report['truncated'])) {
+                echo '<p class="meta"><strong>'.e(__('inventory.reports.truncated', ['limit' => $report['row_limit'] ?? ''])).'</strong></p>';
             }
             echo '<table><thead><tr>';
             foreach ($columns as $column) {

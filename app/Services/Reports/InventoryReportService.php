@@ -81,11 +81,18 @@ class InventoryReportService
         $columns = $payload['columns'] ?? [];
         $summary = array_keys($payload['summary'] ?? []);
 
+        // A report never silently stops at its row ceiling: say so, with the ceiling that applied.
+        $rows = $payload['rows'] ?? [];
+        $count = is_countable($rows) ? count($rows) : 0;
+
         return array_merge([
             'key' => $key,
             'title' => self::title($key),
             'column_labels' => array_combine($columns, array_map([self::class, 'fieldLabel'], $columns)) ?: [],
             'summary_labels' => array_combine($summary, array_map([self::class, 'fieldLabel'], $summary)) ?: [],
+            'row_count' => $count,
+            'row_limit' => $f->limit,
+            'truncated' => $count >= $f->limit,
         ], $payload);
     }
 
@@ -609,10 +616,26 @@ class InventoryReportService
                 COUNT(DISTINCT sl.lot_id) lots, COUNT(DISTINCT sl.serial_id) serials')
             ->orderByDesc('s.id')->limit($f->limit)->get();
 
+        // Net of posted returns (a full source reversal returns every line): shipped minus returned, never gross only.
+        $returned = $rows->isEmpty() ? collect() : $this->db()->table('sales_return_lines as rl')
+            ->join('sales_returns as r', 'r.id', '=', 'rl.sales_return_id')
+            ->where('rl.organization_id', $this->orgId())->where('r.status', 'posted')->whereNull('r.deleted_at')
+            ->whereIn('r.shipment_id', $rows->pluck('id'))
+            ->selectRaw('r.shipment_id, COALESCE(SUM(rl.returned_qty),0) q')->groupBy('r.shipment_id')->pluck('q', 'shipment_id');
+        $rows = $rows->map(function ($row) use ($returned) {
+            $row->returned_qty = Decimal::qty((string) ($returned[$row->id] ?? '0'));
+            $row->net_shipped_qty = Decimal::qty(Decimal::sub((string) $row->shipped_qty, $row->returned_qty));
+
+            return $row;
+        });
+
         return [
-            'columns' => ['shipment_number', 'ship_date', 'sales_order', 'warehouse', 'carrier', 'tracking_number', 'status', 'line_count', 'shipped_qty', 'lots', 'serials'],
+            'columns' => ['shipment_number', 'ship_date', 'sales_order', 'warehouse', 'carrier', 'tracking_number', 'status', 'line_count', 'shipped_qty', 'returned_qty', 'net_shipped_qty', 'lots', 'serials'],
             'rows' => $rows,
-            'summary' => ['shipments' => $rows->count(), 'posted' => $rows->where('status', 'posted')->count()],
+            'summary' => ['shipments' => $rows->count(), 'posted' => $rows->where('status', 'posted')->count(),
+                'shipped_qty' => Decimal::qty($rows->reduce(fn ($c, $r) => Decimal::add($c, (string) $r->shipped_qty), '0')),
+                'returned_qty' => Decimal::qty($rows->reduce(fn ($c, $r) => Decimal::add($c, (string) $r->returned_qty), '0')),
+                'net_shipped_qty' => Decimal::qty($rows->reduce(fn ($c, $r) => Decimal::add($c, (string) $r->net_shipped_qty), '0'))],
         ];
     }
 

@@ -28,6 +28,13 @@ final class DocumentHandoffOutcomeTest extends TestCase
         $this->assertFalse($r['successful']);$this->assertTrue($r['intervention']);
         $this->assertSame(['original_invoice_required'],$r['data']['missing_information']);
     }
+    public function test_uninvoiced_return_of_a_delivery_note_is_complete_without_a_credit_note():void
+    {
+        $r=DocumentHandoffOutcome::classify(['successful'=>true,'data'=>['state'=>'delivery_return_recorded','source_id'=>7,'delivery_note_id'=>42,'credit_note_id'=>null]],'sales.return.confirmed');
+        $this->assertTrue($r['successful']);$this->assertFalse($r['intervention']);
+        $r=DocumentHandoffOutcome::classify(['successful'=>true,'data'=>['state'=>'delivery_return_recorded','source_id'=>7]],'sales.return.confirmed');
+        $this->assertFalse($r['successful']);
+    }
     public function test_unknown_http_outcome_remains_retryable_even_with_untrusted_link():void
     {
         $r=DocumentHandoffOutcome::classify(['successful'=>false,'data'=>['state'=>'draft_review','invoice_id'=>42]],'sales.shipment.confirmed');

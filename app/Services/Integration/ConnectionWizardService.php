@@ -139,6 +139,9 @@ final class ConnectionWizardService
             if ((int) ($identity['central_client_id'] ?? 0) <= 0 || (int) ($identity['finance_organization_id'] ?? 0) <= 0) {
                 $this->fail('authoritative_setup_identity_required');
             }
+            if (! $setting || $setting->mode === 'disconnected') {
+                app(OpenDeliveryNotes::class)->assertSettled((int) $identity['central_client_id'], $organizationId, (int) $identity['finance_organization_id'], $actorUserId);
+            }
             // Stock owns this preparation row. It must exist before Finance can
             // validate the peer identity; no delivery or approval is implied.
             $setting = IntegrationSetting::query()->firstOrCreate([

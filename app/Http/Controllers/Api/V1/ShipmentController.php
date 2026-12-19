@@ -85,10 +85,25 @@ class ShipmentController extends ApiController
             $line->setAttribute('unit_cost', $costs->get($line->id)?->unit_cost);
         });
 
+        if ($shipment->status === 'draft') {
+            // The server cap, shown to the user: what is still open on each order line (entered unit).
+            $sources = \App\Models\Tenant\SalesOrderLine::query()->whereIn('id', $shipment->lines->pluck('sales_order_line_id')->filter())->get()->keyBy('id');
+            $shipment->lines->each(function ($line) use ($sources): void {
+                $src = $sources->get($line->sales_order_line_id);
+                if (! $src) {
+                    return;
+                }
+                $open = \App\Services\Stock\Support\Decimal::sub(\App\Services\Stock\Support\Decimal::sub((string) $src->ordered_qty, (string) $src->shipped_qty), (string) ($src->cancelled_qty ?? '0'));
+                $line->setAttribute('order_remaining_entered_qty', \App\Services\Stock\Support\Decimal::qty(\App\Services\Stock\Support\Decimal::div($open, (string) ($src->unit_conversion_factor ?: '1'))));
+            });
+        }
+
         $this->nameDocuments([$shipment]);
         $this->nameLines($shipment->lines);
 
-        return $this->success(['shipment' => $shipment, 'ledger' => $ledger]);
+        return $this->success(['shipment' => $shipment, 'ledger' => $ledger,
+            'delivery_note' => \App\Services\Delivery\DeliveryShipmentReader::createNoteLink($shipment),
+            'standalone_delivery_note' => \App\Services\Delivery\DeliveryNoteService::offer($shipment)]);
     }
 
     public function rates(Shipment $shipment): JsonResponse

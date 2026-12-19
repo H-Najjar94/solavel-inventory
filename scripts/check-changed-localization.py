@@ -43,7 +43,8 @@ def php_entries(source):
         return t[1:-1].replace('\\'+t[0],t[0]).replace('\\\\','\\')
     for i, t in enumerate(tokens):
         if t in ('[','('):
-            key = decode(tokens[i-2]) if i >= 2 and tokens[i-1]=='=>' and literal(tokens[i-2]) else None
+            j = i-1 if i and tokens[i-1].lower()=='array' else i  # `array (` as well as `[`
+            key = decode(tokens[j-2]) if j >= 2 and tokens[j-1]=='=>' and literal(tokens[j-2]) else None
             scopes.append(key)
         elif t in (']',')') and scopes:
             scopes.pop()
@@ -101,6 +102,16 @@ for group, keys in groups.items():
                 errors.append(f'{path(locale)} {".".join(key)}: missing, empty, or mismatched placeholders')
 
 frontend = pathlib.Path('resources/js/solastock/i18n/locales')
+@functools.lru_cache(None)
+def interface_messages(locale):
+    """Arabic has no JSON file: it lives beside English in the JS modules, so read it as the app does."""
+    if locale != 'ar':
+        return messages(frontend/(locale+'.json'))
+    if target and git('rev-parse','HEAD').strip() != git('rev-parse',target).strip():
+        sys.exit('Run the check from a checkout of the release commit')
+    code = "import('./resources/js/solastock/i18n/index.js').then(m => console.log(JSON.stringify(m.dictionaries.ar)))"
+    out = subprocess.run(['node','--no-warnings','-e',code],capture_output=True,text=True,check=True).stdout
+    return dict(flatten(json.loads(out)))
 changed = set()
 for file in git('diff','--name-only',base,*([target] if target else []),'--',str(frontend)).splitlines():
     p = pathlib.Path(file)
@@ -115,7 +126,7 @@ for key in changed:
     if isinstance(reference,str):
         for locale in locales:
             p = frontend/(locale+'.json')
-            value = messages(p).get(key)
+            value = interface_messages(locale).get(key)
             if not isinstance(value,str) or not value.strip() or placeholders(value) != placeholders(reference):
                 errors.append(f'{p} {".".join(key)}: missing, empty, or mismatched placeholders')
 

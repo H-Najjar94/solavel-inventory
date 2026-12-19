@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ReportController extends ApiController
 {
+    /** Hard ceiling of an export; a report that reaches it says so (truncated) instead of stopping silently. */
+    private const EXPORT_ROW_CEILING = 200000;
+
     public function __construct(
         private InventoryReportService $reports,
         private ReportExportService $export,
@@ -47,7 +50,7 @@ class ReportController extends ApiController
             $this->warehouseAccess->assertAllowed($filters->warehouseId);
         }
 
-        return $this->success($this->reports->run($report, $filters));
+        return $this->success(\App\Support\MoneyVisibility::stripReport($this->reports->run($report, $filters)));
     }
 
     public function exportReport(Request $request, string $report): Response
@@ -65,7 +68,8 @@ class ReportController extends ApiController
         if ($filters->warehouseId !== null) {
             $this->warehouseAccess->assertAllowed($filters->warehouseId);
         }
-        $result = $this->reports->run($report, $filters);
+        // An export is the complete report (up to a stated hard ceiling), not the 1,000-row screen preview.
+        $result = \App\Support\MoneyVisibility::stripReport($this->reports->run($report, $filters->withLimit(max($filters->limit, self::EXPORT_ROW_CEILING))));
 
         return match ($format) {
             'xlsx' => $this->export->xlsx($result),
